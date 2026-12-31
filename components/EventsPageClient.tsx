@@ -10,7 +10,7 @@ export default function EventsPageClient({ events, heroData }: {
     <>
       <Hero title={heroData.title} badge="HOME > EVENTS" subtitle={heroData.subtitle} bgImage={heroData.image} />
       <HomeEvents events={events} directory />
-      <EventHistory />
+      {events.length === 0 && <EventHistory />}
     </>
   );
 }

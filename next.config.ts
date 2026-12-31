@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      ...['research', 'projects', 'journals', 'facilities', 'centres'].map(section => ({
+      ...['research', 'projects', 'journals'].map(section => ({
         source: '/' + section + '/:path*',
         destination: '/',
         permanent: false,

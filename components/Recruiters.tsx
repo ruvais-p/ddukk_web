@@ -2,70 +2,92 @@
 
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
+import { DEFAULT_RECRUITERS, type PlacementRecruiterItem } from '@/lib/placement-defaults';
+import { sanitizeWebUrl } from '@/lib/url-security';
 import styles from './Recruiters.module.css';
 
-const companies = [
-  ['tcs', 'Tata Consultancy Services'],
-  ['cognizant', 'Cognizant'],
-  ['ey', 'EY'],
-  ['sutherland', 'Sutherland'],
-  ['geojit', 'Geojit'],
-  ['ust', 'UST'],
-  ['fingent', 'Fingent'],
-  ['webandcrafts', 'Webandcrafts'],
-  ['affine', 'Affine'],
-  ['feathersoft', 'Feathersoft'],
-  ['paddle', 'Paddle Business Consultants'],
-  ['rapidvalue', 'RapidValue'],
-  ['xena', 'Xena Intelligence'],
-  ['webcastle', 'Webcastle'],
-  ['byjus', 'BYJU’S'],
-  ['corporate-solutions', 'Corporate Solutions'],
-  ['guidehouse-lime-arrow', 'Guidehouse'],
-  ['aabasoft', 'Aabasoft'],
-  ['bluecast', 'Bluecast Technologies'],
-  ['agaze', 'AGAZE Technology'],
-  ['g10x', 'G10X'],
-  ['linways', 'Linways'],
-  ['spartanz', 'Spartanz Inc'],
-  ['asterbyte', 'Asterbyte'],
-  ['de-valor', 'De Valor Management Consultants'],
-] as const;
+interface RecruitersProps {
+  recruiters?: PlacementRecruiterItem[];
+}
 
-export default function Recruiters() {
+export default function Recruiters({ recruiters = DEFAULT_RECRUITERS }: RecruitersProps) {
   const grid = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    if (!grid.current || !('IntersectionObserver' in window) ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add(styles.reveal);
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.12 });
+    if (
+      !grid.current ||
+      !('IntersectionObserver' in window) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add(styles.reveal);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12 }
+    );
     for (const item of grid.current.children) observer.observe(item);
     return () => observer.disconnect();
-  }, []);
+  }, [recruiters.length]);
+
+  if (recruiters.length === 0) return null;
 
   return (
     <section id="recruiters" className={`wrap ${styles.section}`} aria-labelledby="recruiters-title">
       <div className="eyebrow">Placements</div>
-      <h2 id="recruiters-title">Companies hiring from <em>DDUKK
-        <svg viewBox="0 0 200 16" aria-hidden="true">
-          <path d="M3 13Q87 -4 197 9Q140 6 69 14" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      </em></h2>
+      <h2 id="recruiters-title">
+        Companies hiring from{' '}
+        <em>
+          DDUKK
+          <svg viewBox="0 0 200 16" aria-hidden="true">
+            <path
+              d="M3 13Q87 -4 197 9Q140 6 69 14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </em>
+      </h2>
       <ul ref={grid} className={styles.grid}>
-        {companies.map(([slug, name]) => (
-          <li key={slug}>
-            <div className={styles.logo}>
-              <Image src={`/ddu/recruiters/${slug}.png`} alt={name} fill
-                sizes="(max-width: 720px) 36vw, (max-width: 1580px) 14vw, 210px" />
+        {recruiters.map((company) => {
+          const safeHref = company.websiteUrl ? sanitizeWebUrl(company.websiteUrl, false) : null;
+          const logoEl = (
+            <div className={styles.logo} title={company.name}>
+              <Image
+                src={company.logoPath}
+                alt={company.name}
+                fill
+                unoptimized={company.logoPath.startsWith('/uploads/')}
+                sizes="(max-width: 720px) 36vw, (max-width: 1580px) 14vw, 210px"
+              />
             </div>
-          </li>
-        ))}
+          );
+
+          return (
+            <li key={company.id}>
+              {safeHref ? (
+                <a
+                  href={safeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-full grid place-items-center"
+                  aria-label={company.name}
+                >
+                  {logoEl}
+                </a>
+              ) : (
+                logoEl
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

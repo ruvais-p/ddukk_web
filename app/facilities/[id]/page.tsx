@@ -88,6 +88,7 @@ export default async function FacilityDetailPage({ params }: PageProps) {
             email: true,
             designation: true,
             department: true,
+            qualification: true,
             bio: true,
             documents: { select: { image: true } },
           },

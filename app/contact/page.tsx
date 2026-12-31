@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import ContactPageClient from '@/components/ContactPageClient';
 import { getPageHero } from '@/lib/page-hero';
+import { getPublicDepartmentEmail } from '@/lib/site-settings';
 
 export const metadata: Metadata = {
   title: 'Contact Department | DDU Kaushal Kendra, CUSAT',
@@ -10,6 +11,9 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function ContactPage() {
-  const heroData = await getPageHero('contact');
-  return <ContactPageClient heroData={heroData} />;
+  const [heroData, departmentEmail] = await Promise.all([
+    getPageHero('contact'),
+    getPublicDepartmentEmail(),
+  ]);
+  return <ContactPageClient heroData={heroData} departmentEmail={departmentEmail} />;
 }

@@ -1,14 +1,15 @@
-import { CampusLife } from '@/components/Department';
+import { CampusLife, type CampusClubCard, type CampusNewsItem } from '@/components/Department';
 import DirectorMessage from '@/components/DirectorMessage';
 import DduHero from '@/components/DduHero';
 import DduProgrammes from '@/components/DduProgrammes';
 import Recruiters from '@/components/Recruiters';
 import { about } from '@/lib/ddu-content';
 import Image from 'next/image';
-import Hero, { type Slide } from '@/components/Hero';
+import type { Slide } from '@/components/Hero';
 import NotificationsTicker, { type NotificationItem } from '@/components/NotificationsTicker';
 import HomeEvents, { type HomeEventItem } from '@/components/HomeEvents';
 import { prisma } from '@/lib/public-prisma';
+import { getPublicRecruiters } from '@/lib/placement';
 import { sanitizeWebUrl } from '@/lib/url-security';
 import { renderMarkdownText } from '@/lib/markdown';
 
@@ -118,24 +119,99 @@ async function getHomeAboutData(): Promise<{ content: string; image: string | nu
   };
 }
 
+async function getHomeExtras(): Promise<{
+  latestNews: CampusNewsItem[];
+  clubs: CampusClubCard[];
+  latestAwardImage: string | null;
+  director: { name: string; designation: string | null; image: string | null } | null;
+}> {
+  try {
+    const [newsRows, clubRows, awardRow, directorRow] = await Promise.all([
+      prisma.news.findMany({
+        select: { title: true, date: true, image: true, link: true },
+        orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+        take: 3,
+      }),
+      prisma.club.findMany({
+        where: { isActive: true },
+        select: { slug: true, name: true, tagline: true, category: true, image: true },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        take: 2,
+      }),
+      prisma.award.findFirst({
+        select: { image: true },
+        orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      }),
+      prisma.faculty.findFirst({
+        where: { isActive: true, designation: { contains: 'Director', mode: 'insensitive' } },
+        select: {
+          name: true,
+          designation: true,
+          documents: { select: { image: true } },
+        },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      }),
+    ]);
+
+    return {
+      latestNews: newsRows.map((item) => ({
+        title: item.title,
+        image: item.image || '/ddu/hall.webp',
+        date: new Date(item.date).toLocaleDateString('en-US', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+        href: sanitizeWebUrl(item.link, true) || '/news',
+      })),
+      clubs: clubRows.map((club) => ({
+        href: `/clubs/${club.slug}`,
+        name: club.name,
+        label: club.tagline || club.category || 'Student Club',
+        image: club.image || '/ddu/archive/gallery4.webp',
+      })),
+      latestAwardImage: awardRow?.image || null,
+      director: directorRow
+        ? {
+            name: directorRow.name,
+            designation: directorRow.designation,
+            image: directorRow.documents?.image || null,
+          }
+        : null,
+    };
+  } catch (error) {
+    console.error('Failed to fetch homepage campus life & director data:', error);
+    return { latestNews: [], clubs: [], latestAwardImage: null, director: null };
+  }
+}
+
 export default async function HomePage() {
-  const [heroSlides, notifications, homeEvents, aboutData] = await Promise.all([
+  const [heroSlides, notifications, homeEvents, aboutData, recruiters, extras] = await Promise.all([
     getHomeHeroSlides(),
     getHomeNotifications(),
     getHomeEvents(),
     getHomeAboutData(),
+    getPublicRecruiters(),
+    getHomeExtras(),
   ]);
+
+  const aboutImageSrc = aboutData.image || '/ddu/entrance.png';
 
   return (
     <div className="home">
-      <DduHero />
-      <DirectorMessage />
+      <DduHero heroSlides={heroSlides} />
+      <DirectorMessage director={extras.director} />
       <NotificationsTicker notifications={notifications} />
-      {heroSlides.length > 0 && <Hero slides={heroSlides} />}
       <section className="wrap home-block intro" id="about" aria-labelledby="about-heading">
         <div className="intro-image">
           <div className="campus-photo">
-            <Image src="/ddu/entrance.png" alt="Entrance to DDU Kaushal Kendra at CUSAT" fill sizes="(max-width:800px) 100vw, 45vw" />
+            <Image
+              src={aboutImageSrc}
+              alt="Entrance to DDU Kaushal Kendra at CUSAT"
+              fill
+              unoptimized={aboutImageSrc.startsWith('/uploads/')}
+              sizes="(max-width:800px) 100vw, 45vw"
+            />
           </div>
         </div>
         <div>
@@ -148,8 +224,12 @@ export default async function HomePage() {
       <DduProgrammes />
 
       <HomeEvents events={homeEvents} />
-      <Recruiters />
-      <CampusLife />
+      <Recruiters recruiters={recruiters} />
+      <CampusLife
+        latestNews={extras.latestNews}
+        clubs={extras.clubs}
+        latestAwardImage={extras.latestAwardImage}
+      />
     </div>
   );
 }

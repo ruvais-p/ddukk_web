@@ -2,6 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { DEFAULT_CLUBS } from '../lib/clubs';
+import { DEFAULT_GALLERY_ALBUMS } from '../lib/gallery';
+import { DEFAULT_PLACEMENT_ITEMS, DEFAULT_RECRUITERS } from '../lib/placement-defaults';
+import {
+  DEFAULT_ALUMNI_ACHIEVEMENT_SEED,
+  DEFAULT_CONSULTING_CENTRE,
+  getArchivedAwardSeeds,
+  getArchivedEventSeeds,
+  getArchivedNewsSeeds,
+} from '../lib/archive-seed-data';
 import { about as defaultAboutContent, programmes as defaultProgrammes } from '../lib/ddu-content';
 
 const prisma = new PrismaClient();
@@ -93,29 +102,22 @@ async function main() {
       await prisma.course.create({
         data: {
           id: prog.id,
-          code: `DDUKK-${prog.id.toUpperCase()}`,
+          code: prog.code,
           title: prog.title,
           level: prog.level,
           duration: prog.duration,
-          intake: 40,
-          fees: '',
-          eligibility:
-            prog.id === 'data'
-              ? 'Pass 10+2 from a recognised board with at least 50% and Mathematics/Statistics.'
-              : 'Bachelor degree with at least 50% or equivalent CGPA in a relevant discipline.',
+          intake: prog.intake,
+          fees: prog.fees,
+          eligibility: prog.eligibility,
           description: prog.description,
-          highlights: [
-            'NSQF-aligned curriculum combining university learning and workplace training',
-            'Mandatory industry internships and live applied projects',
-            'Assessment and certification support through Sector Skill Councils',
-          ],
+          highlights: prog.highlights,
           sortOrder: prog.sortOrder + 1,
           schemes: {
             create: prog.schemes.map((scheme, idx) => ({
               year: scheme.year,
               scheme: scheme.scheme,
               pdfUrl: scheme.pdfUrl || '/placeholder.pdf',
-              sortOrder: idx + 1,
+              sortOrder: scheme.sortOrder ?? idx + 1,
             })),
           },
         },
@@ -200,20 +202,52 @@ The **Banking, Finance & FinTech Analytics Lab** bridges financial market operat
     const facilitiesData = [
       {
         id: 'fac1',
-        name: 'Computing & Data Analytics Lab',
-        image: '/ddu/hall.webp',
-        description: `# Computing & Data Analytics Lab
+        name: 'CUSAT University Library Access',
+        image: '/ddu/facilities/library.webp',
+        description: `# University Library Access
 
-Equipped with networked workstations, enterprise analytics software, and high-speed campus connectivity to support hands-on B.Voc. and M.Voc. practical sessions and industry projects.
+The Cochin University Library, established in 1975, serves as the central knowledge hub for CUSAT's academic community, providing extensive physical collections, academic journals, and modern digital library portals.
+
+## Highlights
+- Central reference and lending collections across computing, management, finance, and data science
+- Digital access to journals, e-books, and scholarly repositories via CUSAT Library portals
 `,
       },
       {
         id: 'fac2',
-        name: 'Seminar & Placement Hall',
-        image: '/ddu/seminar.webp',
-        description: `# Seminar & Placement Hall
+        name: 'DDUKK Computing & Skill Labs',
+        image: '/ddu/facilities/lab.webp',
+        description: `# DDUKK Computing & Skill Labs
 
-Dedicated audiovisual-equipped hall hosting industry talks, entrepreneurship bootcamps, workshops, and campus recruitment drives at DDU Kaushal Kendra.
+Dedicated computing laboratories at DDU Kaushal Kendra equipped for practical coursework, full-stack web & mobile application development, statistical computing, and industry capstone projects.
+
+## Highlights
+- Networked workstations supporting Python, R, SQL, Java, Android/iOS, MEAN/MERN, and analytics suites
+- Supervised hands-on lab sessions and project-based learning modules
+`,
+      },
+      {
+        id: 'fac3',
+        name: 'Campus Wi-Fi Network',
+        image: '/ddu/facilities/wifi.webp',
+        description: `# Campus Wi-Fi Network
+
+Wi-Fi access points across the campus provide high-speed wireless connectivity to all CUSAT students and staff using an active university mail account.
+
+## Registration
+Students and staff can register and manage their campus wireless credentials through the university LDAP portal at [ldap.cusat.ac.in](http://ldap.cusat.ac.in).
+`,
+      },
+      {
+        id: 'fac4',
+        name: 'University Hostels',
+        image: '/ddu/facilities/hostel.webp',
+        description: `# University Hostels
+
+Cochin University Hostels provide safe residential accommodation and community living for students from across India.
+
+## Administration
+Student hostel admissions are managed through the Central Office for University Hostels (Common Facility Centre) under CUSAT Hostel Rules and the Hostel Advisory Committee.
 `,
       },
     ];
@@ -581,7 +615,7 @@ Faculty member at **Deen Dayal Upadhyay Kaushal Kendra (DDUKK)**, Cochin Univers
         data: {
           facultyId: defaultFaculty.id,
           image: '/ddu/director.webp',
-          cv: '/placeholder.pdf',
+          cv: '/ddu/Director.pdf',
         },
       });
       console.log('[SEED] Faculty documents seeded successfully.');
@@ -638,6 +672,78 @@ Faculty member at **Deen Dayal Upadhyay Kaushal Kendra (DDUKK)**, Cochin Univers
       });
     }
     console.log('[SEED] Default clubs seeded successfully.');
+  }
+
+  const galleryAlbumCount = await prisma.galleryAlbum.count();
+  if (galleryAlbumCount === 0) {
+    console.log('[SEED] Seeding default DDUKK photo gallery album...');
+    for (const album of DEFAULT_GALLERY_ALBUMS) {
+      await prisma.galleryAlbum.create({
+        data: {
+          slug: album.slug,
+          name: album.name,
+          description: album.description,
+          sortOrder: album.sortOrder,
+          isActive: true,
+          images: {
+            create: album.images.map((img) => ({
+              imagePath: img.imagePath,
+              caption: img.caption,
+              sortOrder: img.sortOrder,
+              isVisible: true,
+            })),
+          },
+        },
+      });
+    }
+    console.log('[SEED] Default photo gallery seeded successfully.');
+  }
+
+  const recruiterCount = await prisma.placementRecruiter.count();
+  if (recruiterCount === 0) {
+    console.log('[SEED] Seeding default recruiting partners...');
+    await prisma.placementRecruiter.createMany({
+      data: DEFAULT_RECRUITERS.map((r) => ({
+        name: r.name,
+        logoPath: r.logoPath,
+        websiteUrl: r.websiteUrl,
+        sortOrder: r.sortOrder,
+        isVisible: true,
+      })),
+    });
+  }
+
+  const placementItemCount = await prisma.placementItem.count();
+  if (placementItemCount === 0) {
+    console.log('[SEED] Seeding default placement coordinators, highlights, and brochures...');
+    await prisma.placementItem.createMany({
+      data: DEFAULT_PLACEMENT_ITEMS.map((item) => ({
+        type: item.type,
+        title: item.title,
+        subtitle: item.subtitle,
+        batch: item.batch,
+        filePath: item.filePath,
+        contactEmail: item.contactEmail,
+        sortOrder: item.sortOrder,
+        isVisible: true,
+      })),
+    });
+  }
+
+  if ((await prisma.news.count()) === 0) {
+    await prisma.news.createMany({ data: getArchivedNewsSeeds() });
+  }
+  if ((await prisma.award.count()) === 0) {
+    await prisma.award.createMany({ data: getArchivedAwardSeeds() });
+  }
+  if ((await prisma.event.count()) === 0) {
+    await prisma.event.createMany({ data: getArchivedEventSeeds() });
+  }
+  if ((await prisma.associatedCentre.count()) === 0) {
+    await prisma.associatedCentre.create({ data: DEFAULT_CONSULTING_CENTRE });
+  }
+  if ((await prisma.alumniAchievement.count()) === 0) {
+    await prisma.alumniAchievement.create({ data: DEFAULT_ALUMNI_ACHIEVEMENT_SEED });
   }
 }
 

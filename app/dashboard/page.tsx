@@ -36,6 +36,7 @@ import {
   BookOpen,
   Upload,
   Image as ImageIcon,
+  Images,
   User,
   Code,
   Edit3,
@@ -86,6 +87,12 @@ const CentreManagementSection = dynamic(
 );
 const ClubManagementSection = dynamic(
   () => import('@/components/ClubManagementSection'),
+);
+const GalleryManagementSection = dynamic(
+  () => import('@/components/GalleryManagementSection'),
+);
+const PlacementManagementSection = dynamic(
+  () => import('@/components/PlacementManagementSection'),
 );
 const GeneralSettingsSection = dynamic(
   () => import('@/components/GeneralSettingsSection'),
@@ -436,7 +443,7 @@ function UnifiedDashboardContent() {
   // -------------------------------------------------------------
   // ADMIN DASHBOARD STATES & HANDLERS
   // -------------------------------------------------------------
-  const [adminTab, setAdminTab] = useState<'dashboard' | 'about' | 'hero' | 'page-heroes' | 'events' | 'tv' | 'notifications' | 'news-awards' | 'faculty' | 'staff' | 'alumni' | 'curriculum' | 'labs' | 'facilities' | 'centres' | 'clubs' | 'settings'>('dashboard');
+  const [adminTab, setAdminTab] = useState<'dashboard' | 'about' | 'hero' | 'page-heroes' | 'events' | 'tv' | 'notifications' | 'news-awards' | 'faculty' | 'staff' | 'alumni' | 'curriculum' | 'labs' | 'facilities' | 'centres' | 'clubs' | 'gallery' | 'placement' | 'settings'>('dashboard');
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loadingNotifs, setLoadingNotifs] = useState(false);
@@ -1541,7 +1548,7 @@ function UnifiedDashboardContent() {
         if (data.role === 'admin') {
           const requestedTab = new URLSearchParams(window.location.search).get('tab');
           const validAdminTabs = new Set([
-            'dashboard', 'about', 'hero', 'page-heroes', 'events', 'clubs', 'tv',
+            'dashboard', 'about', 'hero', 'page-heroes', 'events', 'clubs', 'gallery', 'placement', 'tv',
             'notifications', 'news-awards', 'faculty', 'staff', 'alumni',
             'curriculum', 'labs', 'facilities', 'centres', 'settings',
           ]);
@@ -2543,7 +2550,7 @@ function UnifiedDashboardContent() {
                   <span>Page Banners</span>
                 </div>
                 <Badge variant="outline" className="font-mono text-[11px] border-white/20 text-slate-200 bg-white/5 px-2 py-0.5 rounded-md">
-                  15 Pages
+                  20 Pages
                 </Badge>
               </TabsTrigger>
 
@@ -2554,6 +2561,26 @@ function UnifiedDashboardContent() {
                 <div className="flex items-center gap-3.5">
                   <Sparkles className="w-4 h-4" />
                   <span>Clubs Management</span>
+                </div>
+              </TabsTrigger>
+
+              <TabsTrigger
+                value="gallery"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all cursor-pointer text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 data-[state=active]:bg-white data-[state=active]:text-oxford data-[state=active]:font-bold data-[state=active]:shadow-lg border-none"
+              >
+                <div className="flex items-center gap-3.5">
+                  <Images className="w-4 h-4" />
+                  <span>Photo Gallery</span>
+                </div>
+              </TabsTrigger>
+
+              <TabsTrigger
+                value="placement"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all cursor-pointer text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 data-[state=active]:bg-white data-[state=active]:text-oxford data-[state=active]:font-bold data-[state=active]:shadow-lg border-none"
+              >
+                <div className="flex items-center gap-3.5">
+                  <Briefcase className="w-4 h-4" />
+                  <span>Placement Cell</span>
                 </div>
               </TabsTrigger>
 
@@ -2877,6 +2904,52 @@ function UnifiedDashboardContent() {
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Manage Clubs</span>
+                </Button>
+              </Card>
+
+              {/* Module: Photo Gallery */}
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
+                <CardContent className="p-0 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+                      <Images className="w-5 h-5" />
+                    </div>
+                  </div>
+                  <CardTitle className="text-xl font-bold text-slate-900 font-serif leading-none">Photo Gallery</CardTitle>
+                  <CardDescription className="text-sm text-slate-600 leading-normal">
+                    Organize campus photo albums, captions, category tabs, and display order.
+                  </CardDescription>
+                </CardContent>
+                <Button
+                  variant="default"
+                  onClick={() => setAdminTab('gallery')}
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                >
+                  <Images className="w-4 h-4" />
+                  <span>Manage Gallery</span>
+                </Button>
+              </Card>
+
+              {/* Module: Placement Cell */}
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
+                <CardContent className="p-0 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+                      <Briefcase className="w-5 h-5" />
+                    </div>
+                  </div>
+                  <CardTitle className="text-xl font-bold text-slate-900 font-serif leading-none">Placement Cell</CardTitle>
+                  <CardDescription className="text-sm text-slate-600 leading-normal">
+                    Manage recruiting partners, placement photos by batch, coordinators, and brochures.
+                  </CardDescription>
+                </CardContent>
+                <Button
+                  variant="default"
+                  onClick={() => setAdminTab('placement')}
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                >
+                  <Briefcase className="w-4 h-4" />
+                  <span>Manage Placements</span>
                 </Button>
               </Card>
 
@@ -4231,6 +4304,16 @@ function UnifiedDashboardContent() {
           {/* STUDENT CLUBS TAB */}
           <TabsContent value="clubs" className="space-y-6 animate-fadeIn mt-0">
             <ClubManagementSection />
+          </TabsContent>
+
+          {/* PHOTO GALLERY TAB */}
+          <TabsContent value="gallery" className="space-y-6 animate-fadeIn mt-0">
+            <GalleryManagementSection />
+          </TabsContent>
+
+          {/* PLACEMENT CELL TAB */}
+          <TabsContent value="placement" className="space-y-6 animate-fadeIn mt-0">
+            <PlacementManagementSection />
           </TabsContent>
 
           {/* GENERAL SETTINGS TAB */}

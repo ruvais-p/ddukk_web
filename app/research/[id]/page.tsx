@@ -90,6 +90,7 @@ export default async function ResearchLabDetailPage({ params }: PageProps) {
             email: true,
             designation: true,
             department: true,
+            qualification: true,
             bio: true,
             documents: { select: { image: true } },
           },

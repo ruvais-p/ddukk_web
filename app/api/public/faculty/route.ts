@@ -7,6 +7,7 @@ export async function GET() {
   try {
     const facultyList = await prisma.faculty.findMany({
       where: { isActive: true },
+      omit: { password: true },
       include: {
         profile: true,
         documents: true,

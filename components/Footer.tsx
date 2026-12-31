@@ -6,7 +6,13 @@ import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { ProgrammeNavItem } from '@/lib/nav-programmes';
 import { useProgrammes, handleInPageNav } from '@/lib/use-programmes';
 
-export default function Footer({ initialProgrammes }: { initialProgrammes?: ProgrammeNavItem[] }) {
+export default function Footer({
+  initialProgrammes,
+  departmentEmail = 'kaushalkendra@cusat.ac.in',
+}: {
+  initialProgrammes?: ProgrammeNavItem[];
+  departmentEmail?: string;
+}) {
   const programmes = useProgrammes(initialProgrammes);
   const pathname = usePathname();
   const columns = [
@@ -30,7 +36,7 @@ export default function Footer({ initialProgrammes }: { initialProgrammes?: Prog
         <div className="footer-grid">
           <address>
             Cochin University of Science and Technology<br/>South Kalamassery, Kochi 682022<br/>Kerala, India
-            <a href="mailto:kaushalkendra@cusat.ac.in">kaushalkendra@cusat.ac.in</a>
+            <a href={`mailto:${departmentEmail}`}>{departmentEmail}</a>
             <a href="tel:+914842862839">+91 484 2862839 / 2862841</a>
             <Link href="/contact">Admissions & contact <ArrowUpRight size={15}/></Link>
           </address>

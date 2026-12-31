@@ -20,6 +20,7 @@ export async function GET(
   try {
     const faculty = await prisma.faculty.findUnique({
       where: { id },
+      omit: { password: true },
       include: {
         profile: true,
         documents: true,
@@ -142,6 +143,7 @@ export async function PUT(
     // Return updated full record
     const fullFaculty = await prisma.faculty.findUnique({
       where: { id },
+      omit: { password: true },
       include: {
         profile: true,
         documents: true,

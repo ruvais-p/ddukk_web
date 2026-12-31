@@ -10,9 +10,11 @@ import type { ProgrammeNavItem } from '@/lib/nav-programmes';
 export default function LayoutWrapper({
   children,
   initialProgrammes,
+  departmentEmail,
 }: {
   children: ReactNode;
   initialProgrammes?: ProgrammeNavItem[];
+  departmentEmail?: string;
 }) {
   const pathname = usePathname();
   const isPortalRoute = pathname?.startsWith('/dashboard') || pathname?.startsWith('/admin') || pathname?.startsWith('/faculty') || pathname === '/login' || pathname?.startsWith('/display') || pathname?.startsWith('/tv');
@@ -35,7 +37,7 @@ export default function LayoutWrapper({
       <main id="content" className="flex-grow site-content">
         {children}
       </main>
-      <Footer initialProgrammes={initialProgrammes} />
+      <Footer initialProgrammes={initialProgrammes} departmentEmail={departmentEmail} />
     </>
   );
 }

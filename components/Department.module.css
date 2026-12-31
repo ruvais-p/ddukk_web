@@ -24,11 +24,9 @@
 .image {position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#edf6f2}
 .image img {object-fit:cover;transition:transform .5s}
 .image svg {position:absolute;right:12px;bottom:12px;width:36px;height:36px;padding:8px;background:#fff;color:#074c38;border-radius:50%}
-.features a:is(:hover,:focus-visible) img,.grid[data-photos=true] a:hover img {transform:scale(1.04)}
-.grid .image {aspect-ratio:4/3}
-.grid[data-photos=false] img {object-fit:contain}
-.grid[data-photos=false] .image {background:#fff;border:1px solid #d6e6e1;border-radius:10px}
-.grid[data-photos=false] svg {display:none}
+.features a:is(:hover,:focus-visible) img {transform:scale(1.04)}
+.grid .image {aspect-ratio:4/3;background:#fff;border:1px solid #d6e6e1;border-radius:10px}
+.grid img {object-fit:contain}
 .features small,.grid small {display:block;margin:14px 0 4px;color:#027755;font-weight:600}
 .features strong,.grid strong {display:block;line-height:1.35;margin-top:8px;letter-spacing:-.02em}
 .features strong {font-size:clamp(18px,1.4vw,24px)}

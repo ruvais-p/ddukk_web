@@ -32,8 +32,10 @@ const INITIAL_FORM_DATA = {
 
 export default function ContactPageClient({
   heroData,
+  departmentEmail = 'kaushalkendra@cusat.ac.in',
 }: {
   heroData?: { title: string; subtitle: string; image: string };
+  departmentEmail?: string;
 }) {
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [submitted, setSubmitted] = useState(false);
@@ -339,8 +341,8 @@ export default function ContactPageClient({
                   </div>
                   <div>
                     <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Official Email:</span>
-                    <a href="mailto:kaushalkendra@cusat.ac.in" className="font-bold text-oxford hover:text-cyan-dark transition-colors font-mono text-sm">
-                      kaushalkendra@cusat.ac.in
+                    <a href={`mailto:${departmentEmail}`} className="font-bold text-oxford hover:text-cyan-dark transition-colors font-mono text-sm">
+                      {departmentEmail}
                     </a>
                   </div>
                 </div>

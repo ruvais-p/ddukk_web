@@ -1,10 +1,20 @@
-import { Collection, DepartmentPage } from '@/components/Department';
-import media from '@/lib/department-archive.json';
+import GalleryPageClient from '@/components/GalleryPageClient';
+import { getPublicGalleryAlbums } from '@/lib/gallery';
+import { getPageHero } from '@/lib/page-hero';
 
-export const metadata = { title: 'Campus gallery | DDUKK, CUSAT' };
+export const revalidate = 300;
 
-export default function Page() {
-  return <DepartmentPage title="Campus gallery" image="/ddu/archive/gallery1.webp">
-    <Collection title="Life at DDUKK" items={media.gallery} photos/>
-  </DepartmentPage>;
+export const metadata = {
+  title: 'Campus Gallery',
+  description:
+    'Explore photographs from workshops, laboratories, student events, and campus life at DDU Kaushal Kendra, CUSAT.',
+};
+
+export default async function GalleryPage() {
+  const [heroData, albums] = await Promise.all([
+    getPageHero('gallery'),
+    getPublicGalleryAlbums(),
+  ]);
+
+  return <GalleryPageClient albums={albums} heroData={heroData} />;
 }

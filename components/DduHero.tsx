@@ -1,8 +1,8 @@
-﻿'use client';
+'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { paintPhoto } from './paintPhoto';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './DduHero.module.css';
 
 const departmentUrl = 'https://kaushalkendra.cusat.ac.in/index.html#.';
@@ -24,18 +24,35 @@ const socials = [
   },
 ];
 
-const slides = [
-  [2, 'Guests standing together at the DDUKK decennial celebrations'],
-  [3, 'A speaker addressing the audience from the lectern'],
-  [4, 'An award presentation on stage at DDUKK'],
-  [5, 'Guests displaying copies of the anniversary publication'],
-  [6, 'Presentation of a framed tenth anniversary memento'],
-  [7, 'Guests lighting the ceremonial lamp'],
-  [8, 'An award recipient with the guests on stage'],
-  [9, 'Students and guests posing together after a presentation'],
-] as const;
+const defaultSlides: ReadonlyArray<{ src: string; alt: string }> = [
+  { src: '/ddu/hero/2.jpg', alt: 'Guests standing together at the DDUKK decennial celebrations' },
+  { src: '/ddu/hero/3.jpg', alt: 'A speaker addressing the audience from the lectern' },
+  { src: '/ddu/hero/4.jpg', alt: 'An award presentation on stage at DDUKK' },
+  { src: '/ddu/hero/5.jpg', alt: 'Guests displaying copies of the anniversary publication' },
+  { src: '/ddu/hero/6.jpg', alt: 'Presentation of a framed tenth anniversary memento' },
+  { src: '/ddu/hero/7.jpg', alt: 'Guests lighting the ceremonial lamp' },
+  { src: '/ddu/hero/8.jpg', alt: 'An award recipient with the guests on stage' },
+  { src: '/ddu/hero/9.jpg', alt: 'Students and guests posing together after a presentation' },
+];
 
-export default function DduHero() {
+export interface DduHeroSlide {
+  id: string;
+  image: string;
+  title?: string[];
+  subtitle?: string;
+}
+
+export default function DduHero({ heroSlides }: { heroSlides?: DduHeroSlide[] }) {
+  const slides = useMemo(
+    () =>
+      heroSlides && heroSlides.length > 0
+        ? heroSlides.map((s) => ({
+            src: s.image,
+            alt: [...(s.title || []), s.subtitle].filter(Boolean).join(' — ') || 'DDU Kaushal Kendra, CUSAT',
+          }))
+        : defaultSlides,
+    [heroSlides]
+  );
   const hero = useRef<HTMLElement>(null);
   const surface = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLImageElement | null>(null);
@@ -89,7 +106,8 @@ export default function DduHero() {
     if (!context) return;
     let cancelled = false;
     let request = 0;
-    const src = '/ddu/hero/' + slides[index][0] + '.jpg';
+    const currentSlide = slides[index] ?? slides[0];
+    const src = currentSlide.src;
     if (index === shown && frame.current?.src.endsWith(src)) {
       paintPhoto(context, frame.current);
       return;
@@ -133,7 +151,7 @@ export default function DduHero() {
       cancelled = true;
       cancelAnimationFrame(request);
     };
-  }, [index, shown]);
+  }, [index, shown, slides]);
 
   useEffect(() => {
     if (paused || !visible || shown !== index) return;
@@ -165,7 +183,7 @@ export default function DduHero() {
         touch.current = null;
       }}>
       <h1 className="sr-only">DDU Kaushal Kendra, CUSAT</h1>
-      <canvas className={styles.surface} ref={surface} role="img" aria-label={slides[shown][1]} />
+      <canvas className={styles.surface} ref={surface} role="img" aria-label={(slides[shown] ?? slides[0]).alt} />
       <button type="button" className={styles.previous} aria-label="Previous photo" onClick={() => move(-1)}>
         <ChevronLeft aria-hidden="true" />
       </button>

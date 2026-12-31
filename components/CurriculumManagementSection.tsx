@@ -56,6 +56,7 @@ interface CourseItem {
   code?: string;
   level: string;
   duration: string;
+  intake?: number;
   eligibility?: string;
   description: string;
   highlights?: string[];
@@ -75,8 +76,10 @@ export default function CurriculumManagementSection() {
     title: '',
     level: 'M.Voc.',
     duration: '',
+    intake: 40,
     eligibility: '',
     description: '',
+    highlightsText: '',
     sortOrder: 1,
   });
   const [savingCourse, setSavingCourse] = useState(false);
@@ -146,8 +149,10 @@ export default function CurriculumManagementSection() {
       title: '',
       level: 'M.Voc.',
       duration: '2 Years (4 Semesters)',
+      intake: 40,
       eligibility: '',
       description: '',
+      highlightsText: '',
       sortOrder: courses.length + 1,
     });
     setIsCourseModalOpen(true);
@@ -161,8 +166,10 @@ export default function CurriculumManagementSection() {
       title: course.title,
       level: course.level || 'M.Voc.',
       duration: course.duration,
+      intake: course.intake ?? 0,
       eligibility: course.eligibility || '',
       description: course.description || '',
+      highlightsText: (course.highlights || []).join('\n'),
       sortOrder: course.sortOrder || (courses.findIndex((c) => c.id === course.id) + 1),
     });
     setIsCourseModalOpen(true);
@@ -200,8 +207,13 @@ export default function CurriculumManagementSection() {
           title: courseFormData.title.trim(),
           level: courseFormData.level.trim(),
           duration: courseFormData.duration.trim(),
+          intake: Number(courseFormData.intake) || 0,
           eligibility: courseFormData.eligibility.trim(),
           description: courseFormData.description.trim(),
+          highlights: courseFormData.highlightsText
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean),
           sortOrder: courseFormData.sortOrder,
         }),
       });
@@ -547,11 +559,16 @@ export default function CurriculumManagementSection() {
                   {currentCourse.level}
                 </Badge>
               </div>
-              <div className="flex items-center gap-4 text-xs sm:text-sm font-medium text-slate-500 pt-1">
+              <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-slate-500 pt-1">
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-cyan-600" />
                   <span>Duration: {currentCourse.duration}</span>
                 </span>
+                {typeof currentCourse.intake === 'number' && currentCourse.intake > 0 && (
+                  <span className="text-slate-600 font-semibold">
+                    Intake: {currentCourse.intake} seats
+                  </span>
+                )}
                 <span className="flex items-center gap-1 font-mono text-xs text-slate-400">
                   ID: {currentCourse.id}
                 </span>
@@ -602,6 +619,20 @@ export default function CurriculumManagementSection() {
               <p className="text-slate-700 text-sm sm:text-base leading-relaxed bg-amber-50/40 p-4 rounded-xl border border-amber-200/50">
                 {currentCourse.eligibility}
               </p>
+            </div>
+          )}
+
+          {/* Programme Highlights */}
+          {currentCourse.highlights && currentCourse.highlights.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
+                Programme Highlights &amp; Core Areas
+              </h3>
+              <ul className="space-y-1.5 bg-slate-50/70 p-4 rounded-xl border border-slate-100 text-sm text-slate-700 list-disc pl-5">
+                {currentCourse.highlights.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -796,6 +827,19 @@ export default function CurriculumManagementSection() {
               </div>
             </div>
 
+            {/* Intake Seats */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-bold text-slate-800">Intake / Seats (Optional)</label>
+              <Input
+                type="number"
+                min={0}
+                placeholder="e.g. 40"
+                value={courseFormData.intake}
+                onChange={(e) => setCourseFormData({ ...courseFormData, intake: parseInt(e.target.value, 10) || 0 })}
+                className="w-full text-sm font-mono"
+              />
+            </div>
+
             {/* Course Description */}
             <div className="space-y-1.5">
               <label className="text-sm font-bold text-slate-800">Course Description &amp; Overview *</label>
@@ -817,6 +861,18 @@ export default function CurriculumManagementSection() {
                 placeholder="e.g. Bachelor's degree in Computer Science, IT, Electronics or relevant B.Voc. with 50% marks..."
                 value={courseFormData.eligibility}
                 onChange={(e) => setCourseFormData({ ...courseFormData, eligibility: e.target.value })}
+                className="w-full text-sm p-3.5 rounded-xl border border-slate-200 font-sans focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+
+            {/* Programme Highlights */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-bold text-slate-800">Highlights &amp; Core Areas (One per line, Optional)</label>
+              <textarea
+                rows={4}
+                placeholder="Full Stack Web Development (MEAN & MERN)&#10;Mobile Application Development (Android & iOS)&#10;Industry Internship & Capstone Project"
+                value={courseFormData.highlightsText}
+                onChange={(e) => setCourseFormData({ ...courseFormData, highlightsText: e.target.value })}
                 className="w-full text-sm p-3.5 rounded-xl border border-slate-200 font-sans focus:outline-none focus:ring-2 focus:ring-cyan-500"
               />
             </div>

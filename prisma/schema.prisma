@@ -496,3 +496,65 @@ model ClubImage {
   @@index([clubId, sortOrder])
   @@map("club_images")
 }
+
+model GalleryAlbum {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  name        String
+  description String?        @db.Text
+  sortOrder   Int            @default(0) @map("sort_order")
+  isActive    Boolean        @default(true) @map("is_active")
+  images      GalleryImage[]
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder, createdAt])
+  @@map("gallery_albums")
+}
+
+model GalleryImage {
+  id        Int          @id @default(autoincrement())
+  albumId   String       @map("album_id")
+  imagePath String       @map("image_path")
+  caption   String?
+  sortOrder Int          @default(0) @map("sort_order")
+  isVisible Boolean      @default(true) @map("is_visible")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  album GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, isVisible, sortOrder])
+  @@map("gallery_images")
+}
+
+model PlacementRecruiter {
+  id         Int      @id @default(autoincrement())
+  name       String
+  logoPath   String   @map("logo_path")
+  websiteUrl String?  @map("website_url")
+  sortOrder  Int      @default(0) @map("sort_order")
+  isVisible  Boolean  @default(true) @map("is_visible")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([isVisible, sortOrder])
+  @@map("placement_recruiters")
+}
+
+model PlacementItem {
+  id           Int      @id @default(autoincrement())
+  type         String
+  title        String
+  subtitle     String?
+  batch        String?
+  filePath     String   @map("file_path")
+  contactEmail String?  @map("contact_email")
+  sortOrder    Int      @default(0) @map("sort_order")
+  isVisible    Boolean  @default(true) @map("is_visible")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([type, isVisible, sortOrder])
+  @@map("placement_items")
+}

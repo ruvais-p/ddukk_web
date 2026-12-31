@@ -66,5 +66,5 @@ export default async function NewsPage() {
       <Collection title="Achievements" items={media.awards}/>
     </DepartmentPage>
   );
-  return <><NewsPageClient news={news} awards={awards} heroData={heroData} /><Collection title="News archive · 2023–24" items={media.news}/></>;
+  return <NewsPageClient news={news} awards={awards} heroData={heroData} />;
 }

@@ -31,7 +31,7 @@ test('protected API handlers reject anonymous callers independently of proxy mid
   const apiRoot = path.resolve('app/api');
   let checked = 0;
   for (const file of await routeFiles(apiRoot)) {
-    const route = path.relative(apiRoot, file).replace(/\/route\.ts$/, '');
+    const route = path.relative(apiRoot, file).replace(/\\/g, '/').replace(/\/route\.ts$/, '');
     if (['auth/login', 'auth/logout', 'contact'].includes(route)) continue;
     const handlers = await import(pathToFileURL(file).href) as Record<string, Handler>;
     for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
@@ -57,7 +57,7 @@ test('faculty credentials cannot invoke any administrator mutation', async () =>
     const apiRoot = path.resolve('app/api');
     let checked = 0;
     for (const file of await routeFiles(apiRoot)) {
-      const route = path.relative(apiRoot, file).replace(/\/route\.ts$/, '');
+      const route = path.relative(apiRoot, file).replace(/\\/g, '/').replace(/\/route\.ts$/, '');
       if (/^(faculty|auth|public)\//.test(route) || route === 'contact') continue;
       const handlers = await import(pathToFileURL(file).href) as Record<string, Handler>;
       for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {

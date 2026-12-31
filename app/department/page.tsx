@@ -1,6 +1,10 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { DepartmentPage } from '@/components/Department';
+import { getPageHero } from '@/lib/page-hero';
+import { prisma } from '@/lib/public-prisma';
+
+export const revalidate = 300;
 
 export const metadata = { title: 'Advisory committee and NAAC records | DDUKK, CUSAT' };
 
@@ -32,17 +36,28 @@ function Records({rows}:{rows:string[][]}) {
   return <dl>{rows.map(([name,role])=><Fragment key={name}><dt>{name}</dt><dd>{role}</dd></Fragment>)}</dl>;
 }
 
-export default function Department() {
-  return <DepartmentPage title="Department records" image="/ddu/archive/gallery2.webp">
+export default async function Department() {
+  const [director, heroData] = await Promise.all([
+    prisma.faculty
+      .findFirst({
+        where: { isActive: true, designation: { contains: 'Director', mode: 'insensitive' } },
+        select: { id: true, name: true, email: true, bio: true, documents: { select: { cv: true } } },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      })
+      .catch(() => null),
+    getPageHero('department'),
+  ]);
+
+  return <DepartmentPage title={heroData.title} subtitle={heroData.subtitle} image={heroData.image}>
     <section id="director"><h2>Director</h2>
-      <h3>Prof. (Dr.) Santhosh Kumar S</h3>
-      <p>Professor, School of Management Studies, CUSAT. His teaching and professional work cover corporate and personal finance, alternative finance, fintech and general management. He also leads workshops on finance and data analytics.</p>
-      <a href="mailto:drsan@cusat.ac.in">drsan@cusat.ac.in</a>
-      <a href="https://kaushalkendra.cusat.ac.in/course_detail.html">Academic profile ↗</a>
-      <a href="https://kaushalkendra.cusat.ac.in/Director.pdf">Director’s profile (PDF)</a>
+      <h3>{director?.name || 'Prof. (Dr.) Santhosh Kumar S'}</h3>
+      <p>{director?.bio || 'Professor, School of Management Studies, CUSAT. His teaching and professional work cover corporate and personal finance, alternative finance, fintech and general management. He also leads workshops on finance and data analytics.'}</p>
+      <a href={`mailto:${director?.email || 'drsan@cusat.ac.in'}`}>{director?.email || 'drsan@cusat.ac.in'}</a>
+      {director?.id && <Link href={`/people/${director.id}`}>Academic profile →</Link>}
+      <a href={director?.documents?.cv || '/ddu/Director.pdf'} target="_blank" rel="noopener noreferrer">Director’s profile (PDF)</a>
     </section>
     <section id="advisory"><h2>Advisory committee</h2>
-      <p>Membership and affiliations as listed in the <a href="https://kaushalkendra.cusat.ac.in/advisory.html">department archive ↗</a></p>
+      <p>Membership and affiliations as listed in the <a href="https://kaushalkendra.cusat.ac.in/advisory.html" target="_blank" rel="noopener noreferrer">department archive ↗</a></p>
       <Records rows={members}/>
     </section>
     <section id="naac"><h2>NAAC records</h2>
@@ -50,7 +65,7 @@ export default function Department() {
       <Link href="/clubs">Student clubs</Link>
       <article><h3>Memoranda of understanding</h3><p>Industry partnerships recorded between 2016 and 2020.</p>
         <Records rows={agreements}/>
-        <a href="https://kaushalkendra.cusat.ac.in/mou.html">Original MoU register ↗</a>
+        <a href="https://kaushalkendra.cusat.ac.in/mou.html" target="_blank" rel="noopener noreferrer">Original MoU register ↗</a>
       </article>
     </section>
   </DepartmentPage>;

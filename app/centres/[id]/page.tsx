@@ -36,6 +36,7 @@ interface FacultyAssociated {
   email?: string;
   designation?: string | null;
   department?: string | null;
+  qualification?: string | null;
   documents?: { image?: string | null } | null;
 }
 
@@ -74,6 +75,7 @@ export default async function CentreDetailPage({ params }: PageProps) {
             email: true,
             designation: true,
             department: true,
+            qualification: true,
             documents: { select: { image: true } },
           },
         },
@@ -178,7 +180,7 @@ export default async function CentreDetailPage({ params }: PageProps) {
                     id: fac.id,
                     name: fac.name,
                     designation: fac.designation || 'Faculty Member',
-                    qualification: '',
+                    qualification: fac.qualification || '',
                     email: fac.email || '',
                     phone: '',
                     room: '',

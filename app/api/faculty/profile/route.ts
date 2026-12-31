@@ -47,6 +47,7 @@ export async function GET() {
     // Fetch faculty record and associated profile
     const faculty = await prisma.faculty.findUnique({
       where: { id: payload.id },
+      omit: { password: true },
       include: { profile: true },
     });
 

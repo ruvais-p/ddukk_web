@@ -14,6 +14,7 @@ export async function GET(
     // 1. Try finding Faculty by ID
     const faculty = await prisma.faculty.findFirst({
       where: { id, isActive: true },
+      omit: { password: true },
       include: {
         profile: true,
         documents: true,

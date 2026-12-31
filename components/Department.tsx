@@ -6,25 +6,24 @@ import Hero from './Hero';
 import media from '@/lib/department-archive.json';
 import s from './Department.module.css';
 
-export function DepartmentPage({title, image, children}: {title:string; image:string; children:ReactNode}) {
+export function DepartmentPage({title, image, subtitle, children}: {title:string; image:string; subtitle?:string; children:ReactNode}) {
   return <>
-    <Hero title={title} badge={'Home > '+title} bgImage={image}/>
+    <Hero title={title} badge={'Home > '+title} subtitle={subtitle} bgImage={image}/>
     <div className={'wrap '+s.page}>{children}</div>
   </>;
 }
 
 type Entry = {title:string; date:string; image:string; href:string};
 
-export function Collection({title, items, photos=false}: {title:string; items:Entry[]; photos?:boolean}) {
+export function Collection({title, items}: {title:string; items:Entry[]}) {
   return <section className={'wrap '+s.collection}>
     <h2>{title}</h2>
-    <ul className={s.grid} data-photos={photos}>
-      {items.map(({title:name,date,image,href},i)=>
+    <ul className={s.grid}>
+      {items.map(({title:name,date,image,href})=>
         <li key={image}>
           <a href={href || image} target="_blank" rel="noopener noreferrer">
             <div className={s.image}>
-              <Image src={image} alt={name ? '' : title+' '+(i+1)} fill sizes="(max-width:700px) 45vw, 23vw"/>
-              <ArrowUpRight aria-hidden="true"/>
+              <Image src={image} alt="" fill sizes="(max-width:700px) 45vw, 23vw"/>
             </div>
             {date && <small>{date}</small>}
             {name && <strong>{name}</strong>}
@@ -36,7 +35,7 @@ export function Collection({title, items, photos=false}: {title:string; items:En
 
 export function EventHistory() {
   return <div className={s.history}>
-    <Collection items={media.news} title="News archive · 2023–24"/>
+    <Collection items={media.news} title="Seminars & workshops · 2023–24"/>
     <Collection items={media.events2023} title="Events in 2023"/>
     <Collection items={media.events2022} title="Earlier events and webinars"/>
     <Collection items={media.eventsworkshops} title="Skills workshops"/>
@@ -44,19 +43,63 @@ export function EventHistory() {
   </div>;
 }
 
-const features = [
-  ['/achievements','Achievements','Student and alumni honours','/ddu/archive/awards0.webp'],
-  ['/clubs/kaushal-ideate','Kaushal Ideate','Entrepreneurship club','/ddu/archive/gallery4.webp'],
-  ['/clubs/nss-unit-11','NSS Unit 11','Community service','/ddu/archive/service3.webp'],
-];
-
 const spotlight = [
   ['ZsCR9O3kOsY','Discover DDUKK · 2021'],
   ['gOF2XTaQ1hI','Taking startups to global markets'],
   ['wlr9TFcXa_E','Annual Day · 2021'],
 ];
 
-export function CampusLife() {
+export interface CampusNewsItem {
+  title: string;
+  image: string;
+  date: string;
+  href: string;
+}
+
+export interface CampusClubCard {
+  href: string;
+  name: string;
+  label: string;
+  image: string;
+}
+
+export function CampusLife({
+  latestNews,
+  clubs,
+  latestAwardImage,
+}: {
+  latestNews?: CampusNewsItem[];
+  clubs?: CampusClubCard[];
+  latestAwardImage?: string | null;
+}) {
+  const newsItems =
+    latestNews && latestNews.length > 0
+      ? latestNews
+      : [media.news[6], media.news[8], media.news[10]];
+
+  const clubCards: CampusClubCard[] =
+    clubs && clubs.length > 0
+      ? clubs
+      : [
+          {
+            href: '/clubs/kaushal-ideate',
+            name: 'Kaushal Ideate',
+            label: 'Entrepreneurship club',
+            image: '/ddu/archive/gallery4.webp',
+          },
+          {
+            href: '/clubs/nss-unit-11',
+            name: 'NSS Unit 11',
+            label: 'Community service',
+            image: '/ddu/archive/service3.webp',
+          },
+        ];
+
+  const beyondCards: Array<[string, string, string, string]> = [
+    ['/achievements', 'Achievements', 'Student and alumni honours', latestAwardImage || '/ddu/archive/awards0.webp'],
+    ...clubCards.map((c): [string, string, string, string] => [c.href, c.name, c.label, c.image]),
+  ];
+
   return <div className={'wrap '+s.life}>
     <section>
       <div className="eyebrow">Department archive</div>
@@ -64,9 +107,9 @@ export function CampusLife() {
         <Link href="/news" className="more">All news and awards <ArrowUpRight size={18}/></Link>
       </div>
       <div className={s.features}>
-        {[media.news[6],media.news[8],media.news[10]].map(({title,image,date,href})=>
-          <a key={image} href={href || image} target="_blank" rel="noopener noreferrer">
-            <div className={s.image}><Image src={image} alt="" fill sizes="(max-width:700px) 90vw, 30vw" style={{ objectFit: 'contain' }}/></div>
+        {newsItems.map(({title,image,date,href})=>
+          <a key={image + title} href={href || '/news'} target={href?.startsWith('http') ? '_blank' : undefined} rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            <div className={s.image}><Image src={image} alt="" fill unoptimized={image.startsWith('/uploads/')} sizes="(max-width:700px) 90vw, 30vw" style={{ objectFit: 'contain' }}/></div>
             <small>{date}</small><strong>{title}</strong>
           </a>)}
       </div>
@@ -77,8 +120,8 @@ export function CampusLife() {
         <Link href="/gallery" className="more">View gallery <ArrowUpRight size={18}/></Link>
       </div>
       <div className={s.features}>
-        {features.map(([href,name,label,src])=><Link href={href} key={href}>
-          <div className={s.image}><Image src={src} fill sizes="(max-width:700px) 90vw, 30vw" alt=""/><ArrowUpRight/></div>
+        {beyondCards.map(([href,name,label,src])=><Link href={href} key={href}>
+          <div className={s.image}><Image src={src} fill unoptimized={src.startsWith('/uploads/')} sizes="(max-width:700px) 90vw, 30vw" alt=""/><ArrowUpRight/></div>
           <small>{label}</small><h3>{name}</h3>
         </Link>)}
       </div>

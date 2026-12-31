@@ -9,6 +9,7 @@ import '@/app/ddu.css';
 import LayoutWrapper from '@/components/LayoutWrapper';
 import { getProgrammesNavItems } from '@/lib/nav-programmes-server';
 import { DEFAULT_PROGRAMME_ITEMS } from '@/lib/nav-programmes';
+import { DEFAULT_DEPARTMENT_EMAIL, getPublicDepartmentEmail } from '@/lib/site-settings';
 
 
 export const viewport: Viewport = {
@@ -40,8 +41,12 @@ export default async function RootLayout({
   if (previewWithoutDatabase && process.env.NODE_ENV === 'production') await connection();
 
   let programmes = DEFAULT_PROGRAMME_ITEMS;
+  let departmentEmail = DEFAULT_DEPARTMENT_EMAIL;
   try {
-    programmes = await getProgrammesNavItems();
+    [programmes, departmentEmail] = await Promise.all([
+      getProgrammesNavItems(),
+      getPublicDepartmentEmail(),
+    ]);
   } catch (error) {
     console.error('Error fetching programmes in RootLayout:', error);
   }
@@ -52,7 +57,9 @@ export default async function RootLayout({
         className="min-h-screen flex flex-col bg-surface-canvas text-on-surface font-sans antialiased"
         suppressHydrationWarning
       >
-        <LayoutWrapper initialProgrammes={programmes}>{children}</LayoutWrapper>
+        <LayoutWrapper initialProgrammes={programmes} departmentEmail={departmentEmail}>
+          {children}
+        </LayoutWrapper>
       </body>
     </html>
   );
