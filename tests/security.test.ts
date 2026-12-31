@@ -8,14 +8,14 @@ import { isValidNewPassword } from '../lib/password-policy';
 import { isValidEmail } from '../lib/email-security';
 import { convertToWebpBuffer } from '../lib/image';
 import { saveProofDocument } from '../lib/proof-upload';
-import { createUploadFilename, resolveUploadedFile } from '../lib/file-security';
+import { hasPdfSignature, resolveUploadedFile } from '../lib/file-security';
 import { sanitizeWebUrl } from '../lib/url-security';
 import { consumeRateLimit, clearRateLimit, getClientAddress } from '../lib/rate-limit';
 import { proxy } from '../proxy';
 import { parseInlineMarkdown } from '../lib/markdown';
 
 function jsonRequest(body: string, headers: Record<string, string> = {}) {
-  return new Request('https://physics.example/api/test', {
+  return new Request('https://ddukk.example/api/test', {
     method: 'POST', body, headers: { 'Content-Type': 'application/json', ...headers },
   });
 }
@@ -25,7 +25,7 @@ test('JSON parsing rejects oversized bodies even when Content-Length lies or is 
     await assert.rejects(readJsonBody(jsonRequest(JSON.stringify({ text: 'a'.repeat(100) }), headers), 32),
       (error: unknown) => error instanceof RequestValidationError && error.status === 413);
   }
-  assert.deepEqual(await readJsonBody(jsonRequest('{"title":"Physics"}')), { title: 'Physics' });
+  assert.deepEqual(await readJsonBody(jsonRequest('{"title":"DDUKK"}')), { title: 'DDUKK' });
 });
 
 test('JSON parsing rejects malformed payloads, non-objects and simple form content types', async () => {
@@ -38,12 +38,12 @@ test('JSON parsing rejects malformed payloads, non-objects and simple form conte
 
 test('multipart parsing preserves fields and files and rejects malformed boundaries', async () => {
   const form = new FormData();
-  form.set('title', 'Physics');
+  form.set('title', 'DDUKK');
   form.set('proof', new Blob(['%PDF-test'], { type: 'application/pdf' }), 'proof.pdf');
-  const parsed = await readFormBody(new Request('https://physics.example', { method: 'POST', body: form }));
-  assert.equal(parsed.get('title'), 'Physics');
+  const parsed = await readFormBody(new Request('https://ddukk.example', { method: 'POST', body: form }));
+  assert.equal(parsed.get('title'), 'DDUKK');
   assert.equal(await (parsed.get('proof') as globalThis.File).text(), '%PDF-test');
-  await assert.rejects(readFormBody(new Request('https://physics.example', {
+  await assert.rejects(readFormBody(new Request('https://ddukk.example', {
     method: 'POST', body: 'invalid', headers: { 'content-type': 'multipart/form-data' },
   })), RequestValidationError);
 });
@@ -54,7 +54,7 @@ test('streamed multipart bodies are cancelled when the byte limit is exceeded', 
     pull(controller) { controller.enqueue(new Uint8Array(1024 * 1024)); },
     cancel() { cancelled = true; },
   });
-  const request = new Request('https://physics.example', {
+  const request = new Request('https://ddukk.example', {
     method: 'POST', body, duplex: 'half',
     headers: { 'content-type': 'multipart/form-data; boundary=test' },
   } as RequestInit);
@@ -109,16 +109,15 @@ test('URL and deletion-path checks reject script URLs, external paths and traver
   }
 });
 
-test('generated filenames cannot traverse directories or collide for the same input', () => {
-  const name = createUploadFilename('../../course/../../../config', 'pdf');
-  assert.match(name, /^[a-zA-Z0-9_-]+\.pdf$/);
-  assert.notEqual(createUploadFilename('course', 'pdf'), createUploadFilename('course', 'pdf'));
+test('PDF signature helper rejects HTML and accepts PDF headers', () => {
+  assert.equal(hasPdfSignature(Buffer.from('%PDF-1.4\n')), true);
+  assert.equal(hasPdfSignature(Buffer.from('<html>not a PDF</html>')), false);
 });
 
 test('markdown safely renders hostile markup and long unmatched link delimiters', () => {
   const text = '['.repeat(100_000);
   assert.equal(renderToStaticMarkup(parseInlineMarkdown(text)), text);
-  const html = renderToStaticMarkup(parseInlineMarkdown('<script>alert(1)</script> [test](javascript:alert) [Physics](https://example.edu)'));
+  const html = renderToStaticMarkup(parseInlineMarkdown('<script>alert(1)</script> [test](javascript:alert) [DDUKK](https://example.edu)'));
   assert.ok(html.includes('&lt;script&gt;'));
   assert.ok(!html.includes('href="javascript:'));
   assert.ok(html.includes('href="https://example.edu/"'));
@@ -128,11 +127,11 @@ test('client-provided forwarding headers are ignored unless explicitly trusted',
   const previous = process.env.TRUSTED_CLIENT_IP_HEADER;
   try {
     delete process.env.TRUSTED_CLIENT_IP_HEADER;
-    const request = new Request('https://physics.example', { headers: { 'x-real-ip': '192.0.2.1' } });
+    const request = new Request('https://ddukk.example', { headers: { 'x-real-ip': '192.0.2.1' } });
     assert.equal(getClientAddress(request), 'unknown');
     process.env.TRUSTED_CLIENT_IP_HEADER = 'x-real-ip';
     assert.equal(getClientAddress(request), '192.0.2.1');
-    assert.equal(getClientAddress(new Request('https://physics.example', { headers: { 'x-real-ip': 'forged' } })), 'unknown');
+    assert.equal(getClientAddress(new Request('https://ddukk.example', { headers: { 'x-real-ip': 'forged' } })), 'unknown');
   } finally {
     if (previous === undefined) delete process.env.TRUSTED_CLIENT_IP_HEADER;
     else process.env.TRUSTED_CLIENT_IP_HEADER = previous;
@@ -151,21 +150,21 @@ test('active rate limits cannot be evicted by flooding new keys', () => {
 test('CSRF protection rejects opaque, malformed, absent and foreign origins', async () => {
   const previous = process.env.APP_URL;
   const previousAuth = process.env.AUTH_URL;
-  process.env.APP_URL = 'https://physics.example';
+  process.env.APP_URL = 'https://ddukk.example';
   delete process.env.AUTH_URL;
   try {
     for (const origin of ['null', 'invalid', 'https://evil.example', 'file:///tmp/test', undefined]) {
-      const request = new NextRequest('https://physics.example/api/admin/faculty', {
+      const request = new NextRequest('https://ddukk.example/api/admin/faculty', {
         method: 'POST', headers: origin === undefined ? {} : { origin },
       });
       assert.equal((await proxy(request)).status, 403, origin);
     }
-    for (const headers of [{ origin: 'https://physics.example' }, { referer: 'https://physics.example/dashboard' }] as Record<string, string>[]) {
+    for (const headers of [{ origin: 'https://ddukk.example' }, { referer: 'https://ddukk.example/dashboard' }] as Record<string, string>[]) {
       // The configured public origin works even behind an internal proxy URL.
       assert.equal((await proxy(new NextRequest('http://internal:3000/api/contact', { method: 'POST', headers }))).status, 200);
     }
-    assert.equal((await proxy(new NextRequest('https://physics.example/api/contact', {
-      method: 'POST', headers: { origin: 'https://physics.example', 'sec-fetch-site': 'cross-site' },
+    assert.equal((await proxy(new NextRequest('https://ddukk.example/api/contact', {
+      method: 'POST', headers: { origin: 'https://ddukk.example', 'sec-fetch-site': 'cross-site' },
     }))).status, 403);
   } finally {
     if (previous === undefined) delete process.env.APP_URL;

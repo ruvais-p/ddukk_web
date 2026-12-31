@@ -80,7 +80,7 @@ export async function POST(request: Request) {
         id: courseId,
         code: code?.trim() || '',
         title: title.trim(),
-        level: level?.trim() || 'MSc',
+        level: level?.trim() || 'M.Voc.',
         duration: duration.trim(),
         eligibility: eligibility?.trim() || '',
         description: description.trim(),

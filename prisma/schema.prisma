@@ -136,8 +136,8 @@ model Faculty {
   password           String
   mustChangePassword Boolean              @default(true)
   designation        String?              @default("Faculty Member")
-  department         String?              @default("Department of Physics")
-  qualification      String?              @default("Ph.D. in Physics")
+  department         String?              @default("DDU Kaushal Kendra, CUSAT")
+  qualification      String?              @default("")
   room               String?              @default("Department Building")
   phone              String?
   bio                String?

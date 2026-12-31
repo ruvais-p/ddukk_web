@@ -626,7 +626,7 @@ export default function NewsAwardsManagementSection() {
                 {modalType === 'news' ? 'News Headline / Title' : 'Award / Honor Title'} <span className="text-rose-500">*</span>
               </label>
               <Input
-                placeholder={modalType === 'news' ? 'e.g., Quantum Computing Lab Secures ₹2.5 Cr SERB Grant' : 'e.g., Best Teacher Award 2026 - Dr. A. Sharma'}
+                placeholder={modalType === 'news' ? 'e.g., DDUKK Students Secure Top Placements in Analytics & FinTech' : 'e.g., Best Teacher Award 2026 - Dr. A. Sharma'}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full text-base font-serif"

@@ -367,9 +367,7 @@ html:has(.site-search[open],.main-nav.expanded) { overflow:hidden; }
 
 .grants,.site-footer { position:relative; isolation:isolate; overflow:hidden; }
 .grants { color:white; background:radial-gradient(ellipse at 85% 6%,#008065,transparent 61%),linear-gradient(118deg,#072b29,#155447); }
-.field-engraving { position:absolute; z-index:-1; inset:0; width:100%; height:100%; color:#d2efde; opacity:.58; pointer-events:none; filter:drop-shadow(0 1.4px 0 #072b29); mask-image:linear-gradient(165deg,#0002 21%,#000 36%,#0002 54%,#0001 75%,#000 100%); }
 .grants::before,.site-footer::before { content:''; position:absolute; z-index:-1; inset:0; background:radial-gradient(circle,#e3f5e944 .9px,transparent 1px) 0 0 / 21px 21px; mask-image:linear-gradient(100deg,transparent 32%,#000); pointer-events:none; }
-.grants .field-engraving { transform:translate(9%,-19%) scale(1.19); mask-image:linear-gradient(to bottom,#000 35%,#0003 55%,#0001 70%,transparent 100%); }
 .grants .eyebrow { color:#d2efde; }
 .figures { display:grid; grid-template-columns:repeat(4,1fr); gap:30px; padding:40px 0; margin:43px 0 32px; border-block:1px solid #ffffff33; }
 .figures strong { display:block; font:600 clamp(37px,3.6vw,64px)/1.3 var(--display); letter-spacing:-.05em; }
@@ -378,14 +376,9 @@ html:has(.site-search[open],.main-nav.expanded) { overflow:hidden; }
 .site-footer { background:radial-gradient(ellipse at 60% -14%,#155447,transparent 60%),#072b29; color:#d2efde; font-size:14px; }
 .site-footer a,.site-footer button { display:flex; align-items:center; gap:7px; transition:color .22s; }
 .site-footer a:hover,.site-footer button:hover { color:#b4e8cf; }
-.site-footer .field-engraving { transform:scale(-1.14,1.2); opacity:.46; mask-image:linear-gradient(#0008,#0002 34%,#0002 64%,#000); }
 .footer-top { padding:32px 0; border-bottom:1px solid #ffffff26; color:white; }
 .footer-top a { gap:14px; font:400 1.875rem/1.2 var(--headline); letter-spacing:-.022em; }
 .footer-top a svg { color:#b4e8cf; }
-@media (max-width:700px) {
-  .field-engraving { width:190%; left:-90%; }
-  .grants .field-engraving { opacity:.36; transform:translate(0,-22%); }
-}
 .footer-grid { padding:43px 0; display:grid; grid-template-columns:1.45fr .9fr 1.1fr .85fr; gap:42px; }
 .footer-grid h3 { font-size:1.0625rem; color:white; font-weight:650; letter-spacing:-.01em; margin-bottom:15px; }
 .footer-grid a { margin-top:10px; line-height:1.55; }

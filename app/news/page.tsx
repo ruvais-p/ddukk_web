@@ -28,7 +28,7 @@ async function getNewsData(): Promise<{ news: NewsItem[]; awards: AwardItem[] }>
         day: String(d.getDate()),
         month: d.toLocaleDateString('en-US', { month: 'short' }),
         year: String(d.getFullYear()),
-        image: item.image || '/cusat-building.png',
+        image: item.image || '/ddu/hall.webp',
         desc: item.description,
         link: item.link ? sanitizeWebUrl(item.link, false) : null,
       };

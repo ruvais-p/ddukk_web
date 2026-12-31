@@ -711,7 +711,7 @@ export default function FacilityManagementSection() {
               </label>
               <Input
                 type="text"
-                placeholder="e.g. Vibrating Sample Magnetometer (VSM) System"
+                placeholder="e.g. High-Performance Computing & Analytics Lab"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="text-base font-serif"

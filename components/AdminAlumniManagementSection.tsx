@@ -1316,7 +1316,7 @@ export default function AdminAlumniManagementSection() {
               <Input
                 value={execForm.batch}
                 onChange={(e) => setExecForm({ ...execForm, batch: e.target.value })}
-                placeholder="e.g. Class of 1998 · M.Sc. & Ph.D."
+                placeholder="e.g. Class of 2021 · M.Voc. Software Application Development"
                 className="rounded-xl border-slate-200"
               />
             </div>
@@ -1440,7 +1440,7 @@ export default function AdminAlumniManagementSection() {
                 required
                 value={achForm.awardName}
                 onChange={(e) => setAchForm({ ...achForm, awardName: e.target.value })}
-                placeholder="e.g. Shanti Swarup Bhatnagar Prize in Physical Sciences"
+                placeholder="e.g. National Innovation & Entrepreneurship Excellence Award"
                 className="rounded-xl border-slate-200"
               />
             </div>
@@ -1466,7 +1466,7 @@ export default function AdminAlumniManagementSection() {
                 <Input
                   value={achForm.batch}
                   onChange={(e) => setAchForm({ ...achForm, batch: e.target.value })}
-                  placeholder="e.g. Class of 1998 · M.Sc."
+                  placeholder="e.g. Class of 2020 · B.Voc."
                   className="rounded-xl border-slate-200"
                 />
               </div>
@@ -1606,7 +1606,7 @@ export default function AdminAlumniManagementSection() {
                 required
                 value={progForm.programName}
                 onChange={(e) => setProgForm({ ...progForm, programName: e.target.value })}
-                placeholder="e.g. Prof. M. Sabir Memorial Student Excellence Endowment"
+                placeholder="e.g. DDUKK Alumni Merit Scholarship Endowment"
                 className="rounded-xl border-slate-200"
               />
             </div>
@@ -1662,7 +1662,7 @@ export default function AdminAlumniManagementSection() {
                 <Input
                   value={progForm.sponsor}
                   onChange={(e) => setProgForm({ ...progForm, sponsor: e.target.value })}
-                  placeholder="e.g. Physics Alumni Batch of 1985–1995"
+                  placeholder="e.g. DDUKK Alumni Batch of 2018–2022"
                   className="rounded-xl border-slate-200"
                 />
               </div>

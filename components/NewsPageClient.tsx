@@ -152,7 +152,7 @@ export default function NewsPageClient({
                         </div>
 
                         <Image
-                          src={item.image || '/cusat-building.png'}
+                          src={item.image || '/ddu/hall.webp'}
                           alt={item.title}
                           fill
                           sizes="(max-width: 768px) 100vw, 50vw"
@@ -229,7 +229,7 @@ export default function NewsPageClient({
                       {/* Image container without date */}
                       <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
                         <Image
-                          src={award.image || '/cusat-building.png'}
+                          src={award.image || '/ddu/hall.webp'}
                           alt={award.title}
                           fill
                           sizes="(max-width: 768px) 100vw, 50vw"

@@ -32,11 +32,11 @@ async function resetPassword() {
   } else {
     await prisma.faculty.create({
       data: {
-        name: 'Dr. Ramesh Kumar',
+        name: 'DDUKK Faculty',
         email: email,
         password: hashedPassword,
-        designation: 'Professor & Head',
-        department: 'Department of Physics',
+        designation: 'Assistant Professor',
+        department: 'DDU Kaushal Kendra, CUSAT',
         mustChangePassword: true,
         isActive: true,
       },

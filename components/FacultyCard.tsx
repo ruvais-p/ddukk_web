@@ -18,9 +18,11 @@ export default function FacultyCard({ person, onClick, horizontal, compact, eage
   const isClickable = Boolean(onClick || isFaculty);
 
   const fullText = isFaculty
-    ? `${(person as FacultyMember).designation} | ${(person as FacultyMember).qualification}${
-        (person as FacultyMember).room ? ` | Office Room: ${(person as FacultyMember).room}` : ''
-      }`
+    ? [
+        (person as FacultyMember).designation,
+        (person as FacultyMember).qualification,
+        (person as FacultyMember).room ? `Office Room: ${(person as FacultyMember).room}` : '',
+      ].filter(Boolean).join(' | ')
     : `Ph.D. Research Scholar | Supervisor: ${(person as Scholar).supervisor}${
         (person as Scholar).topic ? ` | Topic: ${(person as Scholar).topic}` : ''
       }`;

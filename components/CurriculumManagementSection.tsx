@@ -73,7 +73,7 @@ export default function CurriculumManagementSection() {
   const [courseFormData, setCourseFormData] = useState({
     id: '',
     title: '',
-    level: 'MSc',
+    level: 'M.Voc.',
     duration: '',
     eligibility: '',
     description: '',
@@ -144,7 +144,7 @@ export default function CurriculumManagementSection() {
     setCourseFormData({
       id: '',
       title: '',
-      level: 'MSc',
+      level: 'M.Voc.',
       duration: '2 Years (4 Semesters)',
       eligibility: '',
       description: '',
@@ -159,7 +159,7 @@ export default function CurriculumManagementSection() {
     setCourseFormData({
       id: course.id,
       title: course.title,
-      level: course.level || 'MSc',
+      level: course.level || 'M.Voc.',
       duration: course.duration,
       eligibility: course.eligibility || '',
       description: course.description || '',
@@ -173,7 +173,7 @@ export default function CurriculumManagementSection() {
     setCourseError(null);
 
     if (!courseFormData.title.trim()) {
-      setCourseError('Course Title is required (e.g. Master of Science in Physics)');
+      setCourseError('Course Title is required (e.g. M.Voc. Software Application Development)');
       return;
     }
     if (!courseFormData.duration.trim()) {
@@ -218,7 +218,7 @@ export default function CurriculumManagementSection() {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('courses-updated'));
         try {
-          localStorage.setItem('physics_courses_updated', Date.now().toString());
+          localStorage.setItem('ddukk_courses_updated', Date.now().toString());
         } catch {}
       }
       await fetchCoursesAndSchemes();
@@ -302,7 +302,7 @@ export default function CurriculumManagementSection() {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('courses-updated'));
         try {
-          localStorage.setItem('physics_courses_updated', Date.now().toString());
+          localStorage.setItem('ddukk_courses_updated', Date.now().toString());
         } catch {}
       }
       await fetchCoursesAndSchemes();
@@ -328,7 +328,7 @@ export default function CurriculumManagementSection() {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('courses-updated'));
           try {
-            localStorage.setItem('physics_courses_updated', Date.now().toString());
+            localStorage.setItem('ddukk_courses_updated', Date.now().toString());
           } catch {}
         }
         await fetchCoursesAndSchemes();
@@ -750,7 +750,7 @@ export default function CurriculumManagementSection() {
               <label className="text-sm font-bold text-slate-800">Course Title *</label>
               <Input
                 type="text"
-                placeholder="e.g. Master of Science (M.Sc.) in Physics"
+                placeholder="e.g. M.Voc. Software Application Development"
                 value={courseFormData.title}
                 onChange={(e) => setCourseFormData({ ...courseFormData, title: e.target.value })}
                 className="w-full text-base font-serif"
@@ -767,12 +767,19 @@ export default function CurriculumManagementSection() {
                   onChange={(e) => setCourseFormData({ ...courseFormData, level: e.target.value })}
                   className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm font-sans bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
-                  <option value="MSc">MSc (Postgraduate)</option>
+                  <option value="B.Voc. (Honours)">B.Voc. (Honours)</option>
+                  <option value="B.Voc.">B.Voc. (Undergraduate)</option>
+                  <option value="M.Voc.">M.Voc. (Postgraduate)</option>
                   <option value="PhD">PhD (Doctoral)</option>
+                  <option value="MSc">MSc (Postgraduate)</option>
                   <option value="Integrated">Integrated MSc</option>
                   <option value="BSc">BSc (Undergraduate)</option>
                   <option value="MTech">MTech</option>
                   <option value="Diploma">Diploma / Certificate</option>
+                  {courseFormData.level &&
+                    !['B.Voc. (Honours)', 'B.Voc.', 'M.Voc.', 'PhD', 'MSc', 'Integrated', 'BSc', 'MTech', 'Diploma'].includes(courseFormData.level) && (
+                      <option value={courseFormData.level}>{courseFormData.level}</option>
+                    )}
                 </select>
               </div>
 
@@ -807,7 +814,7 @@ export default function CurriculumManagementSection() {
               <label className="text-sm font-bold text-slate-800">Minimum Eligibility Criteria (Optional)</label>
               <textarea
                 rows={3}
-                placeholder="e.g. B.Sc. Degree in Physics with Mathematics with minimum 55% marks..."
+                placeholder="e.g. Bachelor's degree in Computer Science, IT, Electronics or relevant B.Voc. with 50% marks..."
                 value={courseFormData.eligibility}
                 onChange={(e) => setCourseFormData({ ...courseFormData, eligibility: e.target.value })}
                 className="w-full text-sm p-3.5 rounded-xl border border-slate-200 font-sans focus:outline-none focus:ring-2 focus:ring-cyan-500"

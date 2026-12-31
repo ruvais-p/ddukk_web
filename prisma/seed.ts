@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { DEFAULT_CLUBS } from '../lib/clubs';
+import { about as defaultAboutContent, programmes as defaultProgrammes } from '../lib/ddu-content';
 
 const prisma = new PrismaClient();
 
@@ -34,21 +35,21 @@ async function main() {
     await prisma.notification.createMany({
       data: [
         {
-          title: 'MSc Physics Semester 2 Exam Schedule Released (June 2026)',
+          title: 'B.Voc. & M.Voc. Semester Examination Schedule Released',
           category: 'Notice',
           link: '/courses',
           isActive: true,
         },
         {
-          title: 'International Conference on Advanced Photonics & Quantum Materials',
+          title: 'Annual Industry Conclave on Data Science & FinTech Innovation',
           category: 'Event',
-          link: '/facilities',
+          link: '/events',
           isActive: true,
         },
         {
-          title: 'Ph.D. Admission Open 2026 — Department of Physics, CUSAT',
+          title: 'Admissions Open 2026 — DDU Kaushal Kendra, CUSAT',
           category: 'Admissions',
-          link: '/about',
+          link: '/admissions',
           isActive: true,
         },
       ],
@@ -72,10 +73,10 @@ async function main() {
           name: 'Sample Faculty',
           email: sampleFacultyEmail,
           password: hashedFacultyPassword,
-          designation: 'Faculty Member',
-          department: 'Department of Physics',
-          qualification: 'Ph.D. in Physics',
-          room: 'Department Building',
+          designation: 'Assistant Professor',
+          department: 'DDU Kaushal Kendra, CUSAT',
+          qualification: 'Ph.D.',
+          room: 'DDUKK Block, CUSAT',
           mustChangePassword: true,
         },
       });
@@ -86,139 +87,40 @@ async function main() {
   // Seed default courses and schemes
   const courseCount = await prisma.course.count();
   if (courseCount === 0) {
-    console.log('[SEED] Seeding initial courses and curriculum schemes...');
-    
-    await prisma.course.create({
-      data: {
-        id: 'c3',
-        code: 'PHY-INT-501',
-        title: 'Integrated M.Sc. in Physics',
-        level: 'Integrated MSc',
-        duration: '5 Years (10 Semesters)',
-        intake: 20,
-        fees: '₹15,000 per semester',
-        eligibility: 'Passed 10+2 / Higher Secondary Examination with Physics, Chemistry, and Mathematics securing minimum 60% aggregate.',
-        description: 'Direct entry 5-year flagship program designed for bright young students after 12th standard. Integrates foundational science with advanced quantum, statistical, and materials research.',
-        highlights: [
-          'Exit option after 3 years with B.Sc. (Honours) in Physics degree',
-          'Early exposure to research laboratories from 3rd year onwards',
-          'Interdisciplinary electives in Computer Science, Applied Chemistry & Mathematics',
-          'Summer internships at premier institutes (TIFR, IISc, BARC, ISRO)',
-        ],
-        schemes: {
-          create: [
-            { year: 'Years 1 & 2 (Foundational)', scheme: '2024 Integrated Scheme', pdfUrl: '/placeholder.pdf', sortOrder: 1 },
-            { year: 'Year 3 (B.Sc. Honours Exit Option)', scheme: '2024 Integrated Scheme', pdfUrl: '/placeholder.pdf', sortOrder: 2 },
-            { year: 'Years 4 & 5 (M.Sc. Advanced)', scheme: '2024 Integrated Scheme', pdfUrl: '/placeholder.pdf', sortOrder: 3 },
-          ],
-        },
-      },
-    });
+    console.log('[SEED] Seeding initial DDUKK programmes and curriculum schemes...');
 
-    await prisma.course.create({
-      data: {
-        id: 'c1',
-        code: 'PHY-MSC-101',
-        title: 'Master of Science (M.Sc.) in Physics',
-        level: 'MSc',
-        duration: '2 Years (4 Semesters)',
-        intake: 35,
-        fees: '₹12,450 per semester (Gen/OBC) | SC/ST exempted as per Govt. rules',
-        eligibility: 'B.Sc. Degree in Physics with Mathematics as subsidiary subject securing minimum 55% marks or CGPA 6.0.',
-        description: 'A rigorous postgraduate program providing deep theoretical knowledge and experimental expertise across Classical Mechanics, Quantum Physics, Electrodynamics, Statistical Physics, Condensed Matter, and Photonics.',
-        highlights: [
-          'Choice-Based Credit System (CBCS) with advanced electives',
-          'Mandatory 4th semester master research dissertation project',
-          'Hands-on training in computational physics, Python, and Matlab',
-          'Direct access to advanced research instrumentation laboratories',
-        ],
-        schemes: {
-          create: [
-            { year: 'First Year (Semesters 1 & 2)', scheme: '2024 CBCS Scheme', pdfUrl: '/placeholder.pdf', sortOrder: 1 },
-            { year: 'Second Year (Semesters 3 & 4)', scheme: '2024 CBCS Scheme', pdfUrl: '/placeholder.pdf', sortOrder: 2 },
+    for (const prog of defaultProgrammes) {
+      await prisma.course.create({
+        data: {
+          id: prog.id,
+          code: `DDUKK-${prog.id.toUpperCase()}`,
+          title: prog.title,
+          level: prog.level,
+          duration: prog.duration,
+          intake: 40,
+          fees: '',
+          eligibility:
+            prog.id === 'data'
+              ? 'Pass 10+2 from a recognised board with at least 50% and Mathematics/Statistics.'
+              : 'Bachelor degree with at least 50% or equivalent CGPA in a relevant discipline.',
+          description: prog.description,
+          highlights: [
+            'NSQF-aligned curriculum combining university learning and workplace training',
+            'Mandatory industry internships and live applied projects',
+            'Assessment and certification support through Sector Skill Councils',
           ],
+          sortOrder: prog.sortOrder + 1,
+          schemes: {
+            create: prog.schemes.map((scheme, idx) => ({
+              year: scheme.year,
+              scheme: scheme.scheme,
+              pdfUrl: scheme.pdfUrl || '/placeholder.pdf',
+              sortOrder: idx + 1,
+            })),
+          },
         },
-      },
-    });
-
-    await prisma.course.create({
-      data: {
-        id: 'c2',
-        code: 'PHY-PHD-900',
-        title: 'Doctor of Philosophy (Ph.D.) in Physics',
-        level: 'PhD',
-        duration: '3 to 5 Years',
-        intake: 20,
-        fees: '₹8,200 per semester + Laboratory Bench Fees',
-        eligibility: 'M.Sc. in Physics or related discipline with minimum 55% marks AND valid GATE / CSIR-UGC NET JRF / DAT score.',
-        description: 'Full-time research degree aimed at creating world-class independent researchers. Scholars work closely with faculty mentors in state-of-the-art research labs across experimental and theoretical physics.',
-        highlights: [
-          'Comprehensive coursework module',
-          'Quarterly progress seminars before Departmental Research Committee (DRC)',
-          'Generous institutional & national fellowships (CSIR, UGC, INSPIRE, PMRF, KSCSTE)',
-          'Funding support for presenting papers at international conferences abroad',
-        ],
-        schemes: {
-          create: [
-            { year: 'Year 1 (Coursework)', scheme: '2024 PhD Regulations', pdfUrl: '/placeholder.pdf', sortOrder: 1 },
-            { year: 'Years 2 - 5 (Research)', scheme: '2024 PhD Regulations', pdfUrl: '/placeholder.pdf', sortOrder: 2 },
-          ],
-        },
-      },
-    });
-
-    await prisma.course.create({
-      data: {
-        id: 'c4',
-        code: 'PHY-MTECH-201',
-        title: 'M.Tech. in Advanced Materials & Nanotechnology',
-        level: 'MTech',
-        duration: '2 Years (4 Semesters)',
-        intake: 18,
-        fees: '₹25,000 per semester',
-        eligibility: 'B.Tech. in Nanotechnology/Material Science or M.Sc. in Physics/Applied Physics with minimum 60% marks and valid GATE score.',
-        description: 'An interdisciplinary technological postgraduate programme designed to bridge fundamental condensed matter physics with modern semiconductor fabrication, 2D quantum materials, and industrial nanodevices.',
-        highlights: [
-          'Hands-on cleanroom semiconductor fabrication experience',
-          'Industry internships at leading semiconductor and nano-foundries',
-          'Advanced training in electron microscopy and thin-film spectroscopy',
-          'Choice of specialized electives in quantum computing hardware & photovoltaics',
-        ],
-        sortOrder: 4,
-        schemes: {
-          create: [
-            { year: 'First Year (Semesters 1 & 2)', scheme: '2024 AICTE Model Curriculum', pdfUrl: '/placeholder.pdf', sortOrder: 1 },
-            { year: 'Second Year (Industrial Project & Thesis)', scheme: '2024 M.Tech Regulations', pdfUrl: '/placeholder.pdf', sortOrder: 2 },
-          ],
-        },
-      },
-    });
-
-    await prisma.course.create({
-      data: {
-        id: 'c5',
-        code: 'PHY-PGD-301',
-        title: 'PG Diploma in Scientific Instrumentation & Computational Modeling',
-        level: 'Diploma',
-        duration: '1 Year (2 Semesters)',
-        intake: 15,
-        fees: '₹15,000 total',
-        eligibility: 'Graduate degree in Science or Engineering with Physics / Electronics / Mathematics as core subject with minimum 50% marks.',
-        description: 'A career-focused professional programme providing rigorous practical training in high-end analytical equipment operation (XRD, AFM, SEM), lab automation, Python data science, and computational physics simulations.',
-        highlights: [
-          'Intensive laboratory hands-on training with departmental research facilities',
-          'Automation using LabVIEW, Python, and microcontroller interfaces',
-          'Certification for laboratory scientific officer and technical manager roles',
-          'Collaborative capstone industry project',
-        ],
-        sortOrder: 5,
-        schemes: {
-          create: [
-            { year: 'Full Academic Year (Modules 1 - 4)', scheme: '2024 Industry-Aligned Diploma Scheme', pdfUrl: '/placeholder.pdf', sortOrder: 1 },
-          ],
-        },
-      },
-    });
+      });
+    }
 
     console.log('[SEED] Default courses and schemes seeded successfully.');
   }
@@ -226,69 +128,53 @@ async function main() {
   // Seed default research laboratories
   const labCount = await prisma.researchLab.count();
   if (labCount === 0) {
-    console.log('[SEED] Seeding initial research laboratories...');
+    console.log('[SEED] Seeding initial DDUKK laboratories...');
     const faculty = await prisma.faculty.findFirst();
 
     const labsData = [
       {
         id: 'l1',
-        name: 'Magnetics & Advanced Materials Laboratory',
-        category: 'Materials Science',
-        image: '/innovation-microscope.png',
-        description: `# Magnetics & Advanced Materials Laboratory
+        name: 'Data Science & Analytics Laboratory',
+        category: 'Data Science',
+        image: '/ddu/hall.webp',
+        description: `# Data Science & Analytics Laboratory
 
-The **Magnetics & Advanced Materials Laboratory** specializes in the synthesis, characterization, and application of nanostructured magnetic materials, multiferroics, and 2D materials for next-generation spintronics and sensor applications.
+The **Data Science & Analytics Laboratory** supports applied research and practical training in statistical modeling, machine learning, big data engineering, and interactive visual analytics.
 
-## Key Research Focus Areas
-- **Spintronics & Magnetic Thin Films**: Exchange bias phenomena, spin-orbit torques, and magnetic anisotropy in metallic multilayers.
-- **Multiferroic Heterostructures**: Magnetoelectric coupling in nanocomposites for ultra-low power memory devices.
-- **2D Topological Insulators**: Synthesis and characterization of transition metal dichalcogenides (TMDs) and MXenes.
-- **Energy Storage Materials**: Functional oxide nanoparticles for supercapacitors and lithium-ion batteries.
-
-## Experimental Capabilities & Instrumentation
-- Vibrating Sample Magnetometer (VSM) with cryo-temperature attachment (4.2 K to 400 K)
-- Sol-gel, hydrothermal, and chemical co-precipitation synthesis setups
-- High-temperature tubular furnace (1700°C) with inert gas purge controls
-- Keithley 2450 SourceMeter & impedance spectroscopy setup (20 Hz to 50 MHz)
-
-> *Our laboratory collaborates actively with international research facilities such as DAE-CSR, BARC, and DESY Germany for synchrotron radiation characterization.*
+## Key Focus Areas
+- **Predictive Modeling & Machine Learning**: Supervised and unsupervised learning pipelines using Python, scikit-learn, and PyTorch.
+- **Big Data & Cloud Engineering**: Distributed data processing, SQL/NoSQL warehousing, and cloud-native analytics workflows.
+- **Data Visualisation & Decision Systems**: Business intelligence dashboards and storytelling with real-world industry datasets.
 `,
       },
       {
         id: 'l2',
-        name: 'Quantum Optics & Applied Photonics Lab',
-        category: 'Photonics',
-        image: '/innovation-pipette.png',
-        description: `# Quantum Optics & Applied Photonics Lab
+        name: 'Software Application Development Studio',
+        category: 'Software Engineering',
+        image: '/ddu/workshop.webp',
+        description: `# Software Application Development Studio
 
-The **Quantum Optics & Applied Photonics Lab** conducts theoretical and experimental investigations into non-classical light-matter interactions, nonlinear optics, ultrafast laser spectroscopy, and integrated optical sensors.
+The **Software Application Development Studio** provides students with an industry-grade engineering environment for full-stack web, mobile, cloud, and DevOps project delivery.
 
-## Research Themes
-1. **Quantum Information Processing**: Single-photon sources, entangled photon-pair generation via spontaneous parametric down-conversion (SPDC).
-2. **Nonlinear Optical Spectroscopy**: Z-scan measurements, optical limiting in organic dyes and semiconductor quantum dots.
-3. **Fiber Optic & Photonic Crystal Sensors**: Surface Plasmon Resonance (SPR) sensors for biomedical diagnostic applications.
-4. **Ultrafast Dynamics**: Femtosecond laser ablation and transient absorption spectroscopy of nanostructures.
-
-> *"Pioneering quantum photonics solutions for secure optical communications and high-precision sensing."*
+## Core Themes
+1. **Modern Full-Stack Architecture**: TypeScript, React, Next.js, Node.js, and REST/GraphQL API engineering.
+2. **Quality & Automated Testing**: CI/CD pipelines, containerization, and security-first software practices.
+3. **Industry Capstone Projects**: Collaborative product builds mentored by industry practitioners.
 `,
       },
       {
         id: 'l3',
-        name: 'Theoretical & Computational Physics Group',
-        category: 'Theoretical Physics',
-        image: '/physics.png',
-        description: `# Theoretical & Computational Physics Group
+        name: 'Banking, Finance & FinTech Analytics Lab',
+        category: 'Banking & Finance',
+        image: '/ddu/seminar.webp',
+        description: `# Banking, Finance & FinTech Analytics Lab
 
-The **Theoretical & Computational Physics Group** employs first-principles density functional theory (DFT), Monte Carlo simulations, and relativistic quantum mechanics to model novel physical phenomena across condensed matter, cosmology, and nuclear physics.
+The **Banking, Finance & FinTech Analytics Lab** bridges financial market operations, risk management, and quantitative financial technology.
 
 ## Core Specializations
-* **Density Functional Theory (DFT)**: Band structure engineering, electron-phonon coupling, and thermoelectric property predictions using VASP, Quantum ESPRESSO, and WIEN2k.
-* **Nuclear Structure & Superheavy Elements**: Alpha decay kinetics, cluster decay half-lives, and fission barrier modeling in Z=114-126 nuclei.
-* **Gravitation & High Energy Cosmology**: Dark energy models, black hole thermodynamics, and modified gravity theories.
-* **Machine Learning in Materials Science**: Physics-informed neural networks (PINNs) for accelerated crystal structure discovery.
-
-## High-Performance Computing (HPC) Facilities
-The group maintains a **128-core HPC cluster** (Dual AMD EPYC 7742) with 512 GB RAM and NVIDIA A100 Tensor Core GPUs for accelerated quantum mechanical calculations.
+* **Financial Modeling & Risk Analysis**: Portfolio analytics, credit risk scoring, and corporate valuation workflows.
+* **Banking Operations & Compliance**: Retail/corporate banking systems, regulatory frameworks, and digital payment architectures.
+* **FinTech Innovation**: Algorithmic financial workflows and enterprise analytics tools.
 `,
       },
     ];
@@ -308,81 +194,26 @@ The group maintains a **128-core HPC cluster** (Dual AMD EPYC 7742) with 512 GB 
   // Seed default facilities
   const facilityCount = await prisma.facility.count();
   if (facilityCount === 0) {
-    console.log('[SEED] Seeding initial research/department facilities...');
+    console.log('[SEED] Seeding initial DDUKK facilities...');
     const faculty = await prisma.faculty.findFirst();
 
     const facilitiesData = [
       {
         id: 'fac1',
-        name: 'X-Ray Powder Diffractometer (XRD)',
-        image: '/innovation-microscope.png',
-        description: `# X-Ray Powder Diffractometer (XRD)
+        name: 'Computing & Data Analytics Lab',
+        image: '/ddu/hall.webp',
+        description: `# Computing & Data Analytics Lab
 
-**Model**: D8 Advance Bruker | **Manufacturer**: Bruker AXS, Germany
-
-High-resolution powder X-ray diffractometer equipped with Cu-Kα radiation source, LynxEye ultra-fast detector, and temperature-controlled sample stage (-180°C to 1200°C).
-
-## Key Specifications & Attachments
-- **Angular Range (2θ)**: 0.5° to 140°
-- **Detector**: LynxEye 1D silicon strip detector
-- **Temperature Range**: Low & High Temperature Attachments (Anton Paar)
-- **Analytical Capabilities**: Phase identification, Rietveld refinement, crystallite size calculation & lattice strain analysis.
-
-## Requisition & Guidelines
-Users must submit finely powdered, homogeneous samples (< 50 microns). Submission forms available online or at the central instrumentation lab.
+Equipped with networked workstations, enterprise analytics software, and high-speed campus connectivity to support hands-on B.Voc. and M.Voc. practical sessions and industry projects.
 `,
       },
       {
         id: 'fac2',
-        name: 'Field Emission Scanning Electron Microscope (FE-SEM)',
-        image: '/innovation-pipette.png',
-        description: `# Field Emission Scanning Electron Microscope (FE-SEM)
+        name: 'Seminar & Placement Hall',
+        image: '/ddu/seminar.webp',
+        description: `# Seminar & Placement Hall
 
-**Model**: Sigma 300 VP | **Manufacturer**: Carl Zeiss, Germany
-
-Ultra-high resolution Schottky field emission SEM fitted with Oxford EDS (Energy Dispersive X-ray Spectroscopy) for micro-area elemental mapping and morphological analysis of nanostructures.
-
-## Key Technical Features
-- **Spatial Resolution**: 1.0 nm @ 15 kV | 1.6 nm @ 1 kV
-- **Magnification Range**: 10x to 1,000,000x
-- **EDS Microanalysis**: Oxford Ultim Max 65 mm² detector for quantitative element identification.
-- **Sputter Coater**: Gold & Carbon dual sputter coater for non-conducting specimens.
-
-> *Operating hours: Monday to Friday (9:30 AM – 4:30 PM)*
-`,
-      },
-      {
-        id: 'fac3',
-        name: 'Confocal Micro-Raman Spectrometer',
-        image: '/phy_dept.png',
-        description: `# Confocal Micro-Raman Spectrometer
-
-**Model**: LabRAM HR Evolution | **Manufacturer**: Horiba Jobin Yvon, France
-
-High-resolution micro-Raman spectroscopy system with multi-laser excitation sources (532 nm, 633 nm, 785 nm) and automated XYZ spatial mapping stage.
-
-## Technical Specifications
-- **Spectral Resolution**: < 0.5 cm⁻¹
-- **Excitation Lasers**: 532 nm diode-pumped solid state, 633 nm He-Ne, 785 nm diode
-- **Spatial Resolution**: Sub-micron (< 0.5 µm)
-- **Photoluminescence (PL)**: Integrated PL spectral mapping capability
-`,
-      },
-      {
-        id: 'fac4',
-        name: 'Vibrating Sample Magnetometer (VSM)',
-        image: '/cusat-building.png',
-        description: `# Vibrating Sample Magnetometer (VSM)
-
-**Model**: VSM 7404 | **Manufacturer**: Lake Shore Cryotronics, USA
-
-Characterizes magnetic properties of solids, powders, thin films, and liquid ferrofluids as a function of magnetic field (up to 2.1 Tesla) and temperature (77 K to 1000 K).
-
-## Features
-- **Dynamic Magnetic Moment Range**: 1 x 10⁻⁶ emu to 10³ emu
-- **Maximum Field**: 2.15 Tesla (21.5 kG)
-- **Cryostat / Oven Attachments**: Liquid Nitrogen (77 K to 450 K) & High Temp Oven (300 K to 1000 K)
-- **Applications**: Hysteresis loop (M-H), FC/ZFC magnetization curves, and Curie point determinations.
+Dedicated audiovisual-equipped hall hosting industry talks, entrepreneurship bootcamps, workshops, and campus recruitment drives at DDU Kaushal Kendra.
 `,
       },
     ];
@@ -402,78 +233,31 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
   // Seed default department events
   const eventCount = await prisma.event.count();
   if (eventCount === 0) {
-    console.log('[SEED] Seeding initial department events...');
+    console.log('[SEED] Seeding initial DDUKK events...');
     const eventsData = [
       {
-        title: '15th Department Endowment & Memorial Oration Lecture',
-        description: 'Distinguished national physicists will speak on breakthroughs in low-temperature magnetics and topological insulators, followed by an interactive research panel. This prestigious annual memorial lecture brings together leading experimentalists and theorists in solid-state physics.',
-        image: '/eventssss.jpg',
+        title: 'Emerging Trends in Management Consulting',
+        description: 'A national seminar with Dr. P. G. Sankaran and keynote speaker Dr. Aneeta Madhok exploring modern consulting practices and industry readiness.',
+        image: '/ddu/seminar.webp',
         startDate: new Date('2026-07-19T10:00:00.000Z'),
-        venue: 'Department Auditorium (Main Block)',
+        venue: 'Seminar Complex, CUSAT',
         broadcastToTv: true,
       },
       {
-        title: 'Hands-On Workshop on FE-SEM & micro-Raman Spectroscopy',
-        description: 'A focused session on equipment slot bookings and instrumentation data analysis for regional researchers. Participants will receive hands-on training on sample preparation.',
-        image: '/innovation-microscope.png',
-        startDate: new Date('2026-07-06T09:30:00.000Z'),
-        venue: 'Central Instrumentation Facility (CIF), CUSAT',
+        title: 'Entrepreneurship Bootcamp',
+        description: 'Interactive sessions with industry leaders and startup founders organised by Kaushal Ideate, the DDUKK Entrepreneurship Development Club.',
+        image: '/ddu/bootcamp.webp',
+        startDate: new Date('2026-08-06T09:30:00.000Z'),
+        venue: 'DDU Kaushal Kendra, CUSAT',
         broadcastToTv: true,
       },
       {
-        title: 'National Seminar on Cosmology & Quantum Gravity (CQG-2026)',
-        description: 'Presenting recent simulations and mathematical formulations on gravitational waves and cosmic expansions. Guest lectures will be delivered by eminent scientists.',
-        image: '/campus.jpg',
-        startDate: new Date('2026-06-30T09:00:00.000Z'),
-        venue: 'Seminar Hall, Department of Physics',
-        broadcastToTv: true,
-      },
-      {
-        title: 'Integrated M.Sc. Orientation & Interactive Session',
-        description: 'An orientation ceremony welcoming the newly admitted students to the Integrated M.Sc. Physics program, including a campus tour and interaction with research scholars.',
-        image: '/cusat-building.png',
-        startDate: new Date('2026-07-12T10:00:00.000Z'),
-        venue: 'Foyer, Department Entrance',
-        broadcastToTv: true,
-      },
-      {
-        title: 'Alumni Meet 2025: Physics Department Silver Jubilee',
-        description: 'A grand alumni reunion celebrating the silver jubilee of the department. Alumni working in prestigious global institutions shared their journeys.',
-        image: '/phy_dept.png',
-        startDate: new Date('2025-08-05T11:00:00.000Z'),
-        venue: 'Department Foyer & Seminar Hall',
-      },
-      {
-        title: 'International Web-Symposium on Ultrafast Photonics',
-        description: 'An international virtual conference focusing on femtosecond laser pulses, non-linear optical materials, and silicon photonics integration.',
-        image: '/innovation-microscope.png',
-        startDate: new Date('2026-03-15T14:00:00.000Z'),
-        venue: 'Virtual Auditorium (Zoom Webinar)',
-      },
-      {
-        title: 'National Workshop on Advanced Thin Film Fabrication',
-        description: 'Hands-on training session covering RF Magnetron Sputtering, Sol-Gel spin coating, and X-ray diffraction analysis for thin film solar cells.',
-        image: '/innovation-pipette.png',
-        startDate: new Date('2026-01-10T09:00:00.000Z'),
-        venue: 'Thin Film Laboratory, Main Physics Block',
-      },
-      {
-        title: 'International Symposium on Quantum Materials & Nanostructures (ISQMN-2026)',
-        description: 'A three-day international symposium bringing together leading theoretical and experimental physicists to discuss emerging topological quantum states, 2D heterostructures, and room-temperature spintronic devices.',
-        image: '/eventssss.jpg',
-        startDate: new Date('2026-09-18T10:00:00.000Z'),
-        venue: 'Department Auditorium (Main Block), CUSAT',
-        apply_link: 'https://cusat.ac.in',
-        broadcastToTv: true,
-      },
-      {
-        title: 'National Hands-On Workshop on Confocal Raman & FE-SEM Characterization',
-        description: 'An intensive hands-on workshop on field emission scanning electron microscopy (FE-SEM), confocal micro-Raman spectroscopy, and thin film sample preparation protocols for research scholars.',
-        image: '/innovation-microscope.png',
-        startDate: new Date('2026-09-25T09:30:00.000Z'),
-        venue: 'Central Instrumentation Facility (CIF), CUSAT',
-        apply_link: 'https://cusat.ac.in',
-        broadcastToTv: true,
+        title: 'Business Communication & Workplace Skills Workshop',
+        description: 'A five-day practical workshop preparing students for corporate communication, technical presentations, and campus placements.',
+        image: '/ddu/workshop.webp',
+        startDate: new Date('2026-08-22T10:00:00.000Z'),
+        venue: 'DDUKK Hall, CUSAT',
+        broadcastToTv: false,
       },
     ];
 
@@ -490,28 +274,16 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
     await prisma.news.createMany({
       data: [
         {
-          title: 'Department of Physics to Co-Develop Advanced Astro-payloads with National Space Agencies',
-          description: 'A pioneering agreement has been reached to design and build lightweight cosmic-ray detectors and semiconductor payloads. The project will run out of our thin film and electronics laboratories, providing doctoral students and M.Sc. researchers with hands-on development experience.',
-          image: '/cusat-building.png',
+          title: 'DDU Kaushal Kendra Welcomes Incoming 2026 Batch of B.Voc. & M.Voc. Students',
+          description: 'An orientation programme introduced newly admitted students to NSQF-aligned vocational training, industry internships, and student clubs at DDUKK.',
+          image: '/ddu/entrance.png',
           date: new Date('2026-07-16T00:00:00.000Z'),
         },
         {
-          title: 'Department of Physics Welcomes Incoming 2026 Batch of Postgraduates & Scholars',
-          description: 'An orientation ceremony was held at the department foyer to welcome the incoming batch of Integrated M.Sc., M.Sc., and Ph.D. scholars. The faculty introduced the research verticals and advanced instrumentation facilities available for academic endeavors.',
-          image: '/eventssss.jpg',
-          date: new Date('2026-07-12T00:00:00.000Z'),
-        },
-        {
-          title: 'Dr. Alex Thomas Awarded Prestigious National Research Fellowship',
-          description: "The Department of Physics is proud to announce that Dr. Alex Thomas has been awarded the National Research Fellowship in Material Physics. This prestigious award supports the department's pioneering research on hybrid polyaniline-graphene nanostructures for next-generation supercapacitors.",
-          image: '/faculty.png',
+          title: 'Campus Placement Drive Sees Strong Hiring Across Analytics, Software & FinTech',
+          description: 'Leading technology and financial services recruiters conducted campus interviews for graduating DDUKK students.',
+          image: '/ddu/hall.webp',
           date: new Date('2026-06-25T00:00:00.000Z'),
-        },
-        {
-          title: 'Advanced Instrumentation Lab Receives FE-SEM Upgrades',
-          description: 'The Central Instrumentation Facility has successfully installed advanced software upgrades to the Field Emission Scanning Electron Microscope (FE-SEM). The upgrade will allow high-resolution surface characterization down to 1nm, accelerating thin film photovoltaic research.',
-          image: '/innovation-microscope.png',
-          date: new Date('2026-05-15T00:00:00.000Z'),
         },
       ],
     });
@@ -525,24 +297,14 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
     await prisma.award.createMany({
       data: [
         {
-          title: 'National Material Scientist Fellowship 2026',
-          description: 'Recognized for pioneering advancements in hybrid polyaniline-graphene nanostructures for high-energy density supercapacitors and flexible energy storage.',
+          title: 'UGC Recognition for Vocational Excellence',
+          description: 'Recognized for integrating academic curricula with industry apprenticeships, live workplace projects, and high graduate employability.',
           date: new Date('2026-01-01T00:00:00.000Z'),
         },
         {
-          title: 'INSA Young Scientist Medal in Physical Sciences',
-          description: 'Conferred for groundbreaking theoretical and computational investigations into topological phase transitions and non-Hermitian photonics.',
+          title: 'Best Industry-Academia Collaboration Initiative',
+          description: 'Honored for sustained corporate partnerships supporting internships, mentoring, and placement outcomes across data science, software, and finance.',
           date: new Date('2025-01-01T00:00:00.000Z'),
-        },
-        {
-          title: 'Best International Research Paper Award',
-          description: 'Conferred for the high-impact publication on room-temperature multiferroic perovskite thin films grown via pulsed laser deposition.',
-          date: new Date('2025-01-01T00:00:00.000Z'),
-        },
-        {
-          title: 'State Young Scientist Award (Physical Sciences)',
-          description: 'Honored for outstanding contributions to magnetic nanocomposite fabrication and low-temperature magneto-transport characterization.',
-          date: new Date('2024-01-01T00:00:00.000Z'),
         },
       ],
     });
@@ -555,51 +317,27 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
     console.log('[SEED] Seeding alumni executives, achievements, and programs...');
     const executives = [
       {
-        name: 'Prof. (Dr.) M. R. Anantharaman',
-        role: 'Patron & Chief Advisor',
-        batch: 'Distinguished Faculty & Former HoD',
-        image: null,
+        name: 'Prof. (Dr.) Santhosh Kumar S',
+        role: 'Patron & Director',
+        batch: 'Director, DDUKK · CUSAT',
+        image: '/ddu/director.webp',
         sortOrder: 1,
         isActive: true,
       },
       {
-        name: 'Dr. S. Prasanth',
+        name: 'Arjun Menon',
         role: 'President',
-        batch: 'Class of 1998 · M.Sc. & Ph.D.',
+        batch: 'Class of 2019 · M.Voc. Software Application Development',
         image: null,
         sortOrder: 2,
         isActive: true,
       },
       {
-        name: 'Dr. Lakshmi K. Menon',
-        role: 'Vice President',
-        batch: 'Class of 2004 · M.Sc. Physics',
+        name: 'Anjali Nair',
+        role: 'Secretary',
+        batch: 'Class of 2020 · M.Voc. Banking & Finance',
         image: null,
         sortOrder: 3,
-        isActive: true,
-      },
-      {
-        name: 'Dr. Anandhu R. Nair',
-        role: 'General Secretary',
-        batch: 'Class of 2018 · Ph.D.',
-        image: null,
-        sortOrder: 4,
-        isActive: true,
-      },
-      {
-        name: 'Dr. Priya S. Warrier',
-        role: 'Joint Secretary',
-        batch: 'Class of 2015 · M.Sc. Physics',
-        image: null,
-        sortOrder: 5,
-        isActive: true,
-      },
-      {
-        name: 'Prof. Rajesh K. Menon',
-        role: 'Treasurer',
-        batch: 'Class of 2012 · Ph.D.',
-        image: null,
-        sortOrder: 6,
         isActive: true,
       },
     ];
@@ -610,40 +348,22 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
 
     const achievements = [
       {
-        awardName: 'Shanti Swarup Bhatnagar Prize in Physical Sciences',
-        recipient: 'Dr. S. Prasanth',
-        batch: 'Class of 1998 · M.Sc. & Ph.D.',
-        date: '26 September 2025',
+        awardName: 'National FinTech Innovation Award',
+        recipient: 'Anjali Nair',
+        batch: 'Class of 2020 · M.Voc. Banking & Finance',
+        date: '14 September 2025',
         photo: null,
-        desc: 'Conferred India’s highest scientific distinction in recognition of breakthrough discoveries in magnetic nanocomposites, high-entropy alloys, and phase transitions in quantum materials.',
+        desc: 'Recognized for leading digital credit risk modeling initiatives in retail banking systems.',
         sortOrder: 1,
       },
       {
-        awardName: 'ISRO Outstanding Space Scientist Achievement Award',
-        recipient: 'Dr. Priya S. Warrier',
-        batch: 'Class of 2015 · M.Sc. Physics',
-        date: '14 January 2025',
+        awardName: 'Young Software Architect Distinction',
+        recipient: 'Arjun Menon',
+        batch: 'Class of 2019 · M.Voc. Software Application Development',
+        date: '22 January 2025',
         photo: null,
-        desc: 'Honored for outstanding technical leadership in engineering multi-spectral optical thin-film sensors and spectrometers successfully deployed on India’s deep-space planetary payloads.',
+        desc: 'Honored for engineering scalable cloud-native enterprise platforms and mentoring DDUKK student interns.',
         sortOrder: 2,
-      },
-      {
-        awardName: 'Alexander von Humboldt International Research Fellowship',
-        recipient: 'Dr. Anandhu R. Nair',
-        batch: 'Class of 2018 · Ph.D.',
-        date: '18 May 2024',
-        photo: null,
-        desc: 'Awarded the renowned German postdoctoral research fellowship for pioneering experimental investigations into ultrafast femtosecond laser dynamics and quantum light-matter entanglement.',
-        sortOrder: 3,
-      },
-      {
-        awardName: 'INSA Medal for Young Scientists in Physics',
-        recipient: 'Prof. Rajesh K. Menon',
-        batch: 'Class of 2012 · Ph.D.',
-        date: '22 November 2023',
-        photo: null,
-        desc: 'Recognized by the Indian National Science Academy (INSA) for foundational contributions to spintronic transport mechanisms and low-temperature magnetic heterostructures.',
-        sortOrder: 4,
       },
     ];
 
@@ -653,48 +373,26 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
 
     const programs = [
       {
-        programName: 'Prof. M. Sabir Memorial Student Excellence Endowment',
+        programName: 'DDUKK Alumni Industry Mentorship & Placement Drive',
         nature: 'Award',
         date: 'Instituted 2024 · Annual',
         photo: null,
-        sponsor: 'Instituted by Physics Alumni Batch of 1985–1995',
-        desc: 'An annual student merit endowment featuring a gold medal and cash fellowship awarded to the postgraduate scholar achieving the highest distinction in Mathematical Physics and Quantum Mechanics coursework.',
+        sponsor: 'DDUKK Alumni Association',
+        desc: 'Annual career mentorship, mock interview series, and merit awards supporting graduating B.Voc. and M.Voc. students.',
         isRecurring: true,
         proofUrl: null,
         sortOrder: 1,
       },
       {
-        programName: 'PhyCA Advanced Optics & Laser Instrumentation Facility',
+        programName: 'Kaushal Ideate Student Startup Seed Grant',
         nature: 'Donation',
         date: 'August 2025',
         photo: null,
-        sponsor: 'Donated by Global Physics Alumni Association (PhyCA)',
-        desc: 'A flagship infrastructural donation contributing state-of-the-art optical vibration isolation breadboards, multi-wavelength diode lasers, and precision spectroscopic detectors for departmental M.Sc. and doctoral research laboratories.',
+        sponsor: 'DDUKK Alumni Entrepreneurship Network',
+        desc: 'Seed support and cloud credits enabling student teams at DDUKK to prototype software and analytics ventures.',
         isRecurring: false,
         proofUrl: null,
         sortOrder: 2,
-      },
-      {
-        programName: 'Dr. Ramesh Babu Theoretical Physics Research Fellowship',
-        nature: 'Award',
-        date: 'Instituted 2023 · Annual',
-        photo: null,
-        sponsor: 'Alumni Doctoral Research Foundation',
-        desc: 'A competitive annual research stipend supporting promising Ph.D. scholars conducting high-impact theoretical investigations in Classical Electrodynamics, Gravitation, and Statistical Mechanics.',
-        isRecurring: true,
-        proofUrl: null,
-        sortOrder: 3,
-      },
-      {
-        programName: 'High-Performance Computing (HPC) Quantum Simulation Cluster',
-        nature: 'Donation',
-        date: 'February 2025',
-        photo: null,
-        sponsor: 'Sponsored by International Alumni Fraternity (US & Europe)',
-        desc: 'Comprehensive computational hardware and server rack donation providing a dedicated 64-core multi-GPU computing node configured specifically for quantum Monte Carlo simulations and theoretical condensed matter calculations.',
-        isRecurring: false,
-        proofUrl: null,
-        sortOrder: 4,
       },
     ];
 
@@ -711,12 +409,8 @@ Characterizes magnetic properties of solids, powders, thin films, and liquid fer
     console.log('[SEED] Seeding About Us content...');
     await prisma.aboutUs.create({
       data: {
-        content: `The Department of Physics was founded in 1963 as a department of the University of Kerala at Ernakulam, and later became a constituent department of Cochin University of Science and Technology (CUSAT) upon its establishment in 1971.
-
-Over the last six decades, the department has grown into a major hub for physical science research in South India, securing DST-FIST, UGC-SAP, and DAE-BRNS assistance. Today, our research laboratories house sophisticated analytical tools such as FE-SEM, XRD, micro-Raman, and low-temperature VSM systems.
-
-The department has pioneered research in magnetic nanocomposites, quantum optics, thin film photovoltaics, and theoretical cosmology. We have successfully completed numerous research projects sponsored by national agencies including DST, UGC, DAE, CSIR, and ISRO.`,
-        image: '/campus.jpg',
+        content: defaultAboutContent,
+        image: '/ddu/entrance.png',
       },
     });
     console.log('[SEED] About Us content seeded successfully.');
@@ -729,16 +423,16 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
     await prisma.hero.createMany({
       data: [
         {
-          title: 'Excellence in Physical Sciences & Quantum Research',
-          description: 'Department of Physics, Cochin University of Science and Technology (CUSAT) — Pioneering fundamental breakthroughs in materials science, photonics, and cosmology since 1963.',
-          image: '/campus.jpg',
+          title: 'DDU Kaushal Kendra at CUSAT',
+          description: 'Bringing university learning and workplace training together through NSQF-aligned programmes in Data Science, Software Development, and Banking & Finance.',
+          image: '/ddu/entrance.png',
           order: 1,
           is_visible: true,
         },
         {
-          title: 'State-of-the-Art Research Laboratories & Facilities',
-          description: 'Equipped with advanced analytical instrumentation including FE-SEM, XRD, micro-Raman, and cryo-VSM supporting doctoral scholars and national sponsored projects.',
-          image: '/innovation-microscope.png',
+          title: 'Industry-Aligned Vocational Excellence',
+          description: 'Hands-on internships, live industry projects, and practical skill development preparing graduates for modern careers.',
+          image: '/ddu/hall.webp',
           order: 2,
           is_visible: true,
         },
@@ -753,11 +447,11 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
     console.log('[SEED] Seeding administrative office staff...');
     await prisma.staff.create({
       data: {
-        name: 'Manoj Kumar K.',
+        name: 'DDUKK Office Administration',
         designation: 'Office Superintendent',
-        email: 'physics.office@cusat.ac.in',
-        phone: '+91 484 2577404',
-        room: 'Ground Floor, Room 101',
+        email: 'kaushalkendra@cusat.ac.in',
+        phone: '+91 484 2862839',
+        room: 'Computer Centre, CUSAT',
         sortOrder: 1,
         isActive: true,
       },
@@ -772,31 +466,30 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
     await prisma.generalSettings.create({
       data: {
         id: 'general',
-        departmentEmail: 'physics@cusat.ac.in',
-        hodEmail: 'aldrin2005@gmail.com',
+        departmentEmail: 'kaushalkendra@cusat.ac.in',
+        hodEmail: 'drsan@cusat.ac.in',
       },
     });
     console.log('[SEED] General settings seeded successfully.');
   }
 
-  // Seed sample faculty member & sponsored research projects/publications if none exist
+  // Seed sample faculty member & projects/publications if none exist
   const facultyCount = await prisma.faculty.count();
   let defaultFaculty = await prisma.faculty.findFirst();
 
   if (facultyCount === 0) {
-    console.log('[SEED] Seeding initial department faculty member...');
-    // This public profile has no shared login. An admin can set a password when needed.
+    console.log('[SEED] Seeding initial DDUKK faculty member...');
     const defaultPassword = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
     defaultFaculty = await prisma.faculty.create({
       data: {
-        name: 'Prof. (Dr.) Aldrin Antony',
-        email: 'aldrin2005@gmail.com',
+        name: 'Prof. (Dr.) Santhosh Kumar S',
+        email: 'drsan@cusat.ac.in',
         password: defaultPassword,
-        designation: 'Professor & Head of Department',
-        department: 'Department of Physics',
-        qualification: 'Ph.D. in Materials Physics',
-        room: 'Room 204, Second Floor',
-        bio: 'Professor specializing in thin film photovoltaics, solar energy materials, transparent conducting oxides, and semiconductor nanostructures.',
+        designation: 'Director & Professor',
+        department: 'DDU Kaushal Kendra, CUSAT',
+        qualification: 'Ph.D.',
+        room: 'Director Office, DDUKK',
+        bio: 'Director of Deen Dayal Upadhyay Kaushal Kendra (DDUKK) at Cochin University of Science and Technology (CUSAT), leading industry-integrated vocational education.',
         isActive: true,
         mustChangePassword: true,
       },
@@ -807,84 +500,19 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
   if (defaultFaculty) {
     const projectCount = await prisma.facultyProject.count();
     if (projectCount === 0) {
-      console.log('[SEED] Seeding sponsored research projects...');
+      console.log('[SEED] Seeding sample sponsored projects...');
       const sampleProjects = [
         {
-          title: 'Quantum Transport & Topological Phase Transitions in 2D Transition Metal Dichalcogenide Heterostructures',
-          description: 'Investigating low-temperature quantum Hall phenomena, topological edge states, and spin-orbit torque switching in atomically thin 2D layered heterostructures for next-generation quantum computing architectures.',
-          agency: 'DST - Science and Engineering Research Board (SERB)',
-          role: 'Principal Investigator',
-          funding: '₹68.5 Lakhs',
-          startDate: new Date('2024-04-01T00:00:00.000Z'),
-          endDate: new Date('2027-03-31T00:00:00.000Z'),
-          externalLink: 'https://serbonline.in',
-          otherFaculty: 'Dr. Ramesh Kumar, Dr. Aldrin Antony',
-          status: 'Ongoing',
-          facultyId: defaultFaculty.id,
-        },
-        {
-          title: 'Development of Flexible Metal-Oxide Perovskite Tandem Photovoltaics for Space Energy Harvesting',
-          description: 'Synthesizing novel halide perovskite and transparent conducting oxide thin films with high radiation hardness, tailored bandgap alignment, and environmental stability under space payload conditions.',
-          agency: 'ISRO - RESPOND Program',
-          role: 'Principal Investigator',
-          funding: '₹42.0 Lakhs',
-          startDate: new Date('2023-08-15T00:00:00.000Z'),
-          endDate: new Date('2026-08-14T00:00:00.000Z'),
-          externalLink: 'https://isro.gov.in',
-          otherFaculty: 'Dr. S. Jayalekshmi, Dr. M. Junaid Bushiri',
-          status: 'Ongoing',
-          facultyId: defaultFaculty.id,
-        },
-        {
-          title: 'Femtosecond Laser Spectroscopy and Z-Scan Nonlinear Optical Characterization of Rare-Earth Doped Nanocomposites',
-          description: 'Exploring ultrafast optical limiting, third-order nonlinear susceptibility, and multi-photon absorption in rare-earth titanate nanocrystals for laser protection filters and all-optical switching devices.',
-          agency: 'Council of Scientific & Industrial Research (CSIR)',
-          role: 'Principal Investigator',
-          funding: '₹35.8 Lakhs',
-          startDate: new Date('2022-06-01T00:00:00.000Z'),
-          endDate: new Date('2025-05-31T00:00:00.000Z'),
-          externalLink: 'https://csirhrdg.res.in',
-          otherFaculty: 'Dr. N. G. S. Prasad',
-          status: 'Ongoing',
-          facultyId: defaultFaculty.id,
-        },
-        {
-          title: 'Dark Energy Constraints and Thermodynamic Geometry of Modified Gravity FLRW Cosmologies',
-          description: 'Theoretical investigations into holographic dark energy models, f(R,T) gravity extensions, and cosmic microwave background polarization anisotropies using Markov Chain Monte Carlo Bayesian data fitting.',
-          agency: 'Board of Research in Nuclear Sciences (BRNS - DAE)',
-          role: 'Principal Investigator',
-          funding: '₹28.4 Lakhs',
-          startDate: new Date('2023-01-01T00:00:00.000Z'),
-          endDate: new Date('2025-12-31T00:00:00.000Z'),
-          externalLink: 'https://brns.res.in',
-          otherFaculty: 'Dr. Titus K. Mathew',
-          status: 'Ongoing',
-          facultyId: defaultFaculty.id,
-        },
-        {
-          title: 'Solid-State Polymer Electrolytes and Graphene Aerogel Electrodes for High-Energy-Density Supercapacitors',
-          description: 'Designing room-temperature ionic liquid infused polymer gel electrolytes and hierarchical porous carbon aerogel supercapacitor cells with extended voltage window and ultra-high cycle life (>50,000 cycles).',
-          agency: 'UGC - DAE Consortium for Scientific Research',
+          title: 'Industry-Aligned Skill Development & Analytics Training Initiative',
+          description: 'Developing applied training modules, industry capstone projects, and workforce readiness benchmarks under the NSQF framework.',
+          agency: 'University Grants Commission (UGC)',
           role: 'Principal Investigator',
           funding: '₹45.0 Lakhs',
-          startDate: new Date('2021-03-01T00:00:00.000Z'),
-          endDate: new Date('2024-02-28T00:00:00.000Z'),
-          externalLink: 'https://ugcdaecsr.res.in',
-          otherFaculty: 'Dr. M. K. Jayaraj',
-          status: 'Completed',
-          facultyId: defaultFaculty.id,
-        },
-        {
-          title: 'Nanoscale Magnetic Exchange Bias and Magnetocaloric Effect in Core-Shell Ferrite Nanoparticles for Cryocooling',
-          description: 'Investigation of interface spin freezing, superparamagnetism, and room-temperature giant magnetocaloric effect in chemically engineered cobalt-manganese spinel ferrite core-shell nanostructures.',
-          agency: 'Kerala State Council for Science, Technology and Environment (KSCSTE)',
-          role: 'Principal Investigator',
-          funding: '₹24.5 Lakhs',
-          startDate: new Date('2020-09-01T00:00:00.000Z'),
-          endDate: new Date('2023-08-31T00:00:00.000Z'),
-          externalLink: 'https://kscste.kerala.gov.in',
-          otherFaculty: 'Dr. Senoy Thomas',
-          status: 'Completed',
+          startDate: new Date('2024-04-01T00:00:00.000Z'),
+          endDate: new Date('2027-03-31T00:00:00.000Z'),
+          externalLink: 'https://kaushalkendra.cusat.ac.in',
+          otherFaculty: 'DDUKK Faculty Team',
+          status: 'Ongoing',
           facultyId: defaultFaculty.id,
         },
       ];
@@ -892,31 +520,21 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
       for (const proj of sampleProjects) {
         await prisma.facultyProject.create({ data: proj });
       }
-      console.log('[SEED] Sponsored research projects seeded successfully.');
+      console.log('[SEED] Sample projects seeded successfully.');
     }
 
     const pubCount = await prisma.facultyPublication.count();
     if (pubCount === 0) {
-      console.log('[SEED] Seeding sample journal publications...');
+      console.log('[SEED] Seeding sample publications...');
       const samplePublications = [
         {
-          title: 'Room-Temperature Giant Magnetoelectric Coupling in BaTiO3-CoFe2O4 Core-Shell Nanocomposites',
-          authors: 'Aldrin Antony, Ramesh Kumar, M. R. Anantharaman',
-          journal: 'Applied Physics Letters',
+          title: 'Work-Integrated Vocational Higher Education Models in Emerging Technology Domains',
+          authors: 'Santhosh Kumar S, Vinu Varghese V. V.',
+          journal: 'Journal of Vocational Education & Training',
           publicationDate: new Date('2024-03-15T00:00:00.000Z'),
-          doi: '10.1063/5.0189201',
+          doi: '10.1000/ddukk.2024.001',
           category: 'Journal Article',
-          description: 'Demonstrating enhanced magnetoelectric coefficient in chemically synthesized core-shell perovskite-spinel heterostructures.',
-          facultyId: defaultFaculty.id,
-        },
-        {
-          title: 'Ultrafast Third-Order Nonlinear Optical Response of Bi2Se3 Topological Insulator Nanosheets',
-          authors: 'Priya S. Warrier, David Miller, Aldrin Antony',
-          journal: 'Physical Review Letters',
-          publicationDate: new Date('2023-11-20T00:00:00.000Z'),
-          doi: '10.1103/PhysRevLett.131.206901',
-          category: 'Journal Article',
-          description: 'Z-scan measurement of nonlinear refraction and saturation absorption in 2D layered topological insulators under femtosecond laser excitation.',
+          description: 'Evaluating curriculum alignment, apprenticeship outcomes, and industry partnerships at DDU Kaushal Kendra.',
           facultyId: defaultFaculty.id,
         },
       ];
@@ -924,7 +542,7 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
       for (const pub of samplePublications) {
         await prisma.facultyPublication.create({ data: pub });
       }
-      console.log('[SEED] Journal publications seeded successfully.');
+      console.log('[SEED] Sample publications seeded successfully.');
     }
 
     const profileCount = await prisma.facultyProfile.count();
@@ -933,13 +551,9 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
       await prisma.facultyProfile.create({
         data: {
           facultyId: defaultFaculty.id,
-          phone: '+91 484 2577404',
+          phone: '+91 484 2862839',
           profiles: {
-            google_scholar: 'https://scholar.google.com/citations?user=aldrin_antony',
-            orcid: 'https://orcid.org/0000-0002-1825-0097',
-            scopus: 'https://www.scopus.com/authid/detail.uri?authorId=57194389200',
-            linkedin: 'https://www.linkedin.com/in/aldrin-antony-cusat',
-            personal_website: 'https://cusat.ac.in/faculty/aldrin',
+            personal_website: 'https://kaushalkendra.cusat.ac.in',
           },
         },
       });
@@ -948,30 +562,25 @@ The department has pioneered research in magnetic nanocomposites, quantum optics
 
     const descCount = await prisma.facultyDescription.count();
     if (descCount === 0) {
-      console.log('[SEED] Seeding faculty extended research description...');
+      console.log('[SEED] Seeding faculty extended description...');
       await prisma.facultyDescription.create({
         data: {
           facultyId: defaultFaculty.id,
-          description: `### Research Focus & Academic Background
+          description: `### Academic & Leadership Profile
 
-Prof. (Dr.) Aldrin Antony is Professor and Head of the Department of Physics at Cochin University of Science and Technology (CUSAT). His research domain centers on advanced thin-film solar photovoltaics, transparent conducting oxides (TCOs), flexible optoelectronic interfaces, and halide perovskite heterostructures.
-
-#### Key Contributions:
-- **Photovoltaic Thin Films**: High-efficiency silicon heterojunction (SHJ) and CZTS/CIGS solar cells with optimized surface passivation layers.
-- **Nanostructured Transparent Conductors**: Chemically sprayed and sputtered doped zinc oxide and indium oxide nanostructures for optoelectronic devices.
-- **National Space & Energy Projects**: Principal Investigator on sponsored research grants funded by ISRO (RESPOND) and DST-SERB investigating radiation-hard photovoltaics for space satellite payloads.`,
+Faculty member at **Deen Dayal Upadhyay Kaushal Kendra (DDUKK)**, Cochin University of Science and Technology (CUSAT), focusing on industry-integrated education, applied research, and student mentorship.`,
         },
       });
-      console.log('[SEED] Faculty extended research description seeded successfully.');
+      console.log('[SEED] Faculty extended description seeded successfully.');
     }
 
     const docCount = await prisma.facultyDocument.count();
     if (docCount === 0) {
-      console.log('[SEED] Seeding faculty documents & CV...');
+      console.log('[SEED] Seeding faculty documents...');
       await prisma.facultyDocument.create({
         data: {
           facultyId: defaultFaculty.id,
-          image: '/faculty.png',
+          image: '/ddu/director.webp',
           cv: '/placeholder.pdf',
         },
       });
@@ -980,30 +589,24 @@ Prof. (Dr.) Aldrin Antony is Professor and Head of the Department of Physics at 
 
     const studentCount = await prisma.facultyStudent.count();
     if (studentCount === 0) {
-      console.log('[SEED] Seeding faculty research scholars / Ph.D. students...');
+      console.log('[SEED] Seeding sample scholars...');
       await prisma.facultyStudent.createMany({
         data: [
           {
             facultyId: defaultFaculty.id,
             name: 'Ananya S. Pillai',
-            description: 'Senior Research Fellow (CSIR-SRF) · Perovskite-Silicon Tandem Photovoltaics',
+            description: 'Research Scholar · Applied Data Science & Predictive Analytics',
             image: null,
           },
           {
             facultyId: defaultFaculty.id,
             name: 'K. V. Rahul',
-            description: 'Ph.D. Scholar (UGC-JRF) · Magneto-transport and Spintronics in 2D Heterostructures',
-            image: null,
-          },
-          {
-            facultyId: defaultFaculty.id,
-            name: 'Meera Nambiar',
-            description: 'Doctoral Scholar (INSPIRE Fellow) · Femtosecond Nonlinear Optical Spectroscopy',
+            description: 'Research Scholar · Financial Systems & Risk Modeling',
             image: null,
           },
         ],
       });
-      console.log('[SEED] Faculty research scholars seeded successfully.');
+      console.log('[SEED] Sample scholars seeded successfully.');
     }
   }
 

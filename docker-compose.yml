@@ -4,19 +4,19 @@ services:
   # ----------------------------------------------------------------------------
   db:
     image: postgres:16-alpine
-    container_name: physics_dept_db
+    container_name: ddukk_db
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Error POSTGRES_PASSWORD must be set in .env}"
-      POSTGRES_DB: ${POSTGRES_DB:-physics_db}
+      POSTGRES_DB: ${POSTGRES_DB:-ddukk_db}
     ports:
       # Expose only on localhost for host access / admin tools if needed
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-physics_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-ddukk_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -30,13 +30,13 @@ services:
       context: .
       dockerfile: Dockerfile
       target: migrator
-    container_name: physics_dept_migration
+    container_name: ddukk_migration
     restart: "no"
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-physics_db}?schema=public"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ddukk_db}?schema=public"
       PRISMA_CLIENT_ENGINE_TYPE: "binary"
 
   # ----------------------------------------------------------------------------
@@ -47,7 +47,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runner
-    container_name: physics_dept_web
+    container_name: ddukk_web
     restart: always
     depends_on:
       db:
@@ -60,7 +60,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: "0.0.0.0"
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-physics_db}?schema=public"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ddukk_db}?schema=public"
       JWT_SECRET: "${JWT_SECRET:?Error JWT_SECRET must be set in .env}"
       SETTINGS_ENCRYPTION_KEY: "${SETTINGS_ENCRYPTION_KEY:?Error SETTINGS_ENCRYPTION_KEY must be set in .env}"
       PRISMA_CLIENT_ENGINE_TYPE: "binary"
@@ -74,6 +74,6 @@ services:
 # ------------------------------------------------------------------------------
 volumes:
   postgres_data:
-    name: physics_dept_postgres_data
+    name: ddukk_postgres_data
   uploads_data:
-    name: physics_dept_uploads_data
+    name: ddukk_uploads_data

@@ -25,7 +25,6 @@ import {
   LayoutDashboard,
   Users,
   UserPlus,
-  Atom,
   KeyRound,
   Lock,
   CheckCircle2,
@@ -1057,8 +1056,8 @@ function UnifiedDashboardContent() {
     email: '',
     password: '',
     designation: 'Faculty Member',
-    department: 'Department of Physics',
-    qualification: 'Ph.D. in Physics',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: '',
     room: 'Department Building',
     isActive: true,
     isRetired: false,
@@ -1734,8 +1733,8 @@ function UnifiedDashboardContent() {
         email: faculty.email,
         password: '',
         designation: faculty.designation || 'Faculty Member',
-        department: faculty.department || 'Department of Physics',
-        qualification: faculty.qualification || 'Ph.D. in Physics',
+        department: faculty.department || 'DDU Kaushal Kendra, CUSAT',
+        qualification: faculty.qualification || '',
         room: faculty.room || 'Department Building',
         isActive: faculty.isActive,
         isRetired: Boolean(faculty.isRetired),
@@ -1747,9 +1746,9 @@ function UnifiedDashboardContent() {
         name: '',
         email: '',
         password: '',
-        designation: 'Professor',
-        department: 'Department of Physics',
-        qualification: 'Ph.D. in Physics',
+        designation: 'Assistant Professor',
+        department: 'DDU Kaushal Kendra, CUSAT',
+        qualification: '',
         room: 'Department Building',
         isActive: true,
         isRetired: false,
@@ -4653,7 +4652,7 @@ function UnifiedDashboardContent() {
                 </div>
                 <Input
                   type="text"
-                  placeholder="e.g. National Physics Seminar 2026 Registration Open"
+                  placeholder="e.g. DDUKK Industry Conclave 2026 Registration Open"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className="w-full text-base"
@@ -4881,7 +4880,7 @@ function UnifiedDashboardContent() {
                 <label className="text-sm font-bold text-slate-700">Faculty Full Name *</label>
                 <Input
                   type="text"
-                  placeholder="e.g. Dr. Ramesh Kumar"
+                  placeholder="e.g. Dr. Santhosh Kumar"
                   value={facultyFormData.name}
                   onChange={(e) => setFacultyFormData({ ...facultyFormData, name: e.target.value })}
                   className="w-full text-base"
@@ -4892,7 +4891,7 @@ function UnifiedDashboardContent() {
                 <label className="text-sm font-bold text-slate-700">Email Address (Username) *</label>
                 <Input
                   type="email"
-                  placeholder="e.g. ramesh@cusat.ac.in"
+                  placeholder="e.g. faculty@cusat.ac.in"
                   value={facultyFormData.email}
                   onChange={(e) => setFacultyFormData({ ...facultyFormData, email: e.target.value })}
                   className="w-full text-base font-mono"
@@ -4952,7 +4951,7 @@ function UnifiedDashboardContent() {
                   <label className="text-sm font-bold text-slate-700">Qualification</label>
                   <Input
                     type="text"
-                    placeholder="e.g. Ph.D. in Physics"
+                    placeholder="e.g. Ph.D. in Computer Science / M.Tech."
                     value={facultyFormData.qualification}
                     onChange={(e) => setFacultyFormData({ ...facultyFormData, qualification: e.target.value })}
                     className="w-full text-sm"
@@ -5032,7 +5031,7 @@ function UnifiedDashboardContent() {
                 <Input
                   type="text"
                   maxLength={80}
-                  placeholder="e.g. Quantum Frontiers & Nanomaterials Research"
+                  placeholder="e.g. Industry-Aligned Vocational Excellence at CUSAT"
                   value={heroFormData.title}
                   onChange={(e) => setHeroFormData({ ...heroFormData, title: e.target.value })}
                   className="w-full text-base font-serif"
@@ -5050,7 +5049,7 @@ function UnifiedDashboardContent() {
                 <textarea
                   rows={3}
                   maxLength={200}
-                  placeholder="Pioneering research in magnetic nanocomposites, quantum transport..."
+                  placeholder="Hands-on training in data science, software development, and financial analytics..."
                   value={heroFormData.description}
                   onChange={(e) => setHeroFormData({ ...heroFormData, description: e.target.value })}
                   className="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm text-slate-900 font-sans focus:outline-none focus:ring-2 focus:ring-oxford"
@@ -5186,7 +5185,7 @@ function UnifiedDashboardContent() {
         {/* Portal Branding Header */}
         <div className="shrink-0 flex items-center gap-3 px-2 pt-0.5 pb-3.5 border-b border-white/10">
           <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
-            <Atom className="w-5 h-5" />
+            <GraduationCap className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -5507,7 +5506,7 @@ function UnifiedDashboardContent() {
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
                       <Building2 className="w-3.5 h-3.5 text-slate-500" />
-                      <span>{currentUser?.department || 'Department of Physics'}</span>
+                      <span>{currentUser?.department || 'DDU Kaushal Kendra, CUSAT'}</span>
                     </span>
                     <button
                       type="button"
@@ -6204,7 +6203,7 @@ function UnifiedDashboardContent() {
                 <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <Input
                   type="text"
-                  placeholder="e.g. Ph.D. in Physics"
+                  placeholder="e.g. Ph.D. in Computer Science / M.Tech."
                   value={qualification}
                   onChange={(e) => setQualification(e.target.value)}
                   className="w-full pl-10 text-sm rounded-xl"
@@ -6666,7 +6665,7 @@ function UnifiedDashboardContent() {
               <label className="text-sm font-bold text-slate-700">Research Topic / Degree</label>
               <textarea
                 rows={3}
-                placeholder="e.g. Ph.D. Scholar working on Quantum Photonics"
+                placeholder="e.g. Project Scholar in Applied Data Science"
                 value={studentDescription}
                 onChange={(e) => setStudentDescription(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm text-slate-900 font-sans focus:outline-none focus:ring-2 focus:ring-oxford"
@@ -6737,7 +6736,7 @@ function UnifiedDashboardContent() {
                 required
                 value={projectFormData.title}
                 onChange={(e) => setProjectFormData({ ...projectFormData, title: e.target.value })}
-                placeholder="e.g. Investigation of High-Tc Superconductors"
+                placeholder="e.g. Applied Machine Learning for Enterprise Analytics"
                 className="w-full text-sm"
               />
             </div>
@@ -6760,7 +6759,7 @@ function UnifiedDashboardContent() {
                   type="text"
                   value={projectFormData.agency}
                   onChange={(e) => setProjectFormData({ ...projectFormData, agency: e.target.value })}
-                  placeholder="e.g. DST-SERB, ISRO, CSIR"
+                  placeholder="e.g. UGC, MeitY, KSCSTE"
                   className="w-full text-sm"
                 />
               </div>
@@ -6859,7 +6858,7 @@ function UnifiedDashboardContent() {
                 required
                 value={publicationFormData.title}
                 onChange={(e) => setPublicationFormData({ ...publicationFormData, title: e.target.value })}
-                placeholder="e.g. Quantum Transport in Nanostructure Arrays"
+                placeholder="e.g. Predictive Analytics Frameworks for Financial Systems"
                 className="w-full text-sm"
               />
             </div>
@@ -6870,7 +6869,7 @@ function UnifiedDashboardContent() {
                 type="text"
                 value={publicationFormData.journal}
                 onChange={(e) => setPublicationFormData({ ...publicationFormData, journal: e.target.value })}
-                placeholder="e.g. Physical Review B, ACS Nano"
+                placeholder="e.g. IEEE Access, Journal of Data Science"
                 className="w-full text-sm"
               />
             </div>
@@ -6936,7 +6935,7 @@ function UnifiedDashboardContent() {
                   type="text"
                   value={publicationFormData.doi}
                   onChange={(e) => setPublicationFormData({ ...publicationFormData, doi: e.target.value })}
-                  placeholder="10.1016/j.physletb..."
+                  placeholder="10.1109/ACCESS..."
                   className="w-full text-xs font-mono"
                 />
               </div>
@@ -7194,7 +7193,7 @@ function UnifiedDashboardContent() {
                 <label className="text-sm font-bold text-slate-700">Funding Agency</label>
                 <Input
                   type="text"
-                  placeholder="e.g. DST-SERB, CSIR, UGC-DAE CSR"
+                  placeholder="e.g. UGC, MeitY, KSCSTE"
                   value={projectFormData.agency}
                   onChange={(e) => setProjectFormData({ ...projectFormData, agency: e.target.value })}
                   className="w-full text-sm"
@@ -7365,7 +7364,7 @@ function UnifiedDashboardContent() {
               <Input
                 type="text"
                 maxLength={80}
-                placeholder="e.g. Quantum Frontiers & Nanomaterials Research"
+                placeholder="e.g. Industry-Aligned Vocational Excellence at CUSAT"
                 value={heroFormData.title}
                 onChange={(e) => setHeroFormData({ ...heroFormData, title: e.target.value })}
                 className="w-full text-base font-serif"
@@ -7383,7 +7382,7 @@ function UnifiedDashboardContent() {
               <textarea
                 rows={3}
                 maxLength={200}
-                placeholder="Pioneering research in magnetic nanocomposites, quantum transport..."
+                placeholder="Hands-on training in data science, software development, and financial analytics..."
                 value={heroFormData.description}
                 onChange={(e) => setHeroFormData({ ...heroFormData, description: e.target.value })}
                 className="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm text-slate-900 font-sans focus:outline-none focus:ring-2 focus:ring-oxford"

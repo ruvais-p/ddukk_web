@@ -178,7 +178,7 @@ export default async function CentreDetailPage({ params }: PageProps) {
                     id: fac.id,
                     name: fac.name,
                     designation: fac.designation || 'Faculty Member',
-                    qualification: 'Ph.D.',
+                    qualification: '',
                     email: fac.email || '',
                     phone: '',
                     room: '',

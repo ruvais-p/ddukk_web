@@ -231,7 +231,7 @@ export default async function ResearchLabDetailPage({ params }: PageProps) {
                         id: fac.id,
                         name: fac.name,
                         designation: fac.designation || 'Faculty Member',
-                        qualification: fac.qualification || 'Ph.D.',
+                        qualification: fac.qualification || '',
                         email: fac.email || '',
                         phone: '',
                         room: fac.room || '',

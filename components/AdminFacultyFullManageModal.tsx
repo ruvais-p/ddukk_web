@@ -1746,7 +1746,7 @@ export default function AdminFacultyFullManageModal({
                   rows={3}
                   value={studentDescription}
                   onChange={(e) => setStudentDescription(e.target.value)}
-                  placeholder="e.g. Ph.D. Scholar working on Quantum Photonics..."
+                  placeholder="e.g. Project Scholar in Applied Data Science..."
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -1835,7 +1835,7 @@ export default function AdminFacultyFullManageModal({
                   required
                   value={projectTitle}
                   onChange={(e) => setProjectTitle(e.target.value)}
-                  placeholder="e.g. Investigation of High-Tc Superconductors"
+                  placeholder="e.g. Applied Machine Learning for Enterprise Analytics"
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -1858,7 +1858,7 @@ export default function AdminFacultyFullManageModal({
                     type="text"
                     value={projectAgency}
                     onChange={(e) => setProjectAgency(e.target.value)}
-                    placeholder="e.g. DST-SERB, ISRO, CSIR"
+                    placeholder="e.g. UGC, MeitY, KSCSTE"
                     className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
@@ -2047,7 +2047,7 @@ export default function AdminFacultyFullManageModal({
                   required
                   value={publicationTitle}
                   onChange={(e) => setPublicationTitle(e.target.value)}
-                  placeholder="e.g. Quantum Transport in Nanostructure Arrays"
+                  placeholder="e.g. Predictive Analytics Frameworks for Financial Systems"
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -2058,7 +2058,7 @@ export default function AdminFacultyFullManageModal({
                   type="text"
                   value={publicationJournal}
                   onChange={(e) => setPublicationJournal(e.target.value)}
-                  placeholder="e.g. Physical Review B, ACS Nano, Springer"
+                  placeholder="e.g. IEEE Access, Journal of Data Science, Springer"
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -2120,7 +2120,7 @@ export default function AdminFacultyFullManageModal({
                     type="text"
                     value={publicationDoi}
                     onChange={(e) => setPublicationDoi(e.target.value)}
-                    placeholder="10.1016/j.physletb..."
+                    placeholder="10.1109/ACCESS..."
                     className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>

@@ -61,7 +61,7 @@ export async function GET() {
     return NextResponse.json({
       uid: faculty.profile?.uid || null,
       facultyId: faculty.id,
-      qualification: faculty.qualification || 'Ph.D. in Physics',
+      qualification: faculty.qualification || '',
       room: faculty.room || 'Department Building',
       phone: phoneData,
       profiles: profileData,

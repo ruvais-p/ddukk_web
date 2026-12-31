@@ -348,7 +348,7 @@ export default function MultiChannelBroadcastModal({
               </div>
               <Input
                 type="text"
-                placeholder="e.g. International Conference on Quantum Materials & Nanophotonics"
+                placeholder="e.g. Annual Industry Conclave on Data Science & Software Systems"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full text-base font-serif"

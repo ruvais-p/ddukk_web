@@ -721,7 +721,7 @@ export default function ResearchLabManagementSection() {
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g. Quantum Optics & Photonics Lab"
+                  placeholder="e.g. Data Science & Analytics Lab"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="text-base font-serif"
@@ -735,7 +735,7 @@ export default function ResearchLabManagementSection() {
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g. Materials Science / Photonics / Theoretical"
+                  placeholder="e.g. Data Science / Software Engineering / FinTech"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="text-sm font-sans"

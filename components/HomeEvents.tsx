@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Image from 'next/image';
 import GeometricEngraving from './GeometricEngraving';
@@ -57,7 +57,7 @@ export default function HomeEvents({ events, directory = false }: {
   const move = (delta: number) => setIndex((position + delta + matches.length) % matches.length);
   const apply = sanitizeWebUrl(current?.apply_link);
   const brochure = sanitizeWebUrl(current?.brochure);
-  const poster = current?.image || '/eventssss.jpg';
+  const poster = current?.image || '/ddu/hall.webp';
 
   return (
     <section className={styles.section} aria-label="Events and workshops">

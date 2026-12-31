@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/public-prisma';
+import { about as defaultAboutContent } from '@/lib/ddu-content';
 
 export async function GET() {
   try {
@@ -11,11 +12,8 @@ export async function GET() {
       // Default fallback content if database table is empty
       return NextResponse.json({
         id: 1,
-        content: `The Department of Physics was founded in 1963 as a department of the University of Kerala at Ernakulam, and later became a constituent department of Cochin University of Science and Technology (CUSAT) upon its establishment in 1971.
-
-Over the last six decades, the department has grown into a major hub for physical science research in South India, securing DST-FIST, UGC-SAP, and DAE-BRNS assistance. Today, our research laboratories house sophisticated analytical tools such as FE-SEM, XRD, micro-Raman, and low-temperature VSM systems.
-
-The department has pioneered research in magnetic nanocomposites, quantum optics, thin film photovoltaics, and theoretical cosmology. We have successfully completed numerous research projects sponsored by national agencies including DST, UGC, DAE, CSIR, and ISRO.`,
+        content: defaultAboutContent,
+        image: '/ddu/entrance.png',
         updatedAt: new Date().toISOString(),
       });
     }

@@ -1,8 +1,8 @@
-# Department of Physics Website
+# DDU Kaushal Kendra (DDUKK) Website
 ## Client Features and Deliverables
 
 ### Project overview
-A responsive website and content management platform for the Department of Physics. The public site presents the department’s academic programmes, people, research, facilities, events and updates. Authorized administrators and faculty can maintain supported content through secure management screens.
+A responsive website and content management platform for DDU Kaushal Kendra (DDUKK), Cochin University of Science and Technology (CUSAT). The public site presents the centre’s academic programmes, people, facilities, clubs, events and updates. Authorized administrators and faculty can maintain supported content through secure management screens.
 
 ### Main website features
 

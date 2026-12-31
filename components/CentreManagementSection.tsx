@@ -681,7 +681,7 @@ export default function CentreManagementSection() {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g. Centre for Advanced Materials &amp; Nanotechnology"
+                  placeholder="e.g. Centre for Applied Data Science &amp; Skill Development"
                   className="bg-white border-slate-200"
                 />
               </div>

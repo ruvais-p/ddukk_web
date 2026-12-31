@@ -61,7 +61,7 @@ export const DEFAULT_PAGE_HEROES: Record<string, PageHeroConfig> = {
     pageName: 'Events & Workshops',
     title: 'DEPARTMENT EVENTS',
     subtitle: '',
-    image: '/eventssss.jpg',
+    image: '/ddu/hall.webp',
   },
   news: {
     pageKey: 'news',
@@ -82,7 +82,7 @@ export const DEFAULT_PAGE_HEROES: Record<string, PageHeroConfig> = {
     pageName: 'Contact & Admissions',
     title: 'CONTACT US',
     subtitle: '',
-    image: '/cusat-building.png',
+    image: '/ddu/entrance.png',
   },
   alumni: {
     pageKey: 'alumni',
@@ -96,14 +96,14 @@ export const DEFAULT_PAGE_HEROES: Record<string, PageHeroConfig> = {
     pageName: 'Department Library',
     title: 'DEPARTMENT LIBRARY',
     subtitle: '',
-    image: '/eventssss.jpg',
+    image: '/ddu/hall.webp',
   },
   centres: {
     pageKey: 'centres',
     pageName: 'Associated Centres',
     title: 'ASSOCIATED RESEARCH CENTRES',
     subtitle: '',
-    image: '/cusat-building.png',
+    image: '/ddu/entrance.png',
   },
   clubs: {
     pageKey: 'clubs',
