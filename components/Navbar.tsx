@@ -34,10 +34,9 @@ export default function Navbar({ initialProgrammes }: { initialProgrammes?: Prog
     { name: 'Home', href: '/' },
     { name: 'About', href: '/#about', children: [
       { name: 'Placement cell', href: '/placement' },
+      { name: 'Clubs', href: '/clubs' },
       { name: 'Gallery', href: '/gallery' },
       { name: 'NAAC & agreements', href: '/department#naac' },
-      { name: 'Entrepreneurship', href: '/entrepreneurship' },
-      { name: 'NSS Unit 11', href: '/nss' },
       { name: 'Alumni', href: '/alumni' },
       { name: 'Department library', href: '/library' },
       { name: 'CUSAT website', href: 'https://cusat.ac.in' },

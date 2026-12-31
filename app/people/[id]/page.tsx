@@ -58,6 +58,10 @@ export default async function ProfilePage({ params }: PageProps) {
         },
         projects: { orderBy: { createdAt: 'desc' } },
         publications: { orderBy: { publicationDate: 'desc' } },
+        posts: {
+          where: { isVisible: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+        },
       },
     });
 
@@ -145,6 +149,20 @@ export default async function ProfilePage({ params }: PageProps) {
           doi: publication.doi,
           category: publication.category || 'Journal Article',
           description: publication.description,
+        })),
+        posts: faculty.posts.map((post) => ({
+          id: post.id,
+          postUrl: sanitizeWebUrl(post.postUrl, false) || post.postUrl,
+          platform: post.platform,
+          siteName: post.siteName,
+          previewTitle: post.previewTitle,
+          previewDescription: post.previewDescription,
+          previewImage: post.previewImage ? sanitizeWebUrl(post.previewImage, false) : null,
+          caption: post.caption,
+          isVisible: post.isVisible,
+          sortOrder: post.sortOrder,
+          createdAt: post.createdAt.toISOString(),
+          updatedAt: post.updatedAt.toISOString(),
         })),
       };
     }

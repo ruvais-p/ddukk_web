@@ -91,6 +91,14 @@ function Spotlight({ slides }: { slides: Slide[] }) {
   );
 }
 
+function breadcrumbHref(label: string, index: number) {
+  if (index === 0) return '/';
+  const key = label.trim().toLowerCase();
+  if (key === 'clubs') return '/clubs';
+  if (key === 'events') return '/events';
+  return '/people';
+}
+
 export default function Hero({ title, badge, subtitle, bgImage, slides, align }: HeroProps) {
   if (title === undefined) return <Spotlight slides={slides || []} />;
   const crumbs = badge?.split('>').map(t => t.trim()) || [];
@@ -103,7 +111,7 @@ export default function Hero({ title, badge, subtitle, bgImage, slides, align }:
             <span key={i}>
               {i !== 0 && <ChevronRight size={14} />}
               {i === crumbs.length - 1 ? sentenceCase(label) :
-                <Link href={i === 0 ? '/' : '/people'}>{sentenceCase(label)}</Link>}
+                <Link href={breadcrumbHref(label, i)}>{sentenceCase(label)}</Link>}
             </span>
           ))}
         </nav>

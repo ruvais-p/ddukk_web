@@ -25,6 +25,10 @@ export async function GET(
         publications: {
           orderBy: { publicationDate: 'desc' },
         },
+        posts: {
+          where: { isVisible: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+        },
       },
     });
 
@@ -148,6 +152,20 @@ export async function GET(
           doi: pub.doi,
           category: pub.category || 'Journal Article',
           description: pub.description,
+        })),
+        posts: faculty.posts.map((post) => ({
+          id: post.id,
+          postUrl: sanitizeWebUrl(post.postUrl, false) || post.postUrl,
+          platform: post.platform,
+          siteName: post.siteName,
+          previewTitle: post.previewTitle,
+          previewDescription: post.previewDescription,
+          previewImage: post.previewImage ? sanitizeWebUrl(post.previewImage, false) : null,
+          caption: post.caption,
+          isVisible: post.isVisible,
+          sortOrder: post.sortOrder,
+          createdAt: post.createdAt.toISOString(),
+          updatedAt: post.updatedAt.toISOString(),
         })),
       });
     }

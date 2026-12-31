@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { DEFAULT_CLUBS } from '../lib/clubs';
 
 const prisma = new PrismaClient();
 
@@ -1004,6 +1005,36 @@ Prof. (Dr.) Aldrin Antony is Professor and Head of the Department of Physics at 
       });
       console.log('[SEED] Faculty research scholars seeded successfully.');
     }
+  }
+
+  const clubCount = await prisma.club.count();
+  if (clubCount === 0) {
+    console.log('[SEED] Seeding default DDUKK clubs and galleries...');
+    for (const club of DEFAULT_CLUBS) {
+      await prisma.club.create({
+        data: {
+          slug: club.slug,
+          name: club.name,
+          tagline: club.tagline,
+          category: club.category,
+          description: club.description,
+          image: club.image,
+          coordinatorName: club.coordinatorName,
+          coordinatorEmail: club.coordinatorEmail,
+          joinLink: club.joinLink,
+          isActive: true,
+          sortOrder: club.sortOrder,
+          images: {
+            create: club.images.map((img) => ({
+              imagePath: img.imagePath,
+              sortOrder: img.sortOrder,
+              caption: img.caption ?? null,
+            })),
+          },
+        },
+      });
+    }
+    console.log('[SEED] Default clubs seeded successfully.');
   }
 }
 

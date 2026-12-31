@@ -446,7 +446,7 @@ label.filter-field { width:min(345px,100%); }
 .filter-field input { outline:0; color:var(--ink); flex:1; min-width:0; }
 .directory-title h2 { font-size:clamp(1.875rem,2.65vw,2.75rem); text-align:left; }
 .people-directory .wrap { min-width:0; }
-.faculty-member-card,.staff-member-card,.event-tile,.portal-card,.site-content .render-lazy.bg-white {
+.faculty-member-card,.staff-member-card,.event-tile,.site-content .render-lazy.bg-white {
   background:white; border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 5px 18px #15544708;
 }
 .faculty-member-card,.staff-member-card,.event-tile,.site-content .render-lazy.bg-white { transition:transform .3s,box-shadow .3s,border-color .3s; }

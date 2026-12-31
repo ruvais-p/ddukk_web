@@ -138,38 +138,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Custom Utilities for Design System */
-.bg-oxford {
-  background-color: #0d3c32;
-}
-
-.bg-oxford-dark {
-  background-color: #031b18;
-}
-
-.text-oxford {
-  color: #0d3c32;
-}
-
-.bg-cyan-accent {
-  background-color: #00705a;
-}
-
-.text-cyan-accent {
-  color: #00705a;
-}
-
-.border-cyan-accent {
-  border-color: #00705a;
-}
-
-.bg-heritage-red {
-  background-color: #AB0613;
-}
-
-.text-heritage-red {
-  color: #AB0613;
-}
+/* Design system tokens in @theme generate layered utilities (bg-oxford, text-oxford, etc.). */
 
 .shadow-oxford-ambient {
   box-shadow: 0 10px 30px -5px rgba(6, 52, 40, 0.08), 0 4px 12px -2px rgba(6, 52, 40, 0.04);

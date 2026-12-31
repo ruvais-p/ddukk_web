@@ -458,28 +458,28 @@ export default function CurriculumManagementSection() {
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Top Header Card / Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-            <BookOpen className="w-7 h-7 text-oxford" />
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <BookOpen className="w-6 h-6 text-oxford" />
             <span>Academic Courses & Curriculum</span>
-            <Badge variant="outline" className="ml-2 font-mono text-xs border-oxford text-oxford">
+            <Badge variant="outline" className="ml-1 font-mono text-xs border-oxford text-oxford">
               {courses.length} Courses
             </Badge>
           </h2>
-          <p className="text-slate-600 text-base mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Add and edit course titles, descriptions, eligibility criteria, and upload official syllabus & regulation PDFs.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             variant="outline"
             size="icon"
             onClick={fetchCoursesAndSchemes}
-            className="h-11 w-11 text-slate-700 hover:text-slate-950"
+            className="h-10 w-10 text-slate-700 hover:text-slate-950"
             title="Refresh List"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -487,7 +487,7 @@ export default function CurriculumManagementSection() {
           <Button
             variant="outline"
             onClick={openReorderModal}
-            className="flex items-center gap-2 py-3 px-4 font-semibold rounded-xl border-slate-300 text-slate-800 hover:bg-slate-100 transition-all text-sm cursor-pointer shadow-2xs"
+            className="flex items-center gap-2 h-10 px-4 font-semibold rounded-xl border-slate-300 text-slate-800 hover:bg-slate-100 transition-all text-sm cursor-pointer shadow-2xs"
             title="Set programme sequence"
           >
             <ArrowUpDown className="w-4 h-4 text-cyan-600" />
@@ -496,7 +496,7 @@ export default function CurriculumManagementSection() {
           <Button
             variant="default"
             onClick={openAddCourseModal}
-            className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+            className="flex items-center gap-2 h-10 px-4 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Course</span>

@@ -12,7 +12,8 @@ export default function Footer({ initialProgrammes }: { initialProgrammes?: Prog
   const columns = [
     { label: 'Department', items: [
       { href: '/#about', name: 'About us' }, { href: '/people', name: 'People' },
-      { href: '/gallery', name: 'Gallery' }, { href: '/department#naac', name: 'NAAC' },
+      { href: '/clubs', name: 'Clubs' }, { href: '/gallery', name: 'Gallery' },
+      { href: '/department#naac', name: 'NAAC' },
       { href: '/library', name: 'Department library' },
       { href: '/alumni', name: 'Alumni' }, { href: '/events', name: 'Events' },
       { href: '/news', name: 'News & awards' }, { href: '/announcements', name: 'Announcements' },
@@ -39,7 +40,7 @@ export default function Footer({ initialProgrammes }: { initialProgrammes?: Prog
               onClick={e => handleInPageNav(e, item.href, pathname)}>{item.name}</Link>)}
           </div>)}
         </div>
-        <div className="recognition"><Link href="/placement">Placement cell ↗</Link><Link href="/admissions">Admissions ↗</Link><Link href="/login">Staff login ↗</Link></div>
+        <div className="recognition"><Link href="/placement">Placement cell ↗</Link><Link href="/admissions">Admissions ↗</Link></div>
         <div className="footer-end">
           <span>© {new Date().getFullYear()} DDU Kaushal Kendra, CUSAT</span>
           <a href="https://cusat.ac.in">University website <ArrowUpRight size={14}/></a>

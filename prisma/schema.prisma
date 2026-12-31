@@ -153,10 +153,31 @@ model Faculty {
   researchLabs       ResearchLab[]        @relation("FacultyResearchLabs")
   facilities         Facility[]           @relation("FacultyFacilities")
   associatedCentres  AssociatedCentre[]   @relation("FacultyAssociatedCentres")
+  clubs              Club[]               @relation("FacultyClubs")
+  posts              FacultyPost[]
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
 
   @@index([isActive, isRetired, sortOrder, createdAt])
+}
+
+model FacultyPost {
+  id                 String   @id @default(uuid())
+  facultyId          String
+  faculty            Faculty  @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  postUrl            String
+  platform           String   @default("External Link")
+  siteName           String?
+  previewTitle       String?
+  previewDescription String?  @db.Text
+  previewImage       String?
+  caption            String?  @db.Text
+  isVisible          Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([facultyId, isVisible, sortOrder, createdAt(sort: Desc)])
 }
 
 model FacultyProject {
@@ -438,4 +459,40 @@ model AlumniSponsoredProgram {
 
   @@index([nature, isRecurring, sortOrder, createdAt(sort: Desc)])
   @@map("alumni_sponsored_programs")
+}
+
+model Club {
+  id               String      @id @default(uuid())
+  slug             String      @unique
+  name             String
+  tagline          String?
+  category         String?     @default("Student Club")
+  description      String      @db.Text
+  image            String?
+  coordinatorName  String?     @map("coordinator_name")
+  coordinatorEmail String?     @map("coordinator_email")
+  joinLink         String?     @map("join_link")
+  isActive         Boolean     @default(true) @map("is_active")
+  sortOrder        Int         @default(0) @map("sort_order")
+  faculties        Faculty[]   @relation("FacultyClubs")
+  images           ClubImage[]
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder, createdAt(sort: Desc)])
+  @@map("clubs")
+}
+
+model ClubImage {
+  id        Int      @id @default(autoincrement())
+  clubId    String   @map("club_id")
+  imagePath String   @map("image_path")
+  sortOrder Int      @default(0) @map("sort_order")
+  caption   String?  @map("caption")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@index([clubId, sortOrder])
+  @@map("club_images")
 }

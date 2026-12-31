@@ -24,7 +24,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-import { DEFAULT_PAGE_HEROES } from '@/lib/page-hero';
+import { DEFAULT_PAGE_HEROES } from '@/lib/page-hero-defaults';
+import { useImageCrop } from '@/components/ImageCropProvider';
 
 export interface PageHeroItem {
   pageKey: string;
@@ -47,6 +48,7 @@ const INITIAL_PAGE_HEROES: PageHeroItem[] = Object.values(DEFAULT_PAGE_HEROES).m
 }));
 
 export default function PageHeroManagementSection() {
+  const { cropImage } = useImageCrop();
   const [pageHeroes, setPageHeroes] = useState<PageHeroItem[]>(INITIAL_PAGE_HEROES);
   const [editingHero, setEditingHero] = useState<PageHeroItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -92,17 +94,17 @@ export default function PageHeroManagementSection() {
     setIsModalOpen(true);
   };
 
-  const handleImageFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
-    setImageFile(file);
+    const cropped = await cropImage(file, { aspectRatio: 16 / 9, title: 'Crop Page Banner Image' });
+    if (!cropped) return;
+
+    setImageFile(cropped);
     setImageUrl('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    setImagePreview(URL.createObjectURL(cropped));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -152,14 +154,14 @@ export default function PageHeroManagementSection() {
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h3 className="text-xl sm:text-2xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
             <Layout className="w-6 h-6 text-oxford" />
             <span>Inner Pages Hero Banners</span>
-          </h3>
+          </h2>
           <p className="text-sm text-slate-600 mt-1">
             Customize the title, subtitle, and top banner background image for every public page on the site.
           </p>
@@ -168,11 +170,12 @@ export default function PageHeroManagementSection() {
         <Button
           type="button"
           variant="outline"
+          size="icon"
           onClick={handleRefresh}
-          className="flex items-center gap-2 border-slate-300 text-slate-700 hover:bg-slate-100 self-start sm:self-auto"
+          className="h-10 w-10 text-slate-700 hover:text-slate-950 self-start sm:self-auto"
+          title="Refresh Page Banners"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
         </Button>
       </div>
 

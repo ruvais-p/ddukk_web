@@ -47,7 +47,7 @@ export default function Department() {
     </section>
     <section id="naac"><h2>NAAC records</h2>
       <Link href="/people/faculty">Faculty details</Link>
-      <Link href="/entrepreneurship">Entrepreneurship</Link>
+      <Link href="/clubs">Student clubs</Link>
       <article><h3>Memoranda of understanding</h3><p>Industry partnerships recorded between 2016 and 2020.</p>
         <Records rows={agreements}/>
         <a href="https://kaushalkendra.cusat.ac.in/mou.html">Original MoU register ↗</a>

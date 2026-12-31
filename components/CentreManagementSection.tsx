@@ -42,6 +42,7 @@ import EntityGallerySection, {
   type QueuedGalleryImage,
   uploadQueuedGalleryImages,
 } from '@/components/EntityGallerySection';
+import { useImageCrop } from '@/components/ImageCropProvider';
 
 interface FacultyOption {
   id: string;
@@ -61,6 +62,7 @@ interface CentreData {
 }
 
 export default function CentreManagementSection() {
+  const { cropImage } = useImageCrop();
   const [centres, setCentres] = useState<CentreData[]>([]);
   const [facultyList, setFacultyList] = useState<FacultyOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -255,16 +257,15 @@ export default function CentreManagementSection() {
     setIsModalOpen(true);
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) {
+      const cropped = await cropImage(file, { aspectRatio: 4 / 3, title: 'Crop Centre Cover Image' });
+      if (!cropped) return;
       setRemoveCurrentImage(false);
-      setFormData((prev) => ({ ...prev, imageFile: file, imageUrl: '' }));
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      setFormData((prev) => ({ ...prev, imageFile: cropped, imageUrl: '' }));
+      setImagePreview(URL.createObjectURL(cropped));
     }
   };
 

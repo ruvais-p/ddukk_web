@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { usePanelData } from '@/lib/use-panel-data';
+import { useImageCrop } from '@/components/ImageCropProvider';
 import Image from 'next/image';
 import {
   GraduationCap,
@@ -82,6 +83,7 @@ export interface SponsoredProgramItem {
 }
 
 export default function AdminAlumniManagementSection() {
+  const { cropImage } = useImageCrop();
   const [activeSubTab, setActiveSubTab] = useState<'executives' | 'achievements' | 'programs'>('executives');
   const [searchTerm, setSearchTerm] = useState('');
   const [saving, setSaving] = useState(false);
@@ -597,85 +599,79 @@ export default function AdminAlumniManagementSection() {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner / Header Card */}
-      <Card className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 tracking-tight">
-                Alumni Management
-              </h2>
-              <p className="text-slate-600 text-sm mt-1">
-                Manage Executive Committee officers, alumni achievements &amp; honors, and sponsored endowments.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={fetchData}
-              disabled={loading}
-              className="h-11 w-11 rounded-xl text-slate-700 hover:text-slate-950"
-              title="Refresh Alumni Data"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </Button>
-
-            {activeSubTab === 'executives' && (
-              <Button
-                variant="default"
-                onClick={openAddExecutive}
-                className="h-11 px-5 rounded-xl bg-oxford hover:bg-oxford/90 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Officer</span>
-              </Button>
-            )}
-
-            {activeSubTab === 'achievements' && (
-              <Button
-                variant="default"
-                onClick={openAddAchievement}
-                className="h-11 px-5 rounded-xl bg-oxford hover:bg-oxford/90 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Achievement</span>
-              </Button>
-            )}
-
-            {activeSubTab === 'programs' && (
-              <Button
-                variant="default"
-                onClick={openAddProgram}
-                className="h-11 px-5 rounded-xl bg-oxford hover:bg-oxford/90 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Program</span>
-              </Button>
-            )}
-          </div>
+    <div className="space-y-6 font-sans">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <GraduationCap className="w-6 h-6 text-oxford" />
+            <span>Alumni Management</span>
+          </h2>
+          <p className="text-slate-600 text-sm mt-1">
+            Manage Executive Committee officers, alumni achievements &amp; honors, and sponsored endowments.
+          </p>
         </div>
 
-        {/* Alerts */}
-        {error && (
-          <div className="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-        {successMsg && (
-          <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{successMsg}</span>
-          </div>
-        )}
-      </Card>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={fetchData}
+            disabled={loading}
+            className="h-10 w-10 rounded-xl text-slate-700 hover:text-slate-950"
+            title="Refresh Alumni Data"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </Button>
+
+          {activeSubTab === 'executives' && (
+            <Button
+              variant="default"
+              onClick={openAddExecutive}
+              className="h-10 px-4 rounded-xl bg-oxford hover:bg-oxford/90 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Officer</span>
+            </Button>
+          )}
+
+          {activeSubTab === 'achievements' && (
+            <Button
+              variant="default"
+              onClick={openAddAchievement}
+              className="h-10 px-4 rounded-xl bg-oxford hover:bg-oxford/90 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Achievement</span>
+            </Button>
+          )}
+
+          {activeSubTab === 'programs' && (
+            <Button
+              variant="default"
+              onClick={openAddProgram}
+              className="h-10 px-4 rounded-xl bg-oxford hover:bg-oxford/90 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Program</span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Alerts */}
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+      {successMsg && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
 
       {/* Tabs Bar & Search Filter */}
       <Tabs
@@ -1374,11 +1370,14 @@ export default function AdminAlumniManagementSection() {
                     ref={execFileRef}
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
+                      e.target.value = '';
                       if (file) {
-                        setExecForm({ ...execForm, imageFile: file, imageUrl: '' });
-                        setExecPreview(URL.createObjectURL(file));
+                        const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Executive Photo' });
+                        if (!cropped) return;
+                        setExecForm({ ...execForm, imageFile: cropped, imageUrl: '' });
+                        setExecPreview(URL.createObjectURL(cropped));
                       }
                     }}
                     className="hidden"
@@ -1549,11 +1548,14 @@ export default function AdminAlumniManagementSection() {
                     ref={achFileRef}
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
+                      e.target.value = '';
                       if (file) {
-                        setAchForm({ ...achForm, photoFile: file, photoUrl: '' });
-                        setAchPreview(URL.createObjectURL(file));
+                        const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Recipient Photo' });
+                        if (!cropped) return;
+                        setAchForm({ ...achForm, photoFile: cropped, photoUrl: '' });
+                        setAchPreview(URL.createObjectURL(cropped));
                       }
                     }}
                     className="hidden"
@@ -1729,11 +1731,14 @@ export default function AdminAlumniManagementSection() {
                     ref={progFileRef}
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
+                      e.target.value = '';
                       if (file) {
-                        setProgForm({ ...progForm, photoFile: file, photoUrl: '' });
-                        setProgPreview(URL.createObjectURL(file));
+                        const cropped = await cropImage(file, { aspectRatio: 4 / 3, title: 'Crop Program Photo' });
+                        if (!cropped) return;
+                        setProgForm({ ...progForm, photoFile: cropped, photoUrl: '' });
+                        setProgPreview(URL.createObjectURL(cropped));
                       }
                     }}
                     className="hidden"
@@ -1790,10 +1795,15 @@ export default function AdminAlumniManagementSection() {
                 ref={progProofRef}
                 type="file"
                 accept=".pdf,image/png,image/jpeg,image/webp"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
+                  e.target.value = '';
                   if (file) {
-                    setProgForm({ ...progForm, proofFile: file });
+                    const finalFile = file.type.startsWith('image/')
+                      ? await cropImage(file, { title: 'Crop Proof Image' })
+                      : file;
+                    if (!finalFile) return;
+                    setProgForm({ ...progForm, proofFile: finalFile });
                   }
                 }}
                 className="hidden"

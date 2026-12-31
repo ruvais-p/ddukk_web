@@ -46,8 +46,8 @@ export function EventHistory() {
 
 const features = [
   ['/achievements','Achievements','Student and alumni honours','/ddu/archive/awards0.webp'],
-  ['/entrepreneurship','Kaushal Ideate','Entrepreneurship club','/ddu/archive/gallery4.webp'],
-  ['/nss','NSS Unit 11','Community service','/ddu/archive/service3.webp'],
+  ['/clubs/kaushal-ideate','Kaushal Ideate','Entrepreneurship club','/ddu/archive/gallery4.webp'],
+  ['/clubs/nss-unit-11','NSS Unit 11','Community service','/ddu/archive/service3.webp'],
 ];
 
 const spotlight = [

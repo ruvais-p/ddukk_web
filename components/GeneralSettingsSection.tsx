@@ -99,13 +99,13 @@ export default function GeneralSettingsSection() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 font-sans">
       <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-          <Settings className="w-7 h-7 text-oxford" />
+        <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+          <Settings className="w-6 h-6 text-oxford" />
           <span>General Settings</span>
         </h2>
-        <p className="text-slate-600 text-base mt-1 font-sans">
+        <p className="text-slate-600 text-sm mt-1">
           Configure the department mailbox used for online inquiries and the HOD recipient.
         </p>
       </div>

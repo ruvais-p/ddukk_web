@@ -56,7 +56,10 @@ import {
   Radio,
   Briefcase,
   Tv,
+  Sparkles,
+  Share2,
 } from 'lucide-react';
+const FacultyPostsSection = dynamic(() => import('@/components/FacultyPostsSection'));
 const AdminStaffManagementSection = dynamic(
   () => import('@/components/AdminStaffManagementSection'),
 );
@@ -68,6 +71,7 @@ const AdminFacultyFullManageModal = dynamic(
 );
 import type { TvEvent as DashboardEvent } from '@/components/TvManagementSection';
 import type { QueuedGalleryImage } from '@/components/EventGallerySection';
+import { ImageCropProvider, useImageCrop } from '@/components/ImageCropProvider';
 const EventGallerySection = dynamic(() => import('@/components/EventGallerySection'));
 const CurriculumManagementSection = dynamic(
   () => import('@/components/CurriculumManagementSection'),
@@ -80,6 +84,9 @@ const FacilityManagementSection = dynamic(
 );
 const CentreManagementSection = dynamic(
   () => import('@/components/CentreManagementSection'),
+);
+const ClubManagementSection = dynamic(
+  () => import('@/components/ClubManagementSection'),
 );
 const GeneralSettingsSection = dynamic(
   () => import('@/components/GeneralSettingsSection'),
@@ -417,8 +424,9 @@ interface HeroSlideItem {
   createdAt: string;
 }
 
-export default function UnifiedDashboardPage() {
+function UnifiedDashboardContent() {
   const router = useRouter();
+  const { cropImage } = useImageCrop();
 
   // Unified Session State
   const [loadingSession, setLoadingSession] = useState(true);
@@ -429,7 +437,7 @@ export default function UnifiedDashboardPage() {
   // -------------------------------------------------------------
   // ADMIN DASHBOARD STATES & HANDLERS
   // -------------------------------------------------------------
-  const [adminTab, setAdminTab] = useState<'dashboard' | 'about' | 'hero' | 'page-heroes' | 'events' | 'tv' | 'notifications' | 'news-awards' | 'faculty' | 'staff' | 'alumni' | 'curriculum' | 'labs' | 'facilities' | 'centres' | 'settings'>('dashboard');
+  const [adminTab, setAdminTab] = useState<'dashboard' | 'about' | 'hero' | 'page-heroes' | 'events' | 'tv' | 'notifications' | 'news-awards' | 'faculty' | 'staff' | 'alumni' | 'curriculum' | 'labs' | 'facilities' | 'centres' | 'clubs' | 'settings'>('dashboard');
   const [isBroadcastModalOpen, setIsBroadcastModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loadingNotifs, setLoadingNotifs] = useState(false);
@@ -1073,7 +1081,8 @@ export default function UnifiedDashboardPage() {
   // -------------------------------------------------------------
   // FACULTY DASHBOARD STATES & HANDLERS
   // -------------------------------------------------------------
-  const [facultyTab, setFacultyTab] = useState<'overview' | 'profile' | 'scholars' | 'projects' | 'publications'>('overview');
+  const [facultyTab, setFacultyTab] = useState<'overview' | 'profile' | 'scholars' | 'projects' | 'publications' | 'posts'>('overview');
+  const [facultyPostsCount, setFacultyPostsCount] = useState(0);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -1125,7 +1134,6 @@ export default function UnifiedDashboardPage() {
 
   // Faculty Projects State & Handlers
   const [projectsList, setProjectsList] = useState<ProjectItem[]>([]);
-  const [loadingProjects, setLoadingProjects] = useState(false);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
   const [allDbFaculty, setAllDbFaculty] = useState<{ id: string; name: string; designation?: string }[]>([]);
@@ -1269,7 +1277,6 @@ export default function UnifiedDashboardPage() {
   };
 
   const fetchProjects = async () => {
-    setLoadingProjects(true);
     try {
       const res = await fetch('/api/faculty/projects');
       if (res.ok) {
@@ -1278,8 +1285,6 @@ export default function UnifiedDashboardPage() {
       }
     } catch (err) {
       console.error('Failed to fetch faculty projects:', err);
-    } finally {
-      setLoadingProjects(false);
     }
   };
 
@@ -1430,13 +1435,14 @@ export default function UnifiedDashboardPage() {
 
   const fetchFacultySelfData = async (userData?: SessionUser) => {
     try {
-      const [profileRes, docRes, descRes, studentsRes, projectsRes, publicationsRes, allFacultyRes] = await Promise.all([
+      const [profileRes, docRes, descRes, studentsRes, projectsRes, publicationsRes, postsRes, allFacultyRes] = await Promise.all([
         fetch('/api/faculty/profile'),
         fetch('/api/faculty/documents'),
         fetch('/api/faculty/description'),
         fetch('/api/faculty/students'),
         fetch('/api/faculty/projects'),
         fetch('/api/faculty/publications'),
+        fetch('/api/faculty/posts'),
         fetch('/api/public/faculty'),
       ]);
 
@@ -1503,6 +1509,11 @@ export default function UnifiedDashboardPage() {
         setPublicationsList(pubData);
       }
 
+      if (postsRes.ok) {
+        const postData = await postsRes.json();
+        setFacultyPostsCount(Array.isArray(postData) ? postData.length : 0);
+      }
+
       if (allFacultyRes.ok) {
         const afData = await allFacultyRes.json();
         setAllDbFaculty(afData.map((f: { id: string; name: string; designation?: string }) => ({ id: f.id, name: f.name, designation: f.designation })));
@@ -1529,6 +1540,15 @@ export default function UnifiedDashboardPage() {
         setCurrentUser(data.user);
 
         if (data.role === 'admin') {
+          const requestedTab = new URLSearchParams(window.location.search).get('tab');
+          const validAdminTabs = new Set([
+            'dashboard', 'about', 'hero', 'page-heroes', 'events', 'clubs', 'tv',
+            'notifications', 'news-awards', 'faculty', 'staff', 'alumni',
+            'curriculum', 'labs', 'facilities', 'centres', 'settings',
+          ]);
+          if (requestedTab && validAdminTabs.has(requestedTab)) {
+            setAdminTab(requestedTab as typeof adminTab);
+          }
           fetchNotifications();
           fetchFaculty();
           fetchHeroSlides();
@@ -2120,9 +2140,10 @@ export default function UnifiedDashboardPage() {
     }
   };
 
-  const handleImageFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setDocError(null);
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -2136,8 +2157,11 @@ export default function UnifiedDashboardPage() {
       return;
     }
 
-    setSelectedImageFile(file);
-    setImagePreviewUrl(URL.createObjectURL(file));
+    const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Profile Photo' });
+    if (!cropped) return;
+
+    setSelectedImageFile(cropped);
+    setImagePreviewUrl(URL.createObjectURL(cropped));
   };
 
   const handleCvFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -2289,9 +2313,10 @@ export default function UnifiedDashboardPage() {
     }
   };
 
-  const handleStudentImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleStudentImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setStudentError(null);
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -2305,8 +2330,11 @@ export default function UnifiedDashboardPage() {
       return;
     }
 
-    setSelectedStudentImageFile(file);
-    setStudentImagePreviewUrl(URL.createObjectURL(file));
+    const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Scholar Photo' });
+    if (!cropped) return;
+
+    setSelectedStudentImageFile(cropped);
+    setStudentImagePreviewUrl(URL.createObjectURL(cropped));
     setDeleteStudentImageFlag(false);
   };
 
@@ -2453,16 +2481,16 @@ export default function UnifiedDashboardPage() {
     return (
       <Tabs value={adminTab} onValueChange={(val) => setAdminTab(val as typeof adminTab)} className="portal-shell min-h-screen bg-surface-canvas text-slate-900 flex flex-col md:flex-row font-serif selection:bg-oxford selection:text-white">
         {/* Left Sidebar */}
-        <aside className="w-full md:w-80 lg:w-[320px] bg-oxford border-none text-white flex flex-col justify-between shrink-0 h-auto md:h-screen md:sticky md:top-0 p-4 sm:p-5 lg:p-6 shadow-2xl z-40 overflow-hidden">
+        <aside className="w-full md:w-72 lg:w-[300px] bg-oxford border-none text-white flex flex-col justify-between shrink-0 h-auto md:h-screen md:sticky md:top-0 p-4 shadow-2xl z-40 overflow-hidden">
           {/* Portal Branding Header */}
-          <div className="shrink-0 flex items-center gap-3.5 px-2 pt-1 pb-5 border-b border-white/10">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
-              <ShieldCheck className="w-6 h-6" />
+          <div className="shrink-0 flex items-center gap-3 px-2 pt-0.5 pb-3.5 border-b border-white/10">
+            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-white font-serif leading-tight">Admin Portal</h1>
-                <Badge className="bg-white/15 text-white border border-white/20 font-sans font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded-md">
+                <h1 className="text-lg font-bold text-white font-serif leading-tight">Admin Portal</h1>
+                <Badge className="bg-white/15 text-white border border-white/20 font-sans font-bold uppercase tracking-wider text-[10px] px-1.5 py-0 rounded-md">
                   CMS
                 </Badge>
               </div>
@@ -2471,9 +2499,9 @@ export default function UnifiedDashboardPage() {
           </div>
 
           {/* Navigation List */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden my-3 pr-1 space-y-2 no-scrollbar">
-            <p className="text-[11px] font-sans font-bold text-indigo-300 uppercase tracking-widest px-2 mb-2 sticky top-0 bg-oxford py-1 z-10">Main Navigation</p>
-            <TabsList className="flex flex-col h-auto bg-transparent p-0 space-y-1.5 w-full border-none rounded-none shadow-none">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden my-2.5 pr-1 space-y-1 no-scrollbar">
+            <p className="text-[10px] font-sans font-bold text-indigo-300 uppercase tracking-widest px-2 mb-1 sticky top-0 bg-oxford py-1 z-10">Main Navigation</p>
+            <TabsList className="flex flex-col h-auto bg-transparent p-0 space-y-0.5 w-full border-none rounded-none shadow-none [&>[role=tab]]:!py-2.5 [&>[role=tab]]:!px-3.5 [&>[role=tab]]:!rounded-xl [&>[role=tab]]:!text-[13px]">
               <TabsTrigger
                 value="dashboard"
                 className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all cursor-pointer text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 data-[state=active]:bg-white data-[state=active]:text-oxford data-[state=active]:font-bold data-[state=active]:shadow-lg border-none"
@@ -2516,8 +2544,18 @@ export default function UnifiedDashboardPage() {
                   <span>Page Banners</span>
                 </div>
                 <Badge variant="outline" className="font-mono text-[11px] border-white/20 text-slate-200 bg-white/5 px-2 py-0.5 rounded-md">
-                  13 Pages
+                  15 Pages
                 </Badge>
+              </TabsTrigger>
+
+              <TabsTrigger
+                value="clubs"
+                className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all cursor-pointer text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 data-[state=active]:bg-white data-[state=active]:text-oxford data-[state=active]:font-bold data-[state=active]:shadow-lg border-none"
+              >
+                <div className="flex items-center gap-3.5">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Clubs Management</span>
+                </div>
               </TabsTrigger>
 
               <TabsTrigger
@@ -2670,31 +2708,31 @@ export default function UnifiedDashboardPage() {
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-10 space-y-12">
+        <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-5 md:p-8 space-y-8">
           {/* OVERVIEW TAB */}
-          <TabsContent value="dashboard" className="space-y-12 animate-fadeIn mt-0">
-            <Card className="bg-transparent border-none rounded-none p-0 shadow-none relative overflow-visible flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <CardContent className="p-0">
-                <CardTitle className="text-3xl font-bold font-serif text-slate-900 leading-none mb-2">Welcome, Administrator ({currentUser?.name || 'Admin'})</CardTitle>
-                <CardDescription className="text-slate-600 text-base mt-1">
+          <TabsContent value="dashboard" className="space-y-6 animate-fadeIn mt-0">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 leading-none mb-1.5">Welcome, Administrator ({currentUser?.name || 'Admin'})</h2>
+                <p className="text-slate-600 text-sm mt-1">
                   Manage department announcements, news broadcasts, faculty member accounts, and research profiles in real time.
-                </CardDescription>
-              </CardContent>
+                </p>
+              </div>
               <div className="flex items-center gap-3 shrink-0">
                 <Button
                   variant="default"
                   onClick={() => setIsBroadcastModalOpen(true)}
-                  className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
+                  className="h-10 px-4 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer flex items-center gap-2"
                 >
                   <Radio className="w-4 h-4 text-white" />
                   <span>Multi-Channel Broadcast</span>
                 </Button>
               </div>
-            </Card>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Module 1: About Us */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2709,7 +2747,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('about')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <FileText className="w-4 h-4" />
                   <span>About Us</span>
@@ -2717,7 +2755,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 2: Home Hero Carousel */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2735,7 +2773,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('hero')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Sliders className="w-4 h-4" />
                   <span>Hero Carousel</span>
@@ -2743,7 +2781,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 3: Page Banners */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2761,7 +2799,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('page-heroes')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <ImageIcon className="w-4 h-4" />
                   <span>Page Banners</span>
@@ -2769,7 +2807,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 4: Events Management */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2787,7 +2825,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('events')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Events Management</span>
@@ -2795,7 +2833,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 5: TV Signage */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2813,15 +2851,38 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('tv')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Tv className="w-4 h-4" />
                   <span>TV Signage</span>
                 </Button>
               </Card>
 
+              {/* Module: Clubs Management */}
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
+                <CardContent className="p-0 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                  </div>
+                  <CardTitle className="text-xl font-bold text-slate-900 font-serif leading-none">Clubs Management</CardTitle>
+                  <CardDescription className="text-sm text-slate-600 leading-normal">
+                    Manage student clubs, dedicated club pages, coordinators, and photo galleries.
+                  </CardDescription>
+                </CardContent>
+                <Button
+                  variant="default"
+                  onClick={() => setAdminTab('clubs')}
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Manage Clubs</span>
+                </Button>
+              </Card>
+
               {/* Module 6: Notifications */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2839,7 +2900,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('notifications')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Bell className="w-4 h-4" />
                   <span>Notifications</span>
@@ -2847,7 +2908,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 7: News & Honors */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2862,7 +2923,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('news-awards')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Newspaper className="w-4 h-4" />
                   <span>News & Honors</span>
@@ -2870,7 +2931,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 8: Faculty Accounts */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2888,7 +2949,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('faculty')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Faculty Accounts</span>
@@ -2896,7 +2957,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 9: Office Staff */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2911,7 +2972,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('staff')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Briefcase className="w-4 h-4" />
                   <span>Office Staff</span>
@@ -2919,7 +2980,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 10: Alumni Management */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2934,7 +2995,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('alumni')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <GraduationCap className="w-4 h-4" />
                   <span>Alumni Management</span>
@@ -2942,7 +3003,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 10: Curriculum & Regulations */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2957,7 +3018,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('curriculum')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Curriculum & Schemes</span>
@@ -2965,7 +3026,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 11: Research Laboratories */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -2980,7 +3041,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('labs')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <FlaskConical className="w-4 h-4" />
                   <span>Research Labs</span>
@@ -2988,7 +3049,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 12: Facilities Management */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -3003,7 +3064,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('facilities')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Wrench className="w-4 h-4" />
                   <span>Facilities</span>
@@ -3011,7 +3072,7 @@ export default function UnifiedDashboardPage() {
               </Card>
 
               {/* Module 13: Associated Centres */}
-              <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+              <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
                 <CardContent className="p-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -3026,7 +3087,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => setAdminTab('centres')}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                  className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
                 >
                   <Building2 className="w-4 h-4" />
                   <span>Associated Centres</span>
@@ -3036,24 +3097,24 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* ABOUT US TAB */}
-          <TabsContent value="about" className="space-y-10 animate-fadeIn mt-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none border-b border-slate-200 pb-4">
+          <TabsContent value="about" className="space-y-6 animate-fadeIn mt-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                  <FileText className="w-7 h-7 text-oxford" />
+                <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                  <FileText className="w-6 h-6 text-oxford" />
                   <span>About Us Page</span>
                 </h2>
-                <p className="text-slate-600 text-base mt-1 font-sans">
+                <p className="text-slate-600 text-sm mt-1 font-sans">
                   Edit the department overview markdown text displayed on the public About page.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <Button
                   variant="outline"
                   size="icon"
                   onClick={fetchCmsAbout}
-                  className="h-11 w-11 text-slate-700 hover:text-slate-950"
+                  className="h-10 w-10 text-slate-700 hover:text-slate-950"
                   title="Refresh Content"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingAbout ? 'animate-spin' : ''}`} />
@@ -3062,7 +3123,7 @@ export default function UnifiedDashboardPage() {
                   variant="default"
                   onClick={handleSaveAboutUs}
                   disabled={savingAbout}
-                  className="py-3 px-6 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+                  className="h-10 px-5 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
                 >
                   <span>{savingAbout ? 'Saving Changes...' : 'Save About Us Page'}</span>
                 </Button>
@@ -3152,12 +3213,15 @@ export default function UnifiedDashboardPage() {
                         ref={aboutFileInputRef}
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
+                          e.target.value = '';
                           if (file) {
-                            setAboutImageFile(file);
+                            const cropped = await cropImage(file, { aspectRatio: 4 / 3, title: 'Crop About Us Photo' });
+                            if (!cropped) return;
+                            setAboutImageFile(cropped);
                             setAboutImageUrl('');
-                            setAboutImagePreview(URL.createObjectURL(file));
+                            setAboutImagePreview(URL.createObjectURL(cropped));
                           }
                         }}
                         className="hidden"
@@ -3276,27 +3340,27 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* HERO CAROUSEL TAB */}
-          <TabsContent value="hero" className="space-y-10 animate-fadeIn mt-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none">
+          <TabsContent value="hero" className="space-y-6 animate-fadeIn mt-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                  <Sliders className="w-7 h-7 text-oxford" />
+                <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                  <Sliders className="w-6 h-6 text-oxford" />
                   <span>Home Page Hero Carousel</span>
-                  <Badge variant="outline" className="ml-2 font-mono text-xs border-oxford text-oxford">
+                  <Badge variant="outline" className="ml-1 font-mono text-xs border-oxford text-oxford">
                     {heroSlides.length}/10 Records
                   </Badge>
                 </h2>
-                <p className="text-slate-600 text-base mt-1">
+                <p className="text-slate-600 text-sm mt-1 font-sans">
                   Manage home page hero slides (Max 10 records). Dynamic slides with ON status are displayed on the public site.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <Button
                   variant="outline"
                   size="icon"
                   onClick={fetchHeroSlides}
-                  className="h-11 w-11 text-slate-700 hover:text-slate-950"
+                  className="h-10 w-10 text-slate-700 hover:text-slate-950"
                   title="Refresh Hero List"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingHero ? 'animate-spin' : ''}`} />
@@ -3305,7 +3369,7 @@ export default function UnifiedDashboardPage() {
                   variant="default"
                   disabled={heroSlides.length >= 10}
                   onClick={() => openHeroModal()}
-                  className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-10 px-4 flex items-center gap-2 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{heroSlides.length >= 10 ? 'Max 10 Limit Reached' : 'Add Hero Item'}</span>
@@ -3320,14 +3384,14 @@ export default function UnifiedDashboardPage() {
               </div>
             )}
 
-            <div className="bg-transparent border-none overflow-visible shadow-none">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
               {loadingHero ? (
                 <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
                   <div className="w-8 h-8 border-2 border-oxford border-t-transparent rounded-full animate-spin" />
                   <span>Loading hero slides...</span>
                 </div>
               ) : heroSlides.length === 0 ? (
-                <div className="p-12 text-center text-slate-500 space-y-3 bg-white rounded-2xl border border-slate-200">
+                <div className="p-12 text-center text-slate-500 space-y-3">
                   <Sliders className="w-10 h-10 mx-auto text-slate-400" />
                   <p className="text-base font-semibold text-slate-800">No dynamic hero slides in database</p>
                   <p className="text-xs text-slate-500">
@@ -3338,7 +3402,7 @@ export default function UnifiedDashboardPage() {
                   </Button>
                 </div>
               ) : (
-                <Table className="text-base">
+                <Table className="text-sm">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-base font-bold w-16">Order</TableHead>
@@ -3439,29 +3503,29 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* INNER PAGE BANNERS TAB */}
-          <TabsContent value="page-heroes" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="page-heroes" className="space-y-6 animate-fadeIn mt-0">
             <PageHeroManagementSection />
           </TabsContent>
 
           {/* NOTIFICATIONS TAB */}
-          <TabsContent value="notifications" className="space-y-10 animate-fadeIn mt-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none">
+          <TabsContent value="notifications" className="space-y-6 animate-fadeIn mt-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                  <Bell className="w-7 h-7 text-oxford" />
+                <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                  <Bell className="w-6 h-6 text-oxford" />
                   <span>Notifications Management</span>
                 </h2>
-                <p className="text-slate-600 text-base mt-1">
+                <p className="text-slate-600 text-sm mt-1 font-sans">
                   Active notifications are broadcasted to the home page marquee ticker.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <Button
                   variant="outline"
                   size="icon"
                   onClick={fetchNotifications}
-                  className="h-11 w-11 text-slate-700 hover:text-slate-950"
+                  className="h-10 w-10 text-slate-700 hover:text-slate-950"
                   title="Refresh List"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingNotifs ? 'animate-spin' : ''}`} />
@@ -3469,7 +3533,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => openModal()}
-                  className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+                  className="h-10 px-4 flex items-center gap-2 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Notification</span>
@@ -3477,18 +3541,18 @@ export default function UnifiedDashboardPage() {
               </div>
             </div>
 
-            <div className="relative">
-              <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400" />
+            <div className="relative max-w-md">
+              <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
               <Input
                 type="text"
                 placeholder="Search by title or category..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-11 text-base h-12"
+                className="pl-10 text-sm h-10"
               />
             </div>
 
-            <div className="bg-transparent border-none overflow-visible shadow-none">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
               {loadingNotifs ? (
                 <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
                   <div className="w-8 h-8 border-2 border-oxford border-t-transparent rounded-full animate-spin" />
@@ -3500,7 +3564,7 @@ export default function UnifiedDashboardPage() {
                   <p className="text-base font-semibold text-slate-800">No notifications found</p>
                 </div>
               ) : (
-                <Table className="text-base">
+                <Table className="text-sm">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-base font-bold">Status</TableHead>
@@ -3613,24 +3677,24 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* FACULTY ACCOUNTS TAB */}
-          <TabsContent value="faculty" className="space-y-10 animate-fadeIn mt-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none">
+          <TabsContent value="faculty" className="space-y-6 animate-fadeIn mt-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-1 rounded-none shadow-none">
               <div>
-                <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                  <Users className="w-7 h-7 text-oxford" />
+                <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
+                  <Users className="w-6 h-6 text-oxford" />
                   <span>Faculty Account Management</span>
                 </h2>
-                <p className="text-slate-600 text-base mt-1">
+                <p className="text-slate-600 text-sm mt-1">
                   Create faculty login accounts, manage profiles, and drag &amp; drop rows to rearrange public display order.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0">
                 <Button
                   variant="outline"
                   size="icon"
                   onClick={fetchFaculty}
-                  className="h-11 w-11 text-slate-700 hover:text-slate-950"
+                  className="h-10 w-10 text-slate-700 hover:text-slate-950"
                   title="Refresh Faculty Records"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingFaculty ? 'animate-spin' : ''}`} />
@@ -3638,7 +3702,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => openFacultyModal()}
-                  className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+                  className="flex items-center gap-2 py-2.5 px-4 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Create Faculty Account</span>
@@ -3649,24 +3713,24 @@ export default function UnifiedDashboardPage() {
             {/* Drag & Drop Instruction Badge & Search */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="relative flex-1 w-full">
-                <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
                 <Input
                   type="text"
                   placeholder="Search faculty by name, email, or designation..."
                   value={facultySearchTerm}
                   onChange={(e) => setFacultySearchTerm(e.target.value)}
-                  className="pl-11 text-base h-12 w-full"
+                  className="pl-10 text-sm h-10 w-full"
                 />
               </div>
               {!facultySearchTerm && filteredFaculty.length > 1 && (
-                <div className="flex items-center gap-2 px-3.5 py-2 bg-indigo-50 border border-indigo-200/80 rounded-xl text-indigo-800 text-xs font-sans font-medium whitespace-nowrap shadow-xs">
+                <div className="flex items-center gap-2 px-3 py-2 bg-indigo-50 border border-indigo-200/80 rounded-xl text-indigo-800 text-xs font-sans font-medium whitespace-nowrap shadow-xs">
                   <GripVertical className="w-4 h-4 text-indigo-600 shrink-0" />
                   <span>Drag rows to reorder public ranking</span>
                 </div>
               )}
             </div>
 
-            <div className="bg-transparent border-none overflow-visible shadow-none">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
               {loadingFaculty ? (
                 <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
                   <div className="w-8 h-8 border-2 border-oxford border-t-transparent rounded-full animate-spin" />
@@ -3678,16 +3742,15 @@ export default function UnifiedDashboardPage() {
                   <p className="text-base font-semibold text-slate-800">No faculty accounts found</p>
                 </div>
               ) : (
-                <Table className="text-base">
+                <Table className="text-sm">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-32 text-base font-bold">Order</TableHead>
-                      <TableHead className="text-base font-bold">Faculty Name & Title</TableHead>
-                      <TableHead className="text-base font-bold">Username / Email</TableHead>
-                      <TableHead className="text-base font-bold">Account Status</TableHead>
-                      <TableHead className="text-base font-bold">First-Time Login Status</TableHead>
-                      <TableHead className="text-base font-bold">Created On</TableHead>
-                      <TableHead className="text-right text-base font-bold">Actions</TableHead>
+                      <TableHead className="w-24 px-3 py-2.5 text-xs font-bold">Order</TableHead>
+                      <TableHead className="px-3 py-2.5 text-xs font-bold">Faculty Name &amp; Title</TableHead>
+                      <TableHead className="px-3 py-2.5 text-xs font-bold">Username / Email</TableHead>
+                      <TableHead className="px-3 py-2.5 text-xs font-bold">Status</TableHead>
+                      <TableHead className="px-3 py-2.5 text-xs font-bold">Login Status</TableHead>
+                      <TableHead className="px-3 py-2.5 text-right text-xs font-bold">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -3712,8 +3775,8 @@ export default function UnifiedDashboardPage() {
                           }`}
                         >
                           {/* Drag Handle & Order Controls */}
-                          <TableCell className="py-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
+                          <TableCell className="px-3 py-2.5 whitespace-nowrap">
+                            <div className="flex items-center gap-1.5">
                               {/* Grip Icon */}
                               <div
                                 className={`p-1 rounded transition-colors ${
@@ -3723,17 +3786,17 @@ export default function UnifiedDashboardPage() {
                                 }`}
                                 title={facultySearchTerm ? 'Clear search filter to reorder' : 'Drag to reorder faculty'}
                               >
-                                <GripVertical className="w-4 h-4" />
+                                <GripVertical className="w-3.5 h-3.5" />
                               </div>
 
                               {/* Order Badge */}
-                              <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md min-w-[32px] text-center shadow-2xs">
+                              <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md min-w-[28px] text-center shadow-2xs">
                                 #{idx + 1}
                               </span>
 
                               {/* Quick Move Up/Down Buttons */}
                               {!facultySearchTerm && (
-                                <div className="flex flex-col -space-y-0.5 ml-1">
+                                <div className="flex flex-col -space-y-0.5">
                                   <button
                                     type="button"
                                     disabled={idx === 0 || isReorderingFaculty}
@@ -3742,7 +3805,7 @@ export default function UnifiedDashboardPage() {
                                     aria-label={`Move ${faculty.name} up`}
                                     title="Move Up"
                                   >
-                                    <ChevronUp className="w-3.5 h-3.5" />
+                                    <ChevronUp className="w-3 h-3" />
                                   </button>
                                   <button
                                     type="button"
@@ -3752,86 +3815,80 @@ export default function UnifiedDashboardPage() {
                                     aria-label={`Move ${faculty.name} down`}
                                     title="Move Down"
                                   >
-                                    <ChevronDown className="w-3.5 h-3.5" />
+                                    <ChevronDown className="w-3 h-3" />
                                   </button>
                                 </div>
                               )}
                             </div>
                           </TableCell>
 
-                          <TableCell className="py-4">
-                            <div className="flex items-center gap-2">
+                          <TableCell className="px-3 py-2.5">
+                            <div className="flex items-center gap-2 whitespace-nowrap">
                               <span className="font-bold text-slate-900">{faculty.name}</span>
                               <button
                                 type="button"
                                 onClick={() => toggleFacultyRetired(faculty)}
-                                className="cursor-pointer"
+                                className="cursor-pointer shrink-0"
                                 title="Click to toggle Serving / Retired status"
                               >
                                 {faculty.isRetired ? (
-                                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800 text-[10px] px-1.5 py-0 font-medium hover:bg-amber-100 transition-colors">
+                                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800 text-[10px] px-1.5 py-0 font-medium hover:bg-amber-100 transition-colors whitespace-nowrap">
                                     Retired
                                   </Badge>
                                 ) : (
-                                  <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0 font-medium hover:bg-blue-100 transition-colors">
+                                  <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0 font-medium hover:bg-blue-100 transition-colors whitespace-nowrap">
                                     Serving
                                   </Badge>
                                 )}
                               </button>
                             </div>
-                            <div className="text-sm text-slate-500 font-sans">{faculty.designation || 'Faculty Member'}</div>
+                            <div className="text-xs text-slate-500 font-sans truncate max-w-[240px]">
+                              {faculty.designation || 'Faculty Member'}
+                            </div>
                           </TableCell>
 
-                          <TableCell className="font-mono text-sm text-slate-700 py-4">
+                          <TableCell className="px-3 py-2.5 font-mono text-xs text-slate-700 whitespace-nowrap">
                             {faculty.email}
                           </TableCell>
 
-                          <TableCell className="py-4">
+                          <TableCell className="px-3 py-2.5 whitespace-nowrap">
                             <button
                               type="button"
-                              className="flex items-center gap-1.5 font-bold text-base hover:underline focus:outline-none cursor-pointer transition-all"
+                              className="flex items-center gap-1 font-semibold text-xs hover:underline focus:outline-none cursor-pointer transition-all"
                               onClick={() => toggleFacultyStatus(faculty)}
                             >
                               {faculty.isActive ? (
-                                <span className="text-emerald-600 flex items-center gap-1.5">
-                                  <CheckCircle2 className="w-4 h-4" />
+                                <span className="text-emerald-600 flex items-center gap-1">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>Active</span>
                                 </span>
                               ) : (
-                                <span className="text-rose-500 flex items-center gap-1.5">
-                                  <AlertCircle className="w-4 h-4" />
+                                <span className="text-rose-500 flex items-center gap-1">
+                                  <AlertCircle className="w-3.5 h-3.5" />
                                   <span>Disabled</span>
                                 </span>
                               )}
                             </button>
                           </TableCell>
 
-                          <TableCell className="py-4">
+                          <TableCell className="px-3 py-2.5 whitespace-nowrap">
                             {faculty.mustChangePassword ? (
-                              <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-800 font-sans font-medium text-xs">
-                                Pending Password Reset
+                              <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-800 font-sans font-medium text-[11px] whitespace-nowrap">
+                                Pending Reset
                               </Badge>
                             ) : (
-                              <Badge variant="outline" className="border-slate-200 bg-slate-100 text-slate-700 font-sans font-medium text-xs">
-                                Password Set & Active
+                              <Badge variant="outline" className="border-slate-200 bg-slate-100 text-slate-700 font-sans font-medium text-[11px] whitespace-nowrap">
+                                Password Set
                               </Badge>
                             )}
                           </TableCell>
 
-                          <TableCell className="text-base text-slate-600 whitespace-nowrap font-mono py-4">
-                            {new Date(faculty.createdAt).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            })}
-                          </TableCell>
-
-                          <TableCell className="text-right space-x-2 whitespace-nowrap py-4">
+                          <TableCell className="px-3 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => openFullFacultyManager(faculty.id)}
-                              className="bg-oxford/5 border-oxford/20 text-oxford hover:bg-oxford hover:text-white transition-all text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                              className="h-8 bg-oxford/5 border-oxford/20 text-oxford hover:bg-oxford hover:text-white transition-all text-xs font-semibold px-2.5 cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5 mr-1" />
                               <span>Manage Profile</span>
@@ -3840,10 +3897,10 @@ export default function UnifiedDashboardPage() {
                               variant="secondary"
                               size="icon"
                               onClick={() => openFacultyModal(faculty)}
-                              className="h-9 w-9 text-slate-600 hover:text-slate-900 cursor-pointer"
+                              className="h-8 w-8 text-slate-600 hover:text-slate-900 cursor-pointer"
                               title="Edit Account Credentials"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-3.5 h-3.5" />
                             </Button>
                             <Button
                               variant="destructive"
@@ -3852,7 +3909,7 @@ export default function UnifiedDashboardPage() {
                                 setDeletingFacultyId(faculty.id);
                                 setDeletingFacultyName(faculty.name);
                               }}
-                              className="h-9 w-9 cursor-pointer"
+                              className="h-8 w-8 cursor-pointer"
                               title="Delete Faculty Account"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -3868,34 +3925,34 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* OFFICE STAFF MANAGEMENT TAB */}
-          <TabsContent value="staff" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="staff" className="space-y-6 animate-fadeIn mt-0">
             <AdminStaffManagementSection />
           </TabsContent>
 
           {/* ALUMNI MANAGEMENT TAB */}
-          <TabsContent value="alumni" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="alumni" className="space-y-6 animate-fadeIn mt-0">
             <AdminAlumniManagementSection />
           </TabsContent>
 
           {/* EVENTS MANAGEMENT TAB */}
-          <TabsContent value="events" className="space-y-10 animate-fadeIn mt-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 border-b border-slate-200 pb-4">
+          <TabsContent value="events" className="space-y-6 animate-fadeIn mt-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                  <Calendar className="w-7 h-7 text-oxford" />
-                  <span>Department Events & Seminars</span>
+                <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                  <Calendar className="w-6 h-6 text-oxford" />
+                  <span>Department Events &amp; Seminars</span>
                 </h2>
-                <p className="text-slate-600 text-base mt-1 font-sans">
+                <p className="text-slate-600 text-sm mt-1 font-sans">
                   Publish, edit, and manage department events, workshops, endowment lectures, and conferences.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <Button
                   variant="outline"
                   size="icon"
                   onClick={fetchEvents}
-                  className="h-11 w-11 text-slate-700 hover:text-slate-950"
+                  className="h-10 w-10 text-slate-700 hover:text-slate-950"
                   title="Refresh Events"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingEvents ? 'animate-spin' : ''}`} />
@@ -3903,7 +3960,7 @@ export default function UnifiedDashboardPage() {
                 <Button
                   variant="default"
                   onClick={() => openEventModal()}
-                  className="flex items-center gap-2 py-3 px-6 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+                  className="h-10 px-4 flex items-center gap-2 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add New Event</span>
@@ -3913,14 +3970,14 @@ export default function UnifiedDashboardPage() {
 
             {/* Search & Filter Bar */}
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 font-sans">
-              <div className="relative flex-1">
-                <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400" />
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
                 <Input
                   type="text"
                   placeholder="Search events by title, venue, or ID..."
                   value={eventSearchTerm}
                   onChange={(e) => setEventSearchTerm(e.target.value)}
-                  className="pl-11 text-base h-12 w-full"
+                  className="pl-10 text-sm h-10 w-full"
                 />
               </div>
 
@@ -3980,7 +4037,7 @@ export default function UnifiedDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
               {eventsList.length === 0 ? (
                 <div className="text-center py-12 space-y-3">
                   <Calendar className="w-10 h-10 mx-auto text-slate-400" />
@@ -4005,7 +4062,7 @@ export default function UnifiedDashboardPage() {
                   </Button>
                 </div>
               ) : (
-                <Table className="text-base">
+                <Table className="text-sm">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-base font-bold">Cover Image</TableHead>
@@ -4139,7 +4196,7 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* TV SIGNAGE MANAGEMENT TAB */}
-          <TabsContent value="tv" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="tv" className="space-y-6 animate-fadeIn mt-0">
             <TvManagementSection
               onSwitchToNotifications={() => setAdminTab('notifications')}
               onSwitchToEvents={() => setAdminTab('events')}
@@ -4148,32 +4205,37 @@ export default function UnifiedDashboardPage() {
           </TabsContent>
 
           {/* NEWS & AWARDS TAB */}
-          <TabsContent value="news-awards" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="news-awards" className="space-y-6 animate-fadeIn mt-0">
             <NewsAwardsManagementSection />
           </TabsContent>
 
           {/* CURRICULUM TAB */}
-          <TabsContent value="curriculum" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="curriculum" className="space-y-6 animate-fadeIn mt-0">
             <CurriculumManagementSection />
           </TabsContent>
 
           {/* RESEARCH LABS TAB */}
-          <TabsContent value="labs" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="labs" className="space-y-6 animate-fadeIn mt-0">
             <ResearchLabManagementSection />
           </TabsContent>
 
           {/* FACILITIES TAB */}
-          <TabsContent value="facilities" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="facilities" className="space-y-6 animate-fadeIn mt-0">
             <FacilityManagementSection />
           </TabsContent>
 
           {/* ASSOCIATED CENTRES TAB */}
-          <TabsContent value="centres" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="centres" className="space-y-6 animate-fadeIn mt-0">
             <CentreManagementSection />
           </TabsContent>
 
+          {/* STUDENT CLUBS TAB */}
+          <TabsContent value="clubs" className="space-y-6 animate-fadeIn mt-0">
+            <ClubManagementSection />
+          </TabsContent>
+
           {/* GENERAL SETTINGS TAB */}
-          <TabsContent value="settings" className="space-y-10 animate-fadeIn mt-0">
+          <TabsContent value="settings" className="space-y-6 animate-fadeIn mt-0">
             <GeneralSettingsSection />
           </TabsContent>
         </main>
@@ -4181,7 +4243,7 @@ export default function UnifiedDashboardPage() {
         {/* ADMIN MODALS */}
         {/* Event Create / Edit Modal */}
         <Dialog open={isEventModalOpen} onOpenChange={setIsEventModalOpen}>
-          <DialogContent className="w-[95vw] sm:max-w-4xl lg:max-w-5xl bg-white border border-slate-200 p-6 sm:p-8 rounded-2xl shadow-xl font-serif text-slate-900 max-h-[90vh] overflow-y-auto">
+          <DialogContent className="w-[95vw] sm:max-w-4xl lg:max-w-5xl bg-white border border-slate-200 p-6 sm:p-8 rounded-2xl shadow-xl font-serif text-slate-900 max-h-[90vh] overflow-y-auto no-scrollbar">
             <DialogHeader className="border-b border-slate-100 pb-4">
               <DialogTitle className="text-xl font-bold text-slate-900 font-serif flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-oxford" />
@@ -4258,11 +4320,14 @@ export default function UnifiedDashboardPage() {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = '';
                     if (file) {
-                      setEventFormData({ ...eventFormData, imageFile: file, imageUrl: '' });
-                      setEventImagePreview(URL.createObjectURL(file));
+                      const cropped = await cropImage(file, { aspectRatio: 16 / 9, title: 'Crop Event Cover Image' });
+                      if (!cropped) return;
+                      setEventFormData({ ...eventFormData, imageFile: cropped, imageUrl: '' });
+                      setEventImagePreview(URL.createObjectURL(cropped));
                     }
                   }}
                   className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-oxford file:text-white hover:file:bg-oxford-dark transition-all cursor-pointer"
@@ -4798,7 +4863,7 @@ export default function UnifiedDashboardPage() {
 
         {/* Faculty Modal */}
         <Dialog open={isFacultyModalOpen} onOpenChange={setIsFacultyModalOpen}>
-          <DialogContent className="max-w-md bg-white border border-slate-200 p-6 rounded-2xl shadow-xl font-serif">
+          <DialogContent className="w-[92vw] max-w-lg bg-white border border-slate-200 p-6 rounded-2xl shadow-xl font-serif">
             <DialogHeader className="border-b border-slate-100 pb-4">
               <DialogTitle className="text-xl font-bold text-slate-900 font-serif">
                 {editingFaculty ? 'Edit Faculty Credentials' : 'Register New Faculty Account'}
@@ -5046,11 +5111,14 @@ export default function UnifiedDashboardPage() {
                       ref={heroFileInputRef}
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0] || null;
+                        e.target.value = '';
                         if (file) {
-                          setHeroFormData({ ...heroFormData, imageFile: file, imageUrl: '' });
-                          setHeroImagePreview(URL.createObjectURL(file));
+                          const cropped = await cropImage(file, { aspectRatio: 16 / 9, title: 'Crop Hero Slide Image' });
+                          if (!cropped) return;
+                          setHeroFormData({ ...heroFormData, imageFile: cropped, imageUrl: '' });
+                          setHeroImagePreview(URL.createObjectURL(cropped));
                         }
                       }}
                       className="hidden"
@@ -5114,16 +5182,16 @@ export default function UnifiedDashboardPage() {
   return (
     <Tabs value={facultyTab} onValueChange={(val) => setFacultyTab(val as typeof facultyTab)} className="portal-shell min-h-screen bg-surface-canvas text-slate-900 flex flex-col md:flex-row font-sans selection:bg-oxford selection:text-white">
       {/* Left Sidebar */}
-      <aside className="w-full md:w-80 lg:w-[320px] bg-oxford border-none text-white flex flex-col justify-between shrink-0 h-auto md:h-screen md:sticky md:top-0 p-4 sm:p-5 lg:p-6 shadow-2xl z-40 font-sans overflow-hidden">
+      <aside className="w-full md:w-72 lg:w-[300px] bg-oxford border-none text-white flex flex-col justify-between shrink-0 h-auto md:h-screen md:sticky md:top-0 p-4 shadow-2xl z-40 font-sans overflow-hidden">
         {/* Portal Branding Header */}
-        <div className="shrink-0 flex items-center gap-3.5 px-2 pt-1 pb-5 border-b border-white/10">
-          <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
-            <Atom className="w-6 h-6" />
+        <div className="shrink-0 flex items-center gap-3 px-2 pt-0.5 pb-3.5 border-b border-white/10">
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+            <Atom className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white font-serif leading-tight">Faculty Portal</h1>
-              <Badge className="bg-white/15 text-white border border-white/20 font-sans font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded-md">
+              <h1 className="text-lg font-bold text-white font-serif leading-tight">Faculty Portal</h1>
+              <Badge className="bg-white/15 text-white border border-white/20 font-sans font-bold uppercase tracking-wider text-[10px] px-1.5 py-0 rounded-md">
                 Faculty
               </Badge>
             </div>
@@ -5132,9 +5200,9 @@ export default function UnifiedDashboardPage() {
         </div>
 
         {/* Navigation List (5 Options) */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden my-3 pr-1 space-y-2 no-scrollbar">
-          <p className="text-[11px] font-sans font-bold text-indigo-300 uppercase tracking-widest px-2 mb-2 sticky top-0 bg-oxford py-1 z-10">Faculty Menu</p>
-          <TabsList className="flex flex-col h-auto bg-transparent p-0 space-y-1.5 w-full border-none rounded-none shadow-none">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden my-2.5 pr-1 space-y-1 no-scrollbar">
+          <p className="text-[10px] font-sans font-bold text-indigo-300 uppercase tracking-widest px-2 mb-1 sticky top-0 bg-oxford py-1 z-10">Faculty Menu</p>
+          <TabsList className="flex flex-col h-auto bg-transparent p-0 space-y-0.5 w-full border-none rounded-none shadow-none [&>[role=tab]]:!py-2.5 [&>[role=tab]]:!px-3.5 [&>[role=tab]]:!rounded-xl [&>[role=tab]]:!text-[13px]">
             {/* Option 1: Overview */}
             <TabsTrigger
               value="overview"
@@ -5199,6 +5267,20 @@ export default function UnifiedDashboardPage() {
               </Badge>
             </TabsTrigger>
 
+            {/* Option: Shared Posts Page */}
+            <TabsTrigger
+              value="posts"
+              className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all cursor-pointer text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 data-[state=active]:bg-white data-[state=active]:text-oxford data-[state=active]:font-bold data-[state=active]:shadow-lg border-none"
+            >
+              <div className="flex items-center gap-3.5">
+                <Share2 className="w-4 h-4" />
+                <span>Shared Posts</span>
+              </div>
+              <Badge variant="outline" className="font-mono text-[11px] border-white/20 text-slate-200 bg-white/5 px-2 py-0.5 rounded-md">
+                {facultyPostsCount}
+              </Badge>
+            </TabsTrigger>
+
           </TabsList>
         </div>
 
@@ -5228,26 +5310,26 @@ export default function UnifiedDashboardPage() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-10 space-y-12">
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-5 md:p-8 space-y-6">
         {/* OPTION 1: OVERVIEW TAB */}
-        <TabsContent value="overview" className="space-y-8 animate-fadeIn mt-0">
-          <Card className="bg-transparent border-none rounded-none p-0 shadow-none relative overflow-visible flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-6">
-            <CardContent className="p-0 space-y-1">
-              <CardTitle className="text-3xl font-bold font-serif text-slate-900 leading-none">
+        <TabsContent value="overview" className="space-y-6 animate-fadeIn mt-0">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-4">
+            <div className="space-y-1">
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 leading-none">
                 Welcome back, {currentUser?.name}
-              </CardTitle>
-              <CardDescription className="text-slate-600 text-base mt-1">
-                {currentUser?.designation || 'Faculty Member'} • {currentUser?.department || 'Department of Physics'}
-              </CardDescription>
+              </h2>
+              <p className="text-slate-600 text-sm mt-1">
+                {currentUser?.designation || 'Faculty Member'} • {currentUser?.department || 'DDU Kaushal Kendra, CUSAT'}
+              </p>
               <p className="text-sm text-slate-500 pt-2 font-sans">
                 Manage your public profile, research scholars, funded projects, and publications.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {/* Module 1: Profile & Details */}
-            <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+            <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
               <CardContent className="p-0 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -5262,7 +5344,7 @@ export default function UnifiedDashboardPage() {
               <Button
                 variant="default"
                 onClick={() => setFacultyTab('profile')}
-                className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <User className="w-4 h-4" />
                 <span>Manage Profile</span>
@@ -5270,7 +5352,7 @@ export default function UnifiedDashboardPage() {
             </Card>
 
             {/* Module 2: Research Scholars */}
-            <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+            <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
               <CardContent className="p-0 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -5286,7 +5368,7 @@ export default function UnifiedDashboardPage() {
               <Button
                 variant="default"
                 onClick={() => setFacultyTab('scholars')}
-                className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <GraduationCap className="w-4 h-4" />
                 <span>Manage Scholars</span>
@@ -5294,7 +5376,7 @@ export default function UnifiedDashboardPage() {
             </Card>
 
             {/* Module 3: Research Projects */}
-            <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+            <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
               <CardContent className="p-0 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -5310,7 +5392,7 @@ export default function UnifiedDashboardPage() {
               <Button
                 variant="default"
                 onClick={() => setFacultyTab('projects')}
-                className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <FlaskConical className="w-4 h-4" />
                 <span>Manage Projects</span>
@@ -5318,7 +5400,7 @@ export default function UnifiedDashboardPage() {
             </Card>
 
             {/* Module 4: Publications */}
-            <Card className="bg-transparent border-none rounded-none p-0 flex flex-col justify-between space-y-4 shadow-none group">
+            <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
               <CardContent className="p-0 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
@@ -5334,10 +5416,34 @@ export default function UnifiedDashboardPage() {
               <Button
                 variant="default"
                 onClick={() => setFacultyTab('publications')}
-                className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+                className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>Manage Publications</span>
+              </Button>
+            </Card>
+
+            {/* Module 5: Shared Posts */}
+            <Card className="p-5 flex flex-col justify-between gap-4 border border-slate-200 bg-white rounded-2xl shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
+              <CardContent className="p-0 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+                    <Share2 className="w-5 h-5" />
+                  </div>
+                  <span className="text-2xl sm:text-3xl font-bold font-serif text-slate-900">{facultyPostsCount}</span>
+                </div>
+                <CardTitle className="text-xl font-bold text-slate-900 font-serif leading-none">Shared Posts</CardTitle>
+                <CardDescription className="text-sm text-slate-600 leading-normal font-sans">
+                  Share LinkedIn and external post links with live preview cards on your public faculty profile.
+                </CardDescription>
+              </CardContent>
+              <Button
+                variant="default"
+                onClick={() => setFacultyTab('posts')}
+                className="w-full h-10 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Manage Shared Posts</span>
               </Button>
             </Card>
 
@@ -5345,11 +5451,11 @@ export default function UnifiedDashboardPage() {
         </TabsContent>
 
         {/* OPTION 2: PROFILE TAB (Contact, Photo, CV, Bio) */}
-        <TabsContent value="profile" className="space-y-8 animate-fadeIn mt-0">
+        <TabsContent value="profile" className="space-y-6 animate-fadeIn mt-0">
           {/* Top Title */}
           <div className="border-b border-slate-200 pb-4">
             <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
-              <User className="w-7 h-7 text-oxford shrink-0" />
+              <User className="w-6 h-6 text-oxford shrink-0" />
               <span>Faculty Profile & Identity Management</span>
             </h2>
             <p className="text-slate-600 text-sm mt-1 font-sans">
@@ -5762,18 +5868,18 @@ export default function UnifiedDashboardPage() {
         </TabsContent>
 
         {/* OPTION 3: RESEARCH SCHOLARS TAB */}
-        <TabsContent value="scholars" className="space-y-8 animate-fadeIn mt-0">
+        <TabsContent value="scholars" className="space-y-6 animate-fadeIn mt-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                <GraduationCap className="w-7 h-7 text-oxford" />
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                <GraduationCap className="w-6 h-6 text-oxford" />
                 <span>Research Scholars &amp; Research Students ({studentsList.length})</span>
               </h2>
               <p className="text-slate-600 text-sm mt-1 font-sans">
                 Manage research scholars, Ph.D. candidates, and project students under your supervision.
               </p>
             </div>
-            <Button onClick={() => openStudentModal()} className="flex items-center gap-2 py-3 px-5 font-semibold">
+            <Button onClick={() => openStudentModal()} className="flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl">
               <Plus className="w-4 h-4" />
               <span>Add Research Scholar</span>
             </Button>
@@ -5829,18 +5935,18 @@ export default function UnifiedDashboardPage() {
         </TabsContent>
 
         {/* OPTION: RESEARCH PROJECTS TAB */}
-        <TabsContent value="projects" className="space-y-8 animate-fadeIn mt-0">
+        <TabsContent value="projects" className="space-y-6 animate-fadeIn mt-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                <FlaskConical className="w-7 h-7 text-oxford" />
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                <FlaskConical className="w-6 h-6 text-oxford" />
                 <span>Sponsored & Funded Research Projects ({projectsList.length})</span>
               </h2>
               <p className="text-slate-600 text-sm mt-1 font-sans">
                 Manage your research projects, funding agencies, role, timelines, and collaborators.
               </p>
             </div>
-            <Button onClick={() => openProjectModal()} className="flex items-center gap-2 py-3 px-5 font-semibold">
+            <Button onClick={() => openProjectModal()} className="flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl">
               <Plus className="w-4 h-4" />
               <span>Add Research Project</span>
             </Button>
@@ -5895,18 +6001,18 @@ export default function UnifiedDashboardPage() {
         </TabsContent>
 
         {/* OPTION: PUBLICATIONS TAB */}
-        <TabsContent value="publications" className="space-y-8 animate-fadeIn mt-0">
+        <TabsContent value="publications" className="space-y-6 animate-fadeIn mt-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                <BookOpen className="w-7 h-7 text-oxford" />
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+                <BookOpen className="w-6 h-6 text-oxford" />
                 <span>Publications & Research Papers ({publicationsList.length})</span>
               </h2>
               <p className="text-slate-600 text-sm mt-1 font-sans">
                 Manage your peer-reviewed journal papers, conference articles, publication dates, and external links / DOIs.
               </p>
             </div>
-            <Button onClick={() => openPublicationModal()} className="flex items-center gap-2 py-3 px-5 font-semibold">
+            <Button onClick={() => openPublicationModal()} className="flex items-center gap-2 h-10 px-4 text-sm font-semibold rounded-xl">
               <Plus className="w-4 h-4" />
               <span>Add Publication</span>
             </Button>
@@ -5975,432 +6081,14 @@ export default function UnifiedDashboardPage() {
           </Card>
         </TabsContent>
 
-        {/* OPTION 4: HERO SECTION TAB */}
-        <TabsContent value="hero" className="space-y-8 animate-fadeIn mt-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
-              <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                <Sliders className="w-7 h-7 text-amber-700" />
-                <span>Home Page Hero Carousel Section</span>
-                <Badge variant="outline" className="ml-2 font-mono text-xs border-amber-700 text-amber-800 bg-amber-50">
-                  {heroSlides.length}/10 Records
-                </Badge>
-              </h2>
-              <p className="text-slate-600 text-sm mt-1 font-sans">
-                Add, edit, reorder, and toggle visibility of home page hero slides.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon" onClick={fetchHeroSlides} className="h-10 w-10">
-                <RefreshCw className={`w-4 h-4 ${loadingHero ? 'animate-spin' : ''}`} />
-              </Button>
-              <Button onClick={() => openHeroModal()} disabled={heroSlides.length >= 10} className="flex items-center gap-2 font-semibold">
-                <Plus className="w-4 h-4" />
-                <span>Add Hero Item ({heroSlides.length}/10)</span>
-              </Button>
-            </div>
-          </div>
-
-          <Card className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            {heroSlides.length === 0 ? (
-              <div className="p-12 text-center text-slate-500 space-y-3">
-                <Sliders className="w-10 h-10 mx-auto text-slate-400" />
-                <p className="text-base font-semibold text-slate-800">No hero items available.</p>
-              </div>
-            ) : (
-              <Table className="text-sm font-sans">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="font-bold w-12 text-xs">Order</TableHead>
-                    <TableHead className="font-bold text-xs">Preview</TableHead>
-                    <TableHead className="font-bold text-xs">Title (Max 80)</TableHead>
-                    <TableHead className="font-bold text-xs">Description (Max 200)</TableHead>
-                    <TableHead className="font-bold text-xs">Status</TableHead>
-                    <TableHead className="font-bold text-xs text-center">Reorder</TableHead>
-                    <TableHead className="text-right font-bold text-xs">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {heroSlides.map((slide, idx) => (
-                    <TableRow key={slide.id} className="hover:bg-slate-50/50">
-                      <TableCell className="font-bold text-slate-700 font-mono text-xs py-3">#{idx + 1}</TableCell>
-                      <TableCell className="py-3">
-                        <div className="w-16 h-10 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
-                          <Image unoptimized width={800} height={500} src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-bold text-slate-900 max-w-[200px] text-xs py-3">
-                        <div className="line-clamp-2">{slide.title}</div>
-                        <span className="text-[10px] font-mono text-slate-400 font-normal">({slide.title.length}/80)</span>
-                      </TableCell>
-                      <TableCell className="text-slate-600 max-w-[240px] text-xs py-3">
-                        <div className="line-clamp-2">{slide.description || '—'}</div>
-                        <span className="text-[10px] font-mono text-slate-400">({slide.description.length}/200)</span>
-                      </TableCell>
-                      <TableCell className="text-xs py-3">
-                        <button type="button" className="flex items-center gap-1 font-bold text-xs hover:underline cursor-pointer" onClick={() => toggleHeroVisibility(slide)}>
-                          {slide.is_visible ? (
-                            <span className="text-emerald-600 flex items-center gap-1"><Eye className="w-3.5 h-3.5" /><span>ON</span></span>
-                          ) : (
-                            <span className="text-slate-500 flex items-center gap-1"><EyeOff className="w-3.5 h-3.5" /><span>OFF</span></span>
-                          )}
-                        </button>
-                      </TableCell>
-                      <TableCell className="text-center py-3">
-                        <div className="inline-flex items-center gap-0.5 bg-slate-100 border border-slate-200 p-0.5 rounded-lg">
-                          <button type="button" disabled={idx === 0} onClick={() => moveHeroSlide(idx, 'up')} className="p-1 text-slate-600 hover:text-slate-950 disabled:opacity-30"><ChevronUp className="w-3.5 h-3.5" /></button>
-                          <button type="button" disabled={idx === heroSlides.length - 1} onClick={() => moveHeroSlide(idx, 'down')} className="p-1 text-slate-600 hover:text-slate-950 disabled:opacity-30"><ChevronDown className="w-3.5 h-3.5" /></button>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right py-3">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => openHeroModal(slide)} className="h-8 w-8"><Edit className="w-3.5 h-3.5" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDeleteHeroSlide(slide.id)} className="h-8 w-8 text-rose-600 hover:bg-rose-50"><Trash2 className="w-3.5 h-3.5" /></Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </Card>
-        </TabsContent>
-
-        {/* OPTION 5: EVENTS MANAGEMENT TAB */}
-        <TabsContent value="events" className="space-y-8 animate-fadeIn mt-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
-              <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                <Calendar className="w-7 h-7 text-oxford" />
-                <span>Events Management Portal</span>
-              </h2>
-              <p className="text-slate-600 text-sm mt-1 font-sans">
-                Add, edit, or remove department seminars, workshops, endowment lectures, and conferences.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={fetchEvents}
-                className="h-10 w-10 text-slate-700 hover:text-slate-950"
-                title="Refresh Events"
-              >
-                <RefreshCw className={`w-4 h-4 ${loadingEvents ? 'animate-spin' : ''}`} />
-              </Button>
-              <Button
-                variant="default"
-                onClick={() => openEventModal()}
-                className="flex items-center gap-2 py-2.5 px-5 font-semibold rounded-xl transition-all text-sm cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add New Event</span>
-              </Button>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-            {eventsList.length === 0 ? (
-              <div className="text-center py-12 space-y-3">
-                <Calendar className="w-10 h-10 mx-auto text-slate-400" />
-                <p className="text-base font-semibold text-slate-800">No events found in database</p>
-                <Button variant="outline" onClick={() => openEventModal()} className="mt-2">
-                  Create First Event
-                </Button>
-              </div>
-            ) : (
-              <Table className="text-base">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-base font-bold">Cover Image</TableHead>
-                    <TableHead className="text-base font-bold">Event Title & ID</TableHead>
-                    <TableHead className="text-base font-bold">Event Date</TableHead>
-                    <TableHead className="text-base font-bold text-center">TV Signage</TableHead>
-                    <TableHead className="text-base font-bold">Apply Link</TableHead>
-                    <TableHead className="text-right text-base font-bold">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {eventsList.map((ev) => (
-                    <TableRow key={ev.id} className="hover:bg-slate-50/40">
-                      <TableCell className="py-3">
-                        <div className="w-16 h-12 rounded-lg bg-slate-900 overflow-hidden border border-slate-200">
-                          <Image unoptimized width={800} height={500} src={ev.image} alt={ev.title} className="w-full h-full object-cover" />
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="py-3 max-w-xs">
-                        <div className="font-bold text-slate-900 truncate" title={ev.title}>{ev.title}</div>
-                        <div className="text-xs text-slate-500 font-mono">ID: {ev.id}</div>
-                      </TableCell>
-
-                      <TableCell className="font-mono text-sm text-slate-700 py-3 whitespace-nowrap">
-                        {(() => {
-                          const sRaw = ev.startDate || ev.date;
-                          const sDate = sRaw ? new Date(sRaw) : null;
-                          const eDate = ev.endDate ? new Date(ev.endDate) : null;
-                          const sStr = sDate && !isNaN(sDate.getTime())
-                            ? sDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                            : 'N/A';
-                          const eStr = eDate && !isNaN(eDate.getTime())
-                            ? eDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                            : null;
-                          return eStr ? `${sStr} to ${eStr}` : sStr;
-                        })()}
-                      </TableCell>
-
-                      {/* TV Broadcast Toggle */}
-                      <TableCell className="py-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleTvBroadcast(ev)}
-                          title={Boolean(ev.broadcastToTv ?? ev.broadcast_to_tv) ? 'Click to remove from TV display' : 'Click to broadcast to TV display'}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
-                            Boolean(ev.broadcastToTv ?? ev.broadcast_to_tv)
-                              ? 'bg-oxford text-white border-oxford hover:bg-oxford-dark'
-                              : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
-                          }`}
-                        >
-                          <Tv className="w-3.5 h-3.5" />
-                          <span>{Boolean(ev.broadcastToTv ?? ev.broadcast_to_tv) ? 'Live on TV' : 'Off'}</span>
-                        </button>
-                      </TableCell>
-
-                      <TableCell className="py-3">
-                        {ev.apply_link ? (
-                          <a
-                            href={sanitizeWebUrl(ev.apply_link, false) || '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1"
-                          >
-                            <span>Registration URL</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-slate-400 font-sans italic">None</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-right space-x-2 whitespace-nowrap py-3">
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          onClick={() => openEventModal(ev)}
-                          className="h-9 w-9 text-slate-600 hover:text-slate-900"
-                          title="Edit Event"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="icon"
-                          onClick={() => {
-                            setDeletingEventId(ev.id);
-                            setDeletingEventTitle(ev.title || 'Untitled Event');
-                          }}
-                          className="h-9 w-9 cursor-pointer"
-                          title="Delete Event"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </div>
-        </TabsContent>
-
-        {/* RESEARCH PROJECTS TAB CONTENT */}
-        <TabsContent value="projects" className="space-y-8 animate-fadeIn mt-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
-              <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-                <FlaskConical className="w-7 h-7 text-oxford" />
-                <span>Sponsored & Funded Research Projects ({projectsList.length})</span>
-              </h2>
-              <p className="text-slate-600 text-sm mt-1 font-sans">
-                Add, edit, or remove research projects, co-faculty collaborators, funding agencies, grants, and dates.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={fetchProjects}
-                className="h-10 w-10 text-slate-700 hover:text-slate-950"
-                title="Refresh Projects"
-              >
-                <RefreshCw className={`w-4 h-4 ${loadingProjects ? 'animate-spin' : ''}`} />
-              </Button>
-              <Button
-                onClick={() => openProjectModal()}
-                className="flex items-center gap-2 py-3 px-5 font-semibold"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create Project</span>
-              </Button>
-            </div>
-          </div>
-
-          <Card className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            {loadingProjects ? (
-              <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-oxford border-t-transparent rounded-full animate-spin" />
-                <span>Loading research projects...</span>
-              </div>
-            ) : projectsList.length === 0 ? (
-              <div className="p-12 text-center text-slate-500 space-y-3">
-                <FlaskConical className="w-10 h-10 mx-auto text-slate-400" />
-                <p className="text-base font-semibold text-slate-800">No research projects added yet.</p>
-                <p className="text-xs text-slate-500 font-sans">Click &quot;Create Project&quot; to record sponsored or funded research projects.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {projectsList.map((proj) => {
-                  const isOngoing = !proj.endDate || (proj.status ? proj.status === 'Ongoing' : new Date(proj.endDate) >= new Date());
-                  const isOwner = proj.facultyId === currentUser?.id;
-
-                  return (
-                    <div
-                      key={proj.id}
-                      className="p-6 border border-slate-200 rounded-2xl bg-slate-50/50 hover:bg-white hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between space-y-4 font-sans"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
-                          <div className="flex items-center gap-2">
-                            <span className={`inline-block text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
-                              isOngoing
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                : 'bg-blue-100 text-blue-800 border border-blue-200'
-                            }`}>
-                              {isOngoing ? 'Ongoing' : 'Completed'}
-                            </span>
-
-                            {!isOwner && (
-                              <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                                Co-Faculty Project
-                              </span>
-                            )}
-                          </div>
-
-                          {proj.agency && (
-                            <span className="text-xs font-bold text-slate-700 bg-slate-200/70 border border-slate-300/80 px-2.5 py-1 rounded">
-                              {proj.agency}
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="text-xl font-bold font-serif text-oxford leading-snug">
-                          {proj.title}
-                        </h3>
-
-                        {proj.description && (
-                          <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
-                            {proj.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-sans pt-3 border-t border-slate-200/80">
-                          <div>
-                            <span className="font-semibold text-oxford">Role:</span>{' '}
-                            <span>{isOwner ? (proj.role || 'Principal Investigator') : `Co-Investigator (PI: ${proj.faculty?.name || 'Faculty Member'})`}</span>
-                          </div>
-
-                          {proj.funding && (
-                            <div>
-                              <span className="font-semibold text-oxford">Funding:</span>{' '}
-                              <span>{proj.funding}</span>
-                            </div>
-                          )}
-
-                          {proj.startDate && (
-                            <div>
-                              <span className="font-semibold text-oxford">Start Date:</span>{' '}
-                              <span>{new Date(proj.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
-                            </div>
-                          )}
-
-                          <div>
-                            <span className="font-semibold text-oxford">End Date:</span>{' '}
-                            <span>{proj.endDate ? new Date(proj.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'None (Ongoing)'}</span>
-                          </div>
-                        </div>
-
-                        {proj.otherFaculty && (
-                          <div className="text-xs text-slate-700 bg-slate-100 p-2.5 rounded-lg border border-slate-200 font-sans">
-                            <span className="font-semibold text-oxford">Co-Faculty / Team:</span> {proj.otherFaculty}
-                          </div>
-                        )}
-
-                        <div className="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                          {proj.externalLink ? (
-                            <a
-                              href={sanitizeWebUrl(proj.externalLink, false) || '#'}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
-                            >
-                              <span>External Project Link</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          ) : <div />}
-
-                          {isOwner ? (
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                onClick={() => openProjectModal(proj)}
-                                className="h-8 text-xs px-3"
-                              >
-                                <Edit className="w-3.5 h-3.5 mr-1" />
-                                <span>Edit</span>
-                              </Button>
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => handleDeleteProject(proj.id)}
-                                className="h-8 text-xs px-3"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 mr-1" />
-                                <span>Delete</span>
-                              </Button>
-                            </div>
-                          ) : (
-                            <span className="text-[11px] text-slate-400 font-sans italic">
-                              Managed by PI ({proj.faculty?.name || 'Faculty Member'})
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-        </TabsContent>
-
-        {/* FACULTY CURRICULUM TAB */}
-        <TabsContent value="curriculum" className="space-y-10 animate-fadeIn mt-0">
-          <CurriculumManagementSection />
-        </TabsContent>
-
-        {/* FACULTY RESEARCH LABS TAB */}
-        <TabsContent value="labs" className="space-y-10 animate-fadeIn mt-0">
-          <ResearchLabManagementSection />
-        </TabsContent>
-
-        {/* FACULTY FACILITIES TAB */}
-        <TabsContent value="facilities" className="space-y-10 animate-fadeIn mt-0">
-          <FacilityManagementSection />
+        {/* OPTION: SHARED POSTS TAB */}
+        <TabsContent value="posts" className="space-y-6 animate-fadeIn mt-0">
+          <FacultyPostsSection
+            facultyName={currentUser?.name}
+            facultyImage={imagePath}
+            facultyDesignation={currentUser?.designation || 'Faculty Member'}
+            onCountChange={setFacultyPostsCount}
+          />
         </TabsContent>
       </main>
 
@@ -7356,11 +7044,14 @@ export default function UnifiedDashboardPage() {
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
+                  e.target.value = '';
                   if (file) {
-                    setEventFormData({ ...eventFormData, imageFile: file, imageUrl: '' });
-                    setEventImagePreview(URL.createObjectURL(file));
+                    const cropped = await cropImage(file, { aspectRatio: 16 / 9, title: 'Crop Event Cover Image' });
+                    if (!cropped) return;
+                    setEventFormData({ ...eventFormData, imageFile: cropped, imageUrl: '' });
+                    setEventImagePreview(URL.createObjectURL(cropped));
                   }
                 }}
                 className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-oxford file:text-white hover:file:bg-oxford-dark transition-all cursor-pointer"
@@ -7753,11 +7444,14 @@ export default function UnifiedDashboardPage() {
                     ref={heroFileInputRef2}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0] || null;
+                      e.target.value = '';
                       if (file) {
-                        setHeroFormData({ ...heroFormData, imageFile: file, imageUrl: '' });
-                        setHeroImagePreview(URL.createObjectURL(file));
+                        const cropped = await cropImage(file, { aspectRatio: 16 / 9, title: 'Crop Hero Slide Image' });
+                        if (!cropped) return;
+                        setHeroFormData({ ...heroFormData, imageFile: cropped, imageUrl: '' });
+                        setHeroImagePreview(URL.createObjectURL(cropped));
                       }
                     }}
                     className="hidden"
@@ -7791,5 +7485,13 @@ export default function UnifiedDashboardPage() {
         </DialogContent>
       </Dialog>
     </Tabs>
+  );
+}
+
+export default function UnifiedDashboardPage() {
+  return (
+    <ImageCropProvider>
+      <UnifiedDashboardContent />
+    </ImageCropProvider>
   );
 }

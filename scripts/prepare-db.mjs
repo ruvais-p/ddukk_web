@@ -39,19 +39,30 @@ if (process.platform === 'win32' && existsSync(`${data}/PG_VERSION`)) {
       await db.$connect();
     } catch (error) {
       if (error.errorCode !== 'P1001') throw error;
-      const log = openSync('.local-postgres/postgres.log', 'a');
-      const server = spawn('.local-postgres/node_modules/@embedded-postgres/windows-x64/native/bin/postgres.exe',
-        ['-D', data, '-h', '127.0.0.1', '-p', '55432'],
-        { detached: true, windowsHide: true, stdio: ['ignore', log, log] });
-      closeSync(log);
-      server.unref();
-      for (let attempt = 0; ; attempt++) {
-        await delay(250);
-        try {
-          await db.$connect();
-          break;
-        } catch (retryError) {
-          if (attempt >= 39 || server.exitCode !== null) throw retryError;
+      const binDir = '.local-postgres/node_modules/@embedded-postgres/windows-x64/native/bin';
+      const pgCtl = join(binDir, 'pg_ctl.exe');
+      if (existsSync(pgCtl)) {
+        execFileSync(
+          pgCtl,
+          ['-D', data, '-l', '.local-postgres/postgres.log', '-o', '-h 127.0.0.1 -p 55432', 'start'],
+          { windowsHide: true, stdio: 'ignore' },
+        );
+        await db.$connect();
+      } else {
+        const log = openSync('.local-postgres/postgres.log', 'a');
+        const server = spawn(join(binDir, 'postgres.exe'),
+          ['-D', data, '-h', '127.0.0.1', '-p', '55432'],
+          { detached: true, windowsHide: true, stdio: ['ignore', log, log] });
+        closeSync(log);
+        server.unref();
+        for (let attempt = 0; ; attempt++) {
+          await delay(250);
+          try {
+            await db.$connect();
+            break;
+          } catch (retryError) {
+            if (attempt >= 39 || server.exitCode !== null) throw retryError;
+          }
         }
       }
     } finally {
