@@ -279,7 +279,7 @@ export default async function ResearchLabDetailPage({ params }: PageProps) {
           <div className="pt-8 border-t border-slate-200 flex items-center justify-start font-sans">
             <Link
               href="/research"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#002147] text-[#002147] hover:text-white border border-slate-200 hover:border-[#002147] text-sm font-semibold shadow-xs transition-all duration-200 group"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-oxford text-oxford hover:text-white border border-slate-200 hover:border-oxford text-sm font-semibold shadow-xs transition-all duration-200 group"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
               <span>View All Research Laboratories</span>

@@ -1,10 +1,11 @@
 import { connection } from 'next/server';
 import { previewWithoutDatabase } from '@/lib/public-prisma';
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/manrope/index.css';
+import '@fontsource-variable/dm-sans/standard.css';
+import '@fontsource-variable/fraunces/standard-italic.css';
 import '@/app/globals.css';
 import '@/app/site.css';
+import '@/app/ddu.css';
 import LayoutWrapper from '@/components/LayoutWrapper';
 import { getProgrammesNavItems } from '@/lib/nav-programmes-server';
 import { DEFAULT_PROGRAMME_ITEMS } from '@/lib/nav-programmes';
@@ -18,26 +19,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Department of Physics | CUSAT',
-    template: '%s | Department of Physics - CUSAT',
+    default: 'DDU Kaushal Kendra | CUSAT',
+    template: '%s | DDU Kaushal Kendra - CUSAT',
   },
-  description:
-    'Official Portal of the Department of Physics, Cochin University of Science and Technology (CUSAT). Excellence in fundamental physics, photonics, materials science, and cosmology.',
-  keywords: [
-    'Department of Physics',
-    'CUSAT Physics',
-    'MSc Physics CUSAT',
-    'PhD Physics Kochi',
-    'Nanomaterials',
-    'Photonics',
-    'Theoretical Cosmology',
-    'Cochin University',
-  ],
-  authors: [{ name: 'Department of Physics, CUSAT' }],
+  description: 'Explore vocational degree programmes in data science, software development and finance at DDU Kaushal Kendra, CUSAT.',
+  authors: [{ name: 'DDU Kaushal Kendra, CUSAT' }],
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
+    icon: '/ddu/tree.png',
+    shortcut: '/ddu/tree.png',
+    apple: '/ddu/tree.png',
   },
 };
 

@@ -2,6 +2,7 @@
 
 import { useState, Suspense, type FormEvent } from 'react';
 import Link from 'next/link';
+import GeometricEngraving from '@/components/GeometricEngraving';
 import { useSearchParams } from 'next/navigation';
 import { Lock, Mail, ArrowRight, ShieldAlert, Eye, EyeOff } from 'lucide-react';
 import { Card, CardHeader, CardDescription, CardContent } from '@/components/ui/card';
@@ -87,7 +88,7 @@ function UnifiedLoginForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="faculty@physics.cusat.ac.in"
+                placeholder="faculty@cusat.ac.in"
                 className="pl-10 text-base h-12 bg-white text-slate-900 border-slate-200 focus:ring-2 focus:ring-oxford"
               />
             </div>
@@ -153,7 +154,8 @@ function UnifiedLoginForm() {
 export default function UnifiedLoginPage() {
   return (
     <main className="portal-login">
-      <Link href="/" className="login-home">&larr; Department of Physics</Link>
+      <GeometricEngraving icon="ring" />
+      <Link href="/" className="login-home">&larr; DDU Kaushal Kendra</Link>
       <Suspense
         fallback = {
           <Card className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-12 text-center flex items-center justify-center shadow-xl">

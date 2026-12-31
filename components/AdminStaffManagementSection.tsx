@@ -543,7 +543,7 @@ export default function AdminStaffManagementSection() {
                 </label>
                 <Input
                   id="staff-phone"
-                  placeholder="e.g. +91 484 2577404"
+                  placeholder="e.g. +91 484 2862839"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="h-11 text-base"

@@ -412,7 +412,7 @@ export default function MultiChannelBroadcastModal({
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g. Main Auditorium, Department of Physics, CUSAT"
+                  placeholder="e.g. Main Auditorium, DDU Kaushal Kendra, CUSAT"
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   className="w-full text-sm font-sans"

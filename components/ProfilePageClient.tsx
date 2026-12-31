@@ -73,7 +73,7 @@ export interface ProfilePerson {
 // Markdown Parser Helper for Public Profile Biography
 function renderMarkdown(md: string) {
   if (!md || !md.trim()) {
-    return <p className="text-slate-600 leading-relaxed text-base">Faculty member in the Department of Physics.</p>;
+    return <p className="text-slate-600 leading-relaxed text-base">Faculty member in the DDU Kaushal Kendra.</p>;
   }
 
   const lines = md.split('\n');

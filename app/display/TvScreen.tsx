@@ -4,7 +4,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Maximize2, Minimize2, Pause, Play } from 'lucide-react';
 import QRCode from 'qrcode';
-import PhysicsMark from '@/components/PhysicsMark';
 import { campusZone } from '@/lib/event-time';
 import { sanitizeWebUrl } from '@/lib/url-security';
 import type { DisplayEvent, DisplayNotice } from '@/lib/tv-events';
@@ -73,7 +72,7 @@ function Slide({ event }: { event: DisplayEvent }) {
     <div className={s.poster}>
       {event.image && !failed
         ? <img src={event.image} alt={event.title} onError={() => setFailed(true)} />
-        : <PhysicsMark />}
+        : <i className="dna-tree" aria-hidden="true" />}
     </div>
   </main>;
 }
@@ -180,16 +179,16 @@ export default function TvScreen() {
   return <div className={s.screen} data-idle={!controls}
     onPointerMove={reveal} onPointerDown={reveal} onFocus={reveal}>
     <header className={s.header}>
-      <PhysicsMark />
+      <i className="dna-tree" aria-hidden="true" />
       <div className={s.brand}>
-        <h1>Department of Physics</h1>
+        <h1>DDU Kaushal Kendra</h1>
         <p>Cochin University of Science and Technology</p>
       </div>
       <Clock />
     </header>
     {current
       ? <Slide key={current.id + ':' + current.image} event={current} />
-      : <main className={s.poster}><PhysicsMark /></main>}
+      : <main className={s.poster}><i className="dna-tree" aria-hidden="true" /></main>}
     {!!feed?.notices.length && <Notices notices={feed.notices} />}
     <div className={s.controls} role="group" aria-label="TV controls">
       {canRotate && <>

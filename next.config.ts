@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return ['research', 'projects', 'journals', 'facilities', 'centres'].map(section => ({
+      source: '/' + section + '/:path*',
+      destination: '/',
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {

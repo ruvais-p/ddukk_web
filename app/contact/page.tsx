@@ -3,8 +3,8 @@ import ContactPageClient from '@/components/ContactPageClient';
 import { getPageHero } from '@/lib/page-hero';
 
 export const metadata: Metadata = {
-  title: 'Contact Department | Department of Physics, CUSAT',
-  description: 'Get in touch with the Department of Physics, Cochin University of Science and Technology (CUSAT). Office locations, phone contacts, and enquiry form.',
+  title: 'Contact Department | DDU Kaushal Kendra, CUSAT',
+  description: 'Get in touch with the DDU Kaushal Kendra, Cochin University of Science and Technology (CUSAT). Office locations, phone contacts, and enquiry form.',
 };
 
 export const revalidate = 300;

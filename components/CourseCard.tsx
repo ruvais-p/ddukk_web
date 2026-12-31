@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Course } from '@/lib/data';
 import { FileText } from 'lucide-react';
 
@@ -22,32 +23,6 @@ export interface CourseWithSchemes extends Omit<Course, 'syllabus' | 'intake' | 
 interface CourseCardProps {
   course: CourseWithSchemes;
   heroImage?: string;
-}
-
-function getStageDescription(yearTitle: string, index: number, courseLevel?: string): string | null {
-  const normalized = `${yearTitle} ${courseLevel || ''}`.toLowerCase();
-  if (normalized.includes('phd') || normalized.includes('doctor')) {
-    if (index === 0 || normalized.includes('coursework') || normalized.includes('year 1')) {
-      return 'Foundational coursework in research methodology, advanced experimental techniques, and domain literature review.';
-    }
-    return 'Independent doctoral research, quarterly progress seminars before the Departmental Research Committee, and thesis submission.';
-  }
-  if (normalized.includes('msc') || normalized.includes('master')) {
-    if (index === 0 || normalized.includes('first')) {
-      return 'Core theoretical foundation covering classical mechanics, quantum theory, electrodynamics, and hands-on laboratory sessions.';
-    }
-    return 'Advanced domain electives, computational physics training, and mandatory master research dissertation project.';
-  }
-  if (normalized.includes('integrated')) {
-    if (index === 0 || normalized.includes('foundational')) {
-      return 'Foundational curricula across physics, calculus, chemistry, and scientific computing.';
-    }
-    if (index === 1 || normalized.includes('exit')) {
-      return 'Core undergraduate physics courses with an optional B.Sc. (Honours) degree exit path.';
-    }
-    return 'Master-level theoretical physics modules, specialized electives, and capstone research dissertation.';
-  }
-  return null;
 }
 
 export default function CourseCard({ course, heroImage }: CourseCardProps) {
@@ -74,6 +49,7 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
             </p>
           )}
 
+          <Link className="more" href="/admissions">Eligibility, admissions and outcomes ↗</Link>
           {/* Duration & Program Level as plain small text separated by a thin divider (not pills) */}
           <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-600 pt-3 border-t border-gray-200">
             {course.duration && (
@@ -98,7 +74,7 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
             <Image
               loading="eager"
               src={photoSrc}
-              alt="Department of Physics academic facilities and campus at CUSAT"
+              alt="DDU Kaushal Kendra academic facilities and campus at CUSAT"
               fill
               sizes="(max-width: 768px) 100vw, 420px"
               className="object-cover"
@@ -123,7 +99,7 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
           >
             {schemes.map((item, idx) => {
               const displayYear = item.year.replace('Years 2 - 5', 'Years 2-5');
-              const description = getStageDescription(item.year, idx, `${course.level || ''} ${course.title || ''} ${course.id || ''}`);
+
 
               return (
                 <div
@@ -135,13 +111,6 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
                     <h3 className="font-serif text-lg sm:text-xl text-gray-900 font-normal">
                       {displayYear}
                     </h3>
-
-                    {/* One line of description if available */}
-                    {description && (
-                      <p className="text-sm text-gray-600 leading-relaxed pt-1">
-                        {description}
-                      </p>
-                    )}
                   </div>
 
                   {/* Regulation Link as simple outlined button */}
@@ -150,7 +119,7 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
                       href={item.pdfUrl || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#002147] border border-[#002147] rounded-lg hover:bg-[#002147] hover:text-white transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#002147] focus-visible:ring-offset-2"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-oxford border border-oxford rounded-lg hover:bg-oxford hover:text-white transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-oxford focus-visible:ring-offset-2"
                     >
                       <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{item.scheme || 'View Syllabus'}</span>

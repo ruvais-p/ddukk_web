@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
-import PageEngraving from './PageEngraving';
-import PhysicsMark from './PhysicsMark';
 import { usePathname } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import LogoIntro from '@/components/LogoIntro';
 import Footer from '@/components/Footer';
 import type { ProgrammeNavItem } from '@/lib/nav-programmes';
 
@@ -31,14 +30,10 @@ export default function LayoutWrapper({
 
   return (
     <>
-      <div className="physics-intro" aria-hidden="true">
-        <PhysicsMark />
-        <strong>DEPARTMENT OF PHYSICS, CUSAT</strong>
-      </div>
+      {pathname === '/' && <LogoIntro />}
       <Navbar key={pathname} initialProgrammes={initialProgrammes} />
       <main id="content" className="flex-grow site-content">
         {children}
-        {pathname !== '/' && <PageEngraving section={pathname.split('/')[1]} />}
       </main>
       <Footer initialProgrammes={initialProgrammes} />
     </>

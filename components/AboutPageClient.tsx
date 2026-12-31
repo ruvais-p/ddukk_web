@@ -50,18 +50,12 @@ export default function AboutPageClient({
         </div>
 
         <nav aria-labelledby="explore-heading" className={styles.explore}>
-          <h2 id="explore-heading">Explore Our Department</h2>
+          <h2 id="explore-heading">Explore DDUKK</h2>
           {counts && <p className={styles.caption}>Current listings on the department website</p>}
           <div className={styles.paths}>
             {destinations.map(({ key, href, label, Icon }) => (
               <Link key={key} href={href}>
                 <span className={styles.orbit}>
-                  <svg viewBox="0 0 140 140" aria-hidden="true" fill="none" stroke="currentColor">
-                    <circle cx="70" cy="70" r="63" strokeDasharray="1 5" />
-                    <circle cx="70" cy="70" r="52" opacity=".45" />
-                    <circle cx="70" cy="18" r="5" fill="currentColor" />
-                    <circle cx="70" cy="122" r="3" fill="currentColor" />
-                  </svg>
                   <Icon aria-hidden="true" strokeWidth={1.6} />
                   {counts && <strong>{counts[key]}</strong>}
                 </span>

@@ -1,0 +1,91 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+  contain: paint;
+  overflow-anchor: none;
+  background: #082e25 url('/ddu/hero/2.jpg') center / cover no-repeat;
+  touch-action: pan-y pinch-zoom;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.surface[data-ready=true] { visibility: visible }
+
+.border {
+  display: block;
+  width: 100%;
+  height: clamp(82px, 6vw, 90px);
+  overflow: hidden;
+  background: white;
+}
+
+.previous, .next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: clamp(48px, 5vw, 68px);
+  color: white;
+  background: #042c26a8;
+  cursor: pointer;
+  transition: background .2s;
+}
+.previous { left: 0; border-radius: 0 14px 14px 0 }
+.next { right: 0; border-radius: 14px 0 0 14px }
+.previous svg, .next svg { width: 32px; height: 32px }
+.previous:hover, .next:hover { background: #00664f }
+.previous:focus-visible, .next:focus-visible { outline: 3px solid white; outline-offset: -4px }
+
+.socials {
+  position: absolute;
+  right: clamp(10px, 2vw, 36px);
+  bottom: 16px;
+  display: grid;
+  align-content: center;
+  gap: clamp(8px, 1vw, 14px);
+  pointer-events: none;
+}
+.socials a {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 3.5vw, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #064636;
+  background: #ffffffed;
+  box-shadow: 0 3px 16px #001d1840;
+  transition: transform .25s, color .25s, background .25s;
+}
+.socials a:is(:hover, :focus-visible) {
+  color: white;
+  background: #00664f;
+  transform: translateX(-4px);
+}
+.socials a:focus-visible { outline: 2px solid white; outline-offset: 3px }
+
+@media (max-width: 680px) {
+  .hero {
+    height: auto;
+    aspect-ratio: 1;
+    max-height: 100svh;
+  }
+  .surface { --mobile-crop: 1 }
+}
+
+@media (max-width: 680px), (max-height: 500px) {
+  .socials { grid-auto-flow: column; bottom: 8px }
+}

@@ -336,7 +336,7 @@ export default function AdminFacultyFullManageModal({
       setName(data.name || '');
       setEmail(data.email || '');
       setDesignation(data.designation || 'Faculty Member');
-      setDepartment(data.department || 'Department of Physics');
+      setDepartment(data.department || 'DDU Kaushal Kendra');
       setQualification(data.qualification || '');
       setRoom(data.room || '');
       setPhone(data.phone || data.profile?.phone || '');
@@ -1034,7 +1034,7 @@ export default function AdminFacultyFullManageModal({
                         type="text"
                         value={qualification}
                         onChange={(e) => setQualification(e.target.value)}
-                        placeholder="e.g. Ph.D. in Physics"
+                        placeholder="e.g. "
                         className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>

@@ -1,15 +1,10 @@
+import { programmes } from './ddu-content';
 export interface ProgrammeNavItem {
   name: string;
   href: string;
 }
 
-export const DEFAULT_PROGRAMME_ITEMS: ProgrammeNavItem[] = [
-  { name: 'Ph.D. Programme', href: '/courses#phd' },
-  { name: 'Integrated M.Sc.', href: '/courses#integrated' },
-  { name: 'M.Sc. Physics', href: '/courses#msc' },
-  { name: 'M.Tech. Materials', href: '/courses#mtech' },
-  { name: 'PG Diploma', href: '/courses#diploma' },
-];
+export const DEFAULT_PROGRAMME_ITEMS: ProgrammeNavItem[] = programmes.map(c => ({name:c.title,href:'/courses#'+c.id}));
 
 export function slugifyTitle(title: string): string {
   return title
@@ -42,6 +37,7 @@ export function getCourseNavInfo(course: {
 }): { name: string; href: string; hash: string } {
   const text = `${course.level || ''} ${course.title || ''} ${course.code || ''}`.toLowerCase();
 
+  if (programmes.some(item=>item.id===course.id)) return { name:course.title,hash:course.id,href:'/courses#'+course.id };
   let hash = slugifyTitle(course.title || '') || course.id.toLowerCase();
   let name = course.title || 'Academic Programme';
 

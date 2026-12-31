@@ -76,7 +76,7 @@ export default async function FacilitiesPage() {
           <div className="py-20 text-center space-y-3 text-slate-500 font-sans bg-white rounded-2xl border border-slate-200">
             <Wrench className="w-10 h-10 mx-auto text-slate-400" />
             <p className="text-base font-semibold text-slate-800">
-              No research facilities are available.
+              <a href="https://kaushalkendra.cusat.ac.in/facilities.html">Explore DDUKK classrooms, computer labs and campus facilities ↗</a>
             </p>
           </div>
         ) : (

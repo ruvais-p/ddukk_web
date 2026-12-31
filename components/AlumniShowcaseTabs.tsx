@@ -61,7 +61,7 @@ export default function AlumniShowcaseTabs({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#002147] tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-oxford tracking-tight">
             Alumni Impact &amp; Recognition
           </h2>
           <p className="mt-3 text-base sm:text-lg text-stone-600 leading-relaxed">
@@ -77,10 +77,10 @@ export default function AlumniShowcaseTabs({
               type="button"
               id="tab-achievements"
               onClick={() => setActiveTab('achievements')}
-              className={`inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#002147] ${
+              className={`inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-oxford ${
                 activeTab === 'achievements'
-                  ? 'bg-[#002147] text-white shadow-md'
-                  : 'text-stone-600 hover:text-[#002147] hover:bg-stone-200/60'
+                  ? 'bg-oxford text-white shadow-md'
+                  : 'text-stone-600 hover:text-oxford hover:bg-stone-200/60'
               }`}
               aria-selected={activeTab === 'achievements'}
               role="tab"
@@ -107,10 +107,10 @@ export default function AlumniShowcaseTabs({
               type="button"
               id="tab-programs"
               onClick={() => setActiveTab('programs')}
-              className={`inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#002147] ${
+              className={`inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-oxford ${
                 activeTab === 'programs'
-                  ? 'bg-[#002147] text-white shadow-md'
-                  : 'text-stone-600 hover:text-[#002147] hover:bg-stone-200/60'
+                  ? 'bg-oxford text-white shadow-md'
+                  : 'text-stone-600 hover:text-oxford hover:bg-stone-200/60'
               }`}
               aria-selected={activeTab === 'programs'}
               role="tab"
@@ -143,7 +143,7 @@ export default function AlumniShowcaseTabs({
                   onClick={() => setProgramFilter(filter)}
                   className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
                     programFilter === filter
-                      ? 'bg-white text-[#002147] shadow-xs border border-stone-200'
+                      ? 'bg-white text-oxford shadow-xs border border-stone-200'
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
@@ -166,7 +166,7 @@ export default function AlumniShowcaseTabs({
               {initialAchievements.map((item) => (
                 <article
                   key={item.id}
-                  className="group bg-white rounded-2xl border border-stone-200/90 hover:border-[#0284C7]/50 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
+                  className="group bg-white rounded-2xl border border-stone-200/90 hover:border-cyan-accent/50 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
                 >
                   {/* Photo Container */}
                   <div className="relative h-60 sm:h-72 w-full bg-stone-100 overflow-hidden">
@@ -196,7 +196,7 @@ export default function AlumniShowcaseTabs({
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
                       {/* Name of the Award/Achievement */}
-                      <h3 className="text-xl font-bold text-[#002147] group-hover:text-[#0284C7] transition-colors leading-snug">
+                      <h3 className="text-xl font-bold text-oxford group-hover:text-cyan-accent transition-colors leading-snug">
                         {item.awardName}
                       </h3>
 
@@ -231,7 +231,7 @@ export default function AlumniShowcaseTabs({
               {filteredPrograms.map((program) => (
                 <article
                   key={program.id}
-                  className="group bg-white rounded-2xl border border-stone-200/90 hover:border-[#0284C7]/50 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
+                  className="group bg-white rounded-2xl border border-stone-200/90 hover:border-cyan-accent/50 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
                 >
                   {/* Photo Container */}
                   <div className="relative h-60 sm:h-72 w-full bg-stone-100 overflow-hidden">
@@ -258,7 +258,7 @@ export default function AlumniShowcaseTabs({
                   <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
                       {/* Name of Program */}
-                      <h3 className="text-xl font-bold text-[#002147] group-hover:text-[#0284C7] transition-colors leading-snug">
+                      <h3 className="text-xl font-bold text-oxford group-hover:text-cyan-accent transition-colors leading-snug">
                         {program.programName}
                       </h3>
 
@@ -298,7 +298,7 @@ export default function AlumniShowcaseTabs({
                           href={program.proofUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-bold text-[#0284C7] hover:text-[#002147] hover:underline"
+                          className="inline-flex items-center gap-1.5 font-bold text-cyan-accent hover:text-oxford hover:underline"
                           title="View Program Proof / Document"
                         >
                           <FileText className="w-3.5 h-3.5 text-cyan-600" />

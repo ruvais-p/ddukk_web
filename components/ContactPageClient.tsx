@@ -25,7 +25,7 @@ const INITIAL_FORM_DATA = {
   name: '',
   email: '',
   phone: '',
-  category: 'M.Sc. Admission Enquiry',
+  category: 'M.Voc. Admission Enquiry',
   message: '',
   website: '',
 };
@@ -79,7 +79,7 @@ export default function ContactPageClient({
         title={heroData?.title || 'CONTACT US'}
         badge="HOME > CONTACT"
         subtitle={heroData?.subtitle || ''}
-        bgImage={heroData?.image || '/campus.jpg'}
+        bgImage="/ddu/entrance.png"
       />
 
       <section className="max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 mt-10 sm:mt-12 space-y-6">
@@ -93,10 +93,12 @@ export default function ContactPageClient({
             </div>
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Office Telephones</span>
-              <a href="tel:+914842577404" className="text-sm sm:text-base font-bold text-oxford hover:text-cyan-dark transition-colors block">
-                +91 484 2577404
+              <a href="tel:+914842862839" className="text-sm sm:text-base font-bold text-oxford hover:text-cyan-dark transition-colors block">
+                +91 484 2862839
               </a>
-              <span className="text-xs text-slate-500 block">+91 484 2577401 (Direct)</span>
+              <span className="text-xs text-slate-500 block">+91 484 2862841 (Direct)</span>
+              <a className="block text-sm" href="tel:+919037420475">+91 90374 20475</a>
+              <a className="block text-sm" href="tel:+917907655978">+91 79076 55978</a>
             </div>
           </div>
 
@@ -107,8 +109,8 @@ export default function ContactPageClient({
             </div>
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Official Email</span>
-              <a href="mailto:phys@cusat.ac.in" className="text-sm sm:text-base font-bold text-oxford hover:text-cyan-dark transition-colors block">
-                phys@cusat.ac.in
+              <a href="mailto:kaushalkendra@cusat.ac.in" className="text-sm sm:text-base font-bold text-oxford hover:text-cyan-dark transition-colors block">
+                kaushalkendra@cusat.ac.in
               </a>
               <span className="text-xs text-slate-500 block">General &amp; Research Queries</span>
             </div>
@@ -142,7 +144,7 @@ export default function ContactPageClient({
                   Send a Message to the Department
                 </h2>
                 <p className="text-slate-600 text-sm leading-relaxed">
-                  Have questions regarding degree admissions, Ph.D. positions, instrumentation bookings, or research collaborations? Send us your message below.
+                  Have questions regarding degree admissions, industry projects, placements, or research collaborations? Send us your message below.
                 </p>
               </div>
 
@@ -244,10 +246,10 @@ export default function ContactPageClient({
                         onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                         className="w-full px-4 py-3 text-sm bg-slate-50/70 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-accent/50 focus:border-cyan-500 text-slate-800 transition-all cursor-pointer"
                       >
-                        <option>Integrated M.Sc. Query</option>
-                        <option>M.Sc. Admission Enquiry</option>
-                        <option>Ph.D. Application &amp; Fellowship</option>
-                        <option>Instrument Slot Booking (FE-SEM/XRD/Raman)</option>
+                        <option>B.Voc. Admission Enquiry</option>
+                        <option>M.Voc. Admission Enquiry</option>
+                        <option>Internships and placements</option>
+                        <option>Facilities and lab access</option>
                         <option>Research Collaboration Proposal</option>
                         <option>General Academic Information</option>
                       </select>
@@ -315,8 +317,8 @@ export default function ContactPageClient({
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div className="space-y-0.5">
-                    <strong className="text-oxford block font-bold font-serif text-base">Department of Physics</strong>
-                    <span className="text-slate-700 font-medium block">Cochin University of Science and Technology (CUSAT)</span>
+                    <strong className="text-oxford block font-bold font-serif text-base">DDU Kaushal Kendra</strong>
+                    <span className="text-slate-700 font-medium block">Computer Centre, Cochin University of Science and Technology (CUSAT)</span>
                     <span className="text-slate-500 text-xs block">South Kalamassery, Kochi – 682022, Kerala, India</span>
                   </div>
                 </div>
@@ -327,7 +329,7 @@ export default function ContactPageClient({
                   </div>
                   <div>
                     <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Office Line:</span>
-                    <span className="font-bold text-oxford font-mono text-sm">+91 484 2577404 / 2577401</span>
+                    <span className="font-bold text-oxford font-mono text-sm">+91 484 2862839 / 2862841</span>
                   </div>
                 </div>
 
@@ -337,8 +339,8 @@ export default function ContactPageClient({
                   </div>
                   <div>
                     <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider block">Official Email:</span>
-                    <a href="mailto:phys@cusat.ac.in" className="font-bold text-oxford hover:text-cyan-dark transition-colors font-mono text-sm">
-                      phys@cusat.ac.in
+                    <a href="mailto:kaushalkendra@cusat.ac.in" className="font-bold text-oxford hover:text-cyan-dark transition-colors font-mono text-sm">
+                      kaushalkendra@cusat.ac.in
                     </a>
                   </div>
                 </div>
@@ -352,7 +354,7 @@ export default function ContactPageClient({
                     <span>Campus Map &amp; Navigation</span>
                   </span>
                   <a
-                    href="https://www.google.com/maps/place/Department+of+Applied+Chemistry+and+Department+of+Physics+,+CUSAT/@10.0459694,76.3265267,17.8z/data=!4m6!3m5!1s0x3b080c370e2c0b3b:0x83497fa6cb0e123a!8m2!3d10.044099!4d76.327021!16s%2Fg%2F1vjdnhd_?hl=en&entry=ttu&g_ep=EgoyMDI2MDcyOS4wIKXMDSoASAFQAw%3D%3D"
+                    href="https://www.google.com/maps/search/?api=1&query=DDU+Kaushal+Kendra+CUSAT"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-bold text-cyan-dark hover:text-oxford transition-colors"
@@ -364,8 +366,8 @@ export default function ContactPageClient({
 
                 <div className="w-full min-h-64 sm:min-h-72 flex-1 rounded-2xl overflow-hidden border border-slate-200 shadow-inner relative">
                   <iframe
-                    title="Department of Physics CUSAT Google Map Location"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3928.6534591461974!2d76.32483837494498!3d10.04543949006198!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080c361eb00001%3A0xe54e60e81c00fdfb!2sDepartment%20of%20Physics%2C%20CUSAT!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                    title="DDU Kaushal Kendra CUSAT Google Map Location"
+                    src="https://www.google.com/maps?q=DDU+Kaushal+Kendra+CUSAT&output=embed"
                     width="100%"
                     height="100%"
                     style={{ border: 0 }}

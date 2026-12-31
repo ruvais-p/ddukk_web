@@ -1,10 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import Recognitions from './Recognitions';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 
 export type Slide = {
   id: string;
@@ -52,7 +51,6 @@ function Spotlight({ slides }: { slides: Slide[] }) {
   const headline = current.title.join(' ').trim();
   // Give short closing phrases emphasis without imposing line breaks on CMS titles.
   const closing = headline.match(/^(.+) (&|and) (\S+(?: \S+){0,2})$/i);
-  const showHonours = /excellence in physical sciences\s*(?:&|and)\s*quantum research/i.test(headline);
   return (
     <section className="spotlight" aria-label="Department highlights" aria-roledescription="carousel"
       onTouchStart={e => { touch.current = e.touches[0].clientX; }}
@@ -76,10 +74,8 @@ function Spotlight({ slides }: { slides: Slide[] }) {
           </div>
           <div className="hero-actions">
             <Link className="action" href="/courses">Explore programmes <ArrowRight /></Link>
-            <Link href="/research" className="action outline-action">Our research <ArrowUpRight /></Link>
           </div>
         </div>
-        {showHonours && <Recognitions />}
         {count > 1 && <div className="slide-controls">
           <button onClick={() => change(-1)} aria-label="Previous slide"><ArrowLeft /></button>
           <button onClick={() => change(1)} aria-label="Next slide"><ArrowRight /></button>
@@ -100,7 +96,7 @@ export default function Hero({ title, badge, subtitle, bgImage, slides, align }:
   const crumbs = badge?.split('>').map(t => t.trim()) || [];
   return (
     <section className="page-banner" data-align={align}>
-      <Image alt="" src={bgImage || '/prism.png'} fill sizes="75vw" loading="eager" />
+      <Image alt="" src={bgImage || '/ddu/hall.webp'} fill sizes="36vw" loading="eager" />
       <div className="wrap">
         <nav aria-label="Breadcrumb">
           {crumbs.map((label, i) => (

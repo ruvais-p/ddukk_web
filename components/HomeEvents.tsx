@@ -1,146 +1,140 @@
-'use client';
+﻿'use client';
 
 import Image from 'next/image';
-
-import { useState } from 'react';
+import GeometricEngraving from './GeometricEngraving';
 import Link from 'next/link';
-import { Calendar, MapPin, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, MapPin, Search, X } from 'lucide-react';
+import { sanitizeWebUrl } from '@/lib/url-security';
+import { archive } from '@/lib/ddu-content';
+import styles from './EventShowcase.module.css';
 
 export interface HomeEventItem {
   id: number | string;
   title: string;
   description: string;
   image: string;
-  startDate?: string;
+  startDate: string;
   endDate?: string | null;
-  date?: string;
   venue?: string | null;
   apply_link?: string | null;
+  brochure?: string | null;
+  archived?: boolean;
 }
 
-export default function HomeEvents({ events }: { events: HomeEventItem[] }) {
-  const [expandedIds, setExpandedIds] = useState<Record<string | number, boolean>>({});
+const zone = 'Asia/Kolkata';
+const dayKey = new Intl.DateTimeFormat('sv-SE', { timeZone: zone });
+const shortDate = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '2-digit', month: 'short', year: 'numeric' });
+const pageSize = 3;
+
+function dateLabel(event: HomeEventItem) {
+  const start = new Date(event.startDate);
+  return event.endDate && Date.parse(event.endDate) > start.getTime()
+    ? shortDate.formatRange(start, new Date(event.endDate)) : shortDate.format(start);
+}
+
+export default function HomeEvents({ events, directory = false }: {
+  events: HomeEventItem[];
+  directory?: boolean;
+}) {
+  const [index, setIndex] = useState(0);
+  const [filter, setFilter] = useState<'Upcoming' | 'Past' | null>(null);
+  const [query, setQuery] = useState('');
+  const dialog = useRef<HTMLDialogElement>(null);
+  const today = dayKey.format(new Date());
+  const source: HomeEventItem[] = events.length ? events : archive;
+  const active = (event: HomeEventItem) => dayKey.format(new Date(event.endDate || event.startDate)) >= today;
+  const byStart = (a: HomeEventItem, b: HomeEventItem) => Date.parse(a.startDate) - Date.parse(b.startDate);
+  const upcoming = source.filter(active).sort(byStart);
+  const past = source.filter(event => !active(event)).sort((a,b) => byStart(b,a));
+  const group = filter ?? (upcoming.length ? 'Upcoming' : 'Past');
+  const matches = (group === 'Upcoming' ? upcoming : past).filter(event =>
+    [event.title, event.venue, dateLabel(event)].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  );
+  const position = matches[index] ? index : 0;
+  const current = matches[position];
+  const offset = Math.floor(position / pageSize) * pageSize;
+  const move = (delta: number) => setIndex((position + delta + matches.length) % matches.length);
+  const apply = sanitizeWebUrl(current?.apply_link);
+  const brochure = sanitizeWebUrl(current?.brochure);
+  const poster = current?.image || '/eventssss.jpg';
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
-      {events.map((ev) => {
-        const startRaw = ev.startDate || ev.date;
-        const startD = startRaw ? new Date(startRaw) : null;
-        const endD = ev.endDate ? new Date(ev.endDate) : null;
-
-        let formattedDate: string | null = null;
-        if (startD && !isNaN(startD.getTime())) {
-          const startStr = startD.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
-          if (endD && !isNaN(endD.getTime())) {
-            const endStr = endD.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
-            formattedDate = startStr === endStr ? startStr : `${startStr} – ${endStr}`;
-          } else {
-            formattedDate = startStr;
-          }
-        }
-        const venueName = ev.venue || 'Department of Physics, CUSAT';
-        const isExpanded = !!expandedIds[ev.id];
-        const isLongDesc = (ev.description?.trim().length ?? 0) > 100;
-
-        return (
-          <div key={ev.id} className="event-tile space-y-4 group flex flex-col justify-between">
-            {/* The Image Card */}
-            <Link
-              href={`/events/${ev.id}`}
-              className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-500 flex flex-col justify-end p-5 border border-slate-200/80 bg-slate-900 cursor-pointer block"
-            >
-              {/* Full Background Image */}
-              <div className="absolute inset-0 z-0 overflow-hidden">
-                <Image unoptimized width={800} height={500}
-                  src={ev.image || '/eventssss.jpg'}
-                  alt={ev.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-
-              {/* Gradient Overlay for Text Legibility */}
-              <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent group-hover:from-black/95 group-hover:via-black/55 transition-colors duration-500" />
-
-              {/* Title on top of Image */}
-              <div className="relative z-20">
-                <h3 className="text-lg sm:text-xl font-bold text-white leading-snug group-hover:text-sky-200 transition-colors duration-200 line-clamp-2 drop-shadow-md">
-                  {ev.title}
-                </h3>
-              </div>
-            </Link>
-
-            {/* Below the Card: Date, Location, Register, Description, Read More toggle */}
-            <div className="space-y-2.5 px-1">
-              {/* Meta block: Date and Location tight grouping */}
-              <div className="space-y-0.5">
-                {/* Date & Register Link Row */}
-                <div className="flex items-center justify-between gap-3">
-                  {formattedDate && (
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-accent">
-                      <Calendar className="w-3.5 h-3.5 shrink-0" />
-                      <span>{formattedDate}</span>
-                    </div>
-                  )}
-
-                  {ev.apply_link && (
-                    <a
-                      href={ev.apply_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-cyan-accent hover:bg-cyan-dark px-3 py-1 rounded-full uppercase tracking-wider transition-colors shadow-xs"
-                    >
-                      <span>Register</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-
-                {/* Location / Venue below the Date */}
-                {venueName && (
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-accent">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{venueName}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Expandable Description */}
-              {ev.description && (
-                <div className="space-y-1.5">
-                  <p
-                    className={`text-slate-600 text-xs sm:text-sm leading-relaxed font-normal transition-all duration-300 ${
-                      isExpanded || !isLongDesc ? '' : 'line-clamp-2'
-                    }`}
-                  >
-                    {ev.description}
-                  </p>
-
-                  {/* Inline Read More / Show Less Toggle Button (Only if description is long) */}
-                  {isLongDesc && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedIds((prev) => ({
-                          ...prev,
-                          [ev.id]: !prev[ev.id],
-                        }))
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-bold text-cyan-accent hover:text-cyan-dark uppercase tracking-wider transition-colors pt-0.5 cursor-pointer"
-                    >
-                      <span>{isExpanded ? 'Show Less' : 'Read More'}</span>
-                      {isExpanded ? (
-                        <ChevronUp className="w-3.5 h-3.5" />
-                      ) : (
-                        <ChevronDown className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+    <section className={styles.section} aria-label="Events and workshops">
+      <GeometricEngraving icon="star" />
+      <div className="wrap">
+        <div className={styles.heading}>
+          <div>
+            <div className="eyebrow">Department calendar</div>
+            <h2>{directory ? <>Event <em>calendar</em></> : <>Events &amp; <em>workshops</em></>}</h2>
           </div>
-        );
-      })}
-    </div>
+          {directory ? (
+            <label className={styles.search}>
+              <Search size={19}/>
+              <input type="search" value={query} aria-label="Search events" placeholder="Search by event, date or venue"
+                onChange={e => { setQuery(e.target.value); setIndex(0); }}/>
+            </label>
+          ) : <Link href="/events">All events <ArrowUpRight size={18}/></Link>}
+        </div>
+        <div className={styles.toolbar}>
+          {upcoming.length && past.length ? (['Upcoming','Past'] as const).map(key =>
+            <button key={key} aria-pressed={key === group} onClick={() => { setFilter(key); setIndex(0); }}>
+              {key} events
+            </button>
+          ) : <span>{group === 'Past' ? 'Event archive' : 'Upcoming events'}</span>}
+          {matches.length > 1 && <div className={styles.controls}>
+            <span>{String(position + 1).padStart(2,'0')} / {String(matches.length).padStart(2,'0')}</span>
+            <button aria-label="Previous event" onClick={() => move(-1)}><ArrowLeft size={18}/></button>
+            <button aria-label="Next event" onClick={() => move(1)}><ArrowRight size={18}/></button>
+          </div>}
+        </div>
+        {current ? <div className={styles.board}>
+          <div className={styles.list}>
+            {matches.slice(offset, offset + pageSize).map((event,i) => {
+              const [day,month,year] = shortDate.format(new Date(event.startDate)).split(' ');
+              const selected = offset + i === position;
+              return <article key={event.id} className={styles.row} data-current={selected}>
+                <button aria-pressed={selected} onClick={() => setIndex(offset + i)}>
+                  <time dateTime={event.startDate}><b>{day}</b>{month} {year}</time>
+                  <span>{event.title}</span>
+                  <ArrowRight size={22} aria-hidden="true"/>
+                </button>
+                {selected && <div className={styles.info}>
+                  {event.endDate && <p>{dateLabel(event)}</p>}
+                  {event.venue && <p><MapPin size={16}/>{event.venue}</p>}
+                  {event.description.length > 160 ? (
+                    <details className={styles.description}>
+                      <summary>
+                        <span>{event.description.slice(0, 160).replace(/\s+\S*$/, '')}… </span>
+                        <strong>Read more</strong><strong>Show less</strong>
+                      </summary>
+                      <p>{event.description}</p>
+                    </details>
+                  ) : event.description && <p>{event.description}</p>}
+                  <div className={styles.links}>
+                    {event.archived ? <button onClick={() => dialog.current?.showModal()}>View poster <Expand size={15}/></button>
+                      : <Link href={'/events/' + event.id}>Event details <ArrowUpRight size={16}/></Link>}
+                    {apply && group === 'Upcoming' && <a href={apply} target="_blank" rel="noopener noreferrer">Register ↗</a>}
+                    {brochure && <a href={brochure} target="_blank" rel="noopener noreferrer">Brochure ↗</a>}
+                  </div>
+                </div>}
+              </article>;
+            })}
+          </div>
+          <button className={styles.preview} onClick={() => dialog.current?.showModal()} aria-label={'Enlarge poster for ' + current.title}>
+            <Image key={current.id} src={poster} unoptimized width={1100} height={1100} alt="" />
+            <span>View full poster <Expand size={16} aria-hidden="true" /></span>
+          </button>
+          <p className="sr-only" aria-live="polite">{current.title}, {dateLabel(current)}</p>
+        </div> : <p className={styles.empty} role="status">No matching events. <button onClick={() => setQuery('')}>Clear search</button></p>}
+        <dialog ref={dialog} className={styles.dialog} aria-label={current?.title || 'Event poster'}
+          onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+          <button onClick={() => dialog.current?.close()} aria-label="Close poster"><X size={22}/></button>
+          {current && <a href={poster} target="_blank" rel="noopener noreferrer">
+            <Image unoptimized width={1100} height={1100} src={poster} alt={current.title + ' — open full-size poster'} />
+          </a>}
+        </dialog>
+      </div>
+    </section>
   );
 }

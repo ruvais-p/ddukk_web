@@ -1,0 +1,134 @@
+.intro {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  isolation:isolate;
+  overflow:hidden;
+  background:transparent;
+}
+.intro::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at center,white 30%,#effbf4);
+
+}
+.origin {
+  position:absolute;
+  width:clamp(102px,min(44vw,28dvh),262px);
+  aspect-ratio:1;
+  left:50%;
+  top:calc(50% - min(7vh,54px));
+  transform:translate(-50%,-50%);
+  text-align:center;
+}
+.flight {
+  position:absolute;
+  inset:0;
+
+}
+.tree {
+  width:96.65%;
+  height:100%;
+  margin:auto;
+  position:relative;
+}
+.tree::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:url('/ddu/strand.png') center/contain no-repeat;
+  transform-origin:50% 80%;
+  animation:grow .6s cubic-bezier(.2,.72,.2,1) both;
+}
+.tree i {
+  position:absolute;
+  width:24.615385%;
+  height:23.791822%;
+  background-image:url('/ddu/leaf-atlas.png');
+  background-size:600% 500%;
+  background-repeat:no-repeat;
+  animation:openLeaf .74s cubic-bezier(.18,.75,.21,1) both;
+}
+.type {
+  position:absolute;
+  width:max-content;
+  left:50%;
+  top:102%;
+  transform:translateX(-50%);
+
+}
+.type strong {
+  display:block;
+  color:#404446;
+  font:850 clamp(23px,min(7.5vw,5.1vh),46px)/1.1 var(--display);
+  letter-spacing:-.035em;
+  animation:rise .44s 1.33s both;
+}
+.type::after {
+  content:'';
+  position:absolute;
+  top:58%;
+  left:4%;
+  width:92%;
+  height:1px;
+  background:#687b74;
+  animation:line .42s 1.48s both;
+}
+.type span {
+  display:block;
+  margin-top:.95em;
+  color:#008b81;
+  text-transform:uppercase;
+  font:600 clamp(12px,min(3.9vw,2.7vh),24px)/1.2 Georgia,serif;
+  letter-spacing:.045em;
+  animation:rise .44s 1.65s both;
+}
+@keyframes grow {
+  from {opacity:0;transform:scale(.3);clip-path:inset(100% 0 0)}
+  to {opacity:1;transform:scale(1);clip-path:inset(0)}
+}
+@keyframes openLeaf {
+  0% {opacity:0;transform:translate(var(--dx),var(--dy)) scale(.06) rotate(var(--turn))}
+  35% {opacity:1}
+  72% {transform:translate(calc(var(--dx) * -.045),calc(var(--dy) * -.045)) scale(1.06)}
+  100% {opacity:1;transform:none}
+}
+@keyframes rise {from {opacity:0;transform:translateY(14px)}}
+@keyframes line {from {transform:scaleX(0)}}
+@keyframes fold {to {opacity:0;transform:translate(-50%,-44%) scale(.7)}}
+@keyframes dock {
+  from {transform:translate(0,0) scale(1)}
+  to {transform:translate(var(--x,-36px),var(--y,-39vh)) scale(var(--zoom,.2))}
+}
+@keyframes unveil {to {opacity:0}}
+/* The server renders the splash first. Only the header needs layout for measurement. */
+@media screen and (scripting: enabled) {
+  :global(html):has(.intro) {overflow:hidden}
+  .intro:not([data-logo-intro="landing"]) ~ :global(.site-header) {visibility:hidden}
+  .intro:not([data-logo-intro="landing"]) ~ :global(.site-content),
+  .intro:not([data-logo-intro="landing"]) ~ :global(.site-footer) {display:none}
+}
+.intro[data-logo-intro="loading"] .tree::before,
+.intro[data-logo-intro="loading"] .tree i,
+.intro[data-logo-intro="loading"] .type > *,
+.intro[data-logo-intro="loading"] .type::after {animation-play-state:paused}
+.intro[data-logo-intro="loading"] .origin::after {
+  content:"";position:absolute;inset:0;
+  background:url('/ddu/strand.png') center/contain no-repeat;
+}
+.intro[data-logo-intro="landing"]::before {animation:unveil .55s .27s ease-in-out both}
+.intro[data-logo-intro="landing"] .flight {animation:dock .84s cubic-bezier(.67,0,.18,1) both}
+.intro[data-logo-intro="landing"] .type {animation:fold .38s ease-in both}
+.intro[data-logo-intro="landing"] {animation:unveil .13s .82s forwards}
+.intro[data-logo-intro="landing"] ~ :global(.site-header .brand .dna-tree) {animation:receive .95s both}
+.intro[data-logo-intro="landing"] ~ :global(.site-header .brand strong) {animation:rise .38s .55s both}
+.intro ~ :global(.site-header .brand .dna-tree)::before,
+.intro ~ :global(.site-header .brand .dna-tree)::after {animation:none}
+@keyframes receive {0%,86% {opacity:0} 100% {opacity:1}}
+@media (prefers-reduced-motion:reduce) {
+  .intro, .intro *, .intro::before, .intro *::after, .intro *::before {animation:none!important}
+  .intro[data-logo-intro="loading"] .origin::after {display:none}
+  .intro[data-logo-intro="landing"] {display:none}
+}
+@media print, (scripting:none) {.intro {display:none}}

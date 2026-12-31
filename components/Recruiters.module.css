@@ -1,0 +1,80 @@
+.section {
+  text-align: center;
+  padding-block: clamp(8px, 1.5vw, 24px) clamp(64px, 8vw, 124px);
+}
+.section :global(.eyebrow) { justify-content: center }
+.section h2 { font-size: var(--section-size); margin: 14px 0 clamp(38px, 4vw, 72px) }
+.section em {
+  position: relative;
+  display: inline-block;
+  font: italic 440 1em/1.1 var(--editorial);
+  color: #047652;
+}
+.section em svg {
+  position: absolute;
+  width: 100%;
+  top: 98%;
+  left: 0;
+  color: #8bd535;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  gap: 1px;
+  padding: 1px;
+  background: #d9e9e1;
+  border-radius: clamp(18px, 2vw, 32px);
+  overflow: hidden;
+  box-shadow: 0 22px 52px -36px #033e3538;
+}
+.grid li {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: white;
+  height: clamp(108px, 10vw, 164px);
+  transition: background .35s;
+}
+.logo { position: relative; width: 74%; height: 58%; transition: transform .4s ease }
+.logo img { object-fit: contain }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .grid li:hover { background: #f3fbf6 }
+  .grid li:hover .logo { transform: scale(1.07) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { --delay: 0ms }
+  .reveal:nth-child(5n+2) { --delay: 85ms }
+  .reveal:nth-child(5n+3) { --delay: 170ms }
+  .reveal:nth-child(5n+4) { --delay: 255ms }
+  .reveal:nth-child(5n) { --delay: 340ms }
+  .reveal .logo {
+    animation: rise .78s cubic-bezier(.18,.85,.26,1.12) var(--delay) backwards;
+  }
+  .reveal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, #f4ffe6, #bcefd6 70%, #b8ef64);
+    animation: sweep .65s cubic-bezier(.65,0,.2,1) var(--delay) both;
+  }
+}
+@keyframes rise {
+  from { opacity: 0; transform: perspective(400px) translateY(32%) rotateX(-50deg) scale(.84) }
+  to { opacity: 1; transform: none }
+}
+@keyframes sweep {
+  from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%) }
+  to { clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%) }
+}
+@media (max-width: 720px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .grid li { height: clamp(82px, 24vw, 122px) }
+  .logo { width: 80% }
+  .grid li:last-child:nth-child(odd) { grid-column: 1 / -1 }
+  .grid li:last-child:nth-child(odd) .logo { width: 40% }
+  .reveal:nth-child(odd) { --delay: 0ms }
+  .reveal:nth-child(even) { --delay: 100ms }
+}
