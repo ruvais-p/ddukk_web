@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "npx tsx prisma/seed.ts"
+    "db:seed": "npx tsx --env-file=.env prisma/seed.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",

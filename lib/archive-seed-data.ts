@@ -239,3 +239,228 @@ export function getArchivedEventSeeds() {
 
   return records;
 }
+
+export interface FacultySeedEntry {
+  name: string;
+  email: string;
+  designation: string;
+  department: string;
+  qualification: string;
+  room: string;
+  bio: string;
+  sortOrder: number;
+  image: string;
+  cv: string | null;
+  profiles?: Record<string, unknown>;
+  description: string;
+  publications: Array<{
+    title: string;
+    journal: string;
+    authors: string;
+    publicationDate: string;
+  }>;
+}
+
+export const DEFAULT_FACULTY_SEEDS: FacultySeedEntry[] = [
+  {
+    name: 'Prof. (Dr.) Santhosh Kumar S',
+    email: 'drsan@cusat.ac.in',
+    designation: 'Director',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: '',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Professor, School of Management Studies, CUSAT. His teaching and professional work cover corporate and personal finance, alternative finance, fintech and general management. He also leads workshops on finance and data analytics.',
+    sortOrder: 1,
+    image: '/ddu/director.webp',
+    cv: '/ddu/Director.pdf',
+    profiles: {
+      custom: [
+        {
+          id: 'director-pdf',
+          url: '/ddu/Director.pdf',
+          name: 'Director’s profile (PDF)',
+        },
+      ],
+    },
+    description:
+      '### Professional Summary\n\nProfessor of Finance, Accounting and Management with more than 28 years of experience, serving as **Director of Deen Dayal Upadhyay Kaushal Kendra (DDUKK)** and Professor at the School of Management Studies, CUSAT. Principal Investigator of Major and Minor Research Projects, trainer for finance and data analytics workshops, and resource person for national and international conferences.\n\n### Specialisation Areas\n- Corporate Finance, Personal Finance, Alternative Finance, FinTech & General Management\n\n### Academic Positions & Professional Associations\n1. Member, Academic Council, Cochin University of Science and Technology, Kochi\n2. NAAC Assessor, National Assessment and Accreditation Council (UGC, Ministry of Education)\n3. Subject Matter Expert, Academic Council, National Resource Centre in Commerce (UGC-HRDC), University of Kerala\n4. Member, Faculty of Social Science & Boards of Studies (Management, Commerce, Technology & Management Consulting), CUSAT\n5. Member, Board of Studies in Management, Mahatma Gandhi University, Kottayam\n6. Chairman, Academic Committee for Safety Management & Member for UG Programme in Nano Entrepreneurship, Sreenarayanaguru Open University\n7. AICTE Nominee, Board of Governors / Management (Vishwa Vishwani Institute of Systems & Management; Sadanam Institute of Commerce and Management Studies)\n8. Member, Boards of Studies in Commerce/Management at Marian College (Kuttikkanam), SB College (Changanassery), St. Teresa’s College (Ernakulam), and S.H. College (Thevara)\n\n### Academic Awards & Fellowships\n- Gold Medal for First Rank with First Class in M.Com., University of Kerala (1991)\n- Row Memorial Prize for highest mark in M.Com., Fatima Mata National College (1991)\n- Post-Doctoral Fellowship of ICSSR (2013)\n- First Best Paper Award, Annual International Seminar (DSPSR, New Delhi, 2014)\n- Best Paper Award, International Conference on Globalisation & MSMEs (Coimbatore)',
+    publications: [],
+  },
+  {
+    name: 'Mr. Vinu Varghese V. V.',
+    email: 'vinghese@cusat.ac.in',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: 'Diploma (CSE), B.Tech (CSE), M.Tech (ISS)',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    sortOrder: 2,
+    image: '/ddu/vinu.webp',
+    cv: null,
+    description:
+      '### Areas of Special Interest\n- Pedagogy & Ed-Tech\n- Mobile Application Development\n- Data Mining\n- Computational Thinking\n\n### Experience\n1. **Industry Experience:** Software Development & Project Manager (5 years)\n2. **Teaching Experience:** CUSAT (SOE / DDUKK), Lecturer on Contract & Assistant Professor (8+ years)',
+    publications: [
+      {
+        title: 'Design of Mini-Games for Assessing Computational Thinking',
+        journal: 'Information and Communication Technology for Competitive Strategies (ICTCS 2021)',
+        publicationDate: '2022-01-01T00:00:00.000Z',
+        authors: 'V. V. Vinu Varghese, V. G. Renumol',
+      },
+      {
+        title: 'Assessment Methods and Interventions to Develop Computational Thinking – A Literature Review',
+        journal: 'International Conference on Innovative Trends in Information Technology (ICITIIT)',
+        publicationDate: '2021-01-01T00:00:00.000Z',
+        authors: 'V.V. Vinu Varghese, V.G. Renumol',
+      },
+      {
+        title: 'Analyzing Airbnb Customer Experience Feedback Using Text Mining',
+        journal:
+          'Big Data and Innovation in Tourism, Travel, and Hospitality Managerial Approaches, Techniques, and Applications',
+        publicationDate: '2019-01-01T00:00:00.000Z',
+        authors: 'George Joseph, Vinu Varghese',
+      },
+      {
+        title: 'Energy Management in Residential Electrical Installations with SPV Generation – A Simplified Approach',
+        journal: 'Advances in Technology, Engineering and Computing - A Multinational Colloquium',
+        publicationDate: '2017-01-01T00:00:00.000Z',
+        authors: 'Vinod V Nair, Vinu Varghese V.V',
+      },
+    ],
+  },
+  {
+    name: 'Ms. Smitha Xavier P.',
+    email: 'smithaxavier2024@gmail.com',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: 'B.Sc. Physics, MBA, M.Com.',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    sortOrder: 3,
+    image: '/ddu/smitha.webp',
+    cv: null,
+    description:
+      '### Areas of Special Interest\n- Finance & Marketing\n- Consumer Behaviour & Online Marketing\n- Human-Computer Interaction & E-Commerce\n\n### Experience\n1. Assistant Professor at DDUKK, CUSAT (June 2022 – present)\n2. Assistant Professor (OC) at School of Management Studies, CUSAT (7 years)\n3. Industry Experience at HDFC Bank Ltd.',
+    publications: [
+      {
+        title: 'Role of Temporal Construal on the Purchase Intention of Customers: In the context of Mobile Wallets',
+        journal: 'Conference Proceedings, IIM Kozhikode',
+        publicationDate: '2020-12-01T00:00:00.000Z',
+        authors: 'Smitha Xavier P.',
+      },
+      {
+        title: 'Information and Communication Technology, Financial Inclusion and Women Empowerment',
+        journal: 'Journal of Women, Empowerment and Technology (WET), Vol. 2, No. 3',
+        publicationDate: '2016-06-01T00:00:00.000Z',
+        authors: 'Smitha Xavier P.',
+      },
+      {
+        title: 'CSR: A Voluntary Proactive Approach Vs Mandatory Reactive Approach',
+        journal: 'Dominican Discern - A Refereed Journal for Interdisciplinary Studies, Vol. 1, Issue 2',
+        publicationDate: '2015-12-01T00:00:00.000Z',
+        authors: 'Smitha Xavier P.',
+      },
+    ],
+  },
+  {
+    name: 'Dr. Keerthy T. R.',
+    email: 'keerthytr@gmail.com',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: '',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    sortOrder: 4,
+    image: '/ddu/keerthy.webp',
+    cv: null,
+    description: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    publications: [],
+  },
+  {
+    name: 'Ms. Joanna Paul',
+    email: 'joannapaul1318@gmail.com',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: '',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    sortOrder: 5,
+    image: '/ddu/joanna.webp',
+    cv: null,
+    description: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    publications: [],
+  },
+  {
+    name: 'Dr. Ebin P Mani',
+    email: 'ebinmani@gmail.com',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: '',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    sortOrder: 6,
+    image: '/ddu/ebin.webp',
+    cv: null,
+    description: 'Assistant Professor at DDU Kaushal Kendra, CUSAT.',
+    publications: [],
+  },
+  {
+    name: 'Dr. Rinu C Varghese',
+    email: 'rinu.cv@cusat.ac.in',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: '',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor and Placement Coordinator at DDU Kaushal Kendra, CUSAT.',
+    sortOrder: 7,
+    image: '/ddu/rinu.webp',
+    cv: null,
+    description: 'Assistant Professor and Placement Coordinator at DDU Kaushal Kendra, CUSAT.',
+    publications: [],
+  },
+  {
+    name: 'Mr. Shajin P',
+    email: 'shasyed62@gmail.com',
+    designation: 'Assistant Professor',
+    department: 'DDU Kaushal Kendra, CUSAT',
+    qualification: 'B.Sc., MBA–NET',
+    room: 'DDU Kaushal Kendra, CUSAT',
+    bio: 'Assistant Professor specializing in Human Resource Management and Operations Management.',
+    sortOrder: 8,
+    image: '/ddu/shajin.webp',
+    cv: null,
+    description:
+      '### Areas of Special Interest\n- Human Resource Management\n- Operations Management\n\n### Experience\n1. Assistant Professor – MES College Marampally, Department of Vocational Studies (Logistics Management)\n2. HR Manager – YR Technologies Pvt Ltd, Technopark, Trivandrum\n3. HR Executive – SDS Consultants, Trivandrum\n4. Assistant Manager HR – Karshika Karma Sena, Agricultural Department, Govt. of Kerala\n\n### Certifications & Memberships\n- Life Member, Indian Society of Training and Development (ISTD), Kochi Chapter\n- MEPSC Certified Trainer (MEP/Q2604) V1.0, Grade ‘A’',
+    publications: [
+      {
+        title: 'Business incubation and innovation speed: mediating role of absorptive capacity',
+        journal: 'The Dynamic Relationships Management Journal, 10(1), 57-72',
+        publicationDate: '2021-01-01T00:00:00.000Z',
+        authors: 'Vincent, V. Z., & Zakkariya, K. A.',
+      },
+      {
+        title: 'Entrepreneurial Orientation and Startup Performance in Technology Business Incubation: Mediating Role of Absorptive Capacity',
+        journal: 'Journal of Small Business Strategy, 31(5), 100-116',
+        publicationDate: '2021-01-01T00:00:00.000Z',
+        authors: 'Vincent, V. Z., & Zakkariya, K. A.',
+      },
+      {
+        title: 'Role of business incubation on the financial and non-financial performance of technology startups: a multivariate multiple regression analysis',
+        journal: 'Journal of Entrepreneurship Education, 24(5), 1-16',
+        publicationDate: '2021-01-01T00:00:00.000Z',
+        authors: 'Vincent, V. Z., & Zakkariya, K. A.',
+      },
+      {
+        title: 'Art-event image in city brand equity: mediating role of city brand attachment',
+        journal: 'International Journal of Tourism Cities',
+        publicationDate: '2020-01-01T00:00:00.000Z',
+        authors: 'Jawahar, D., Vincent, V. Z., & Philip, A. V.',
+      },
+      {
+        title: "Business Incubation and Technology Start-up's: A review of the concept, impact, benefits and challenges in Indian perspective",
+        journal: 'Journal of Asia Entrepreneurship and Sustainability, 14(3), 44-77',
+        publicationDate: '2018-01-01T00:00:00.000Z',
+        authors: 'Vincent, V. Z., & Zakkariya, K. A.',
+      },
+    ],
+  },
+];
