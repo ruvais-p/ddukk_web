@@ -4,7 +4,7 @@ import { getAdminSession } from '@/lib/api-auth';
 import { revalidatePublicPages } from '@/lib/public-cache';
 import { sanitizeWebUrl } from '@/lib/url-security';
 import { hasPdfSignature } from '@/lib/file-security';
-import fs from 'fs/promises';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import path from 'path';
 
 // GET: Fetch all notifications for Admin Dashboard
@@ -78,10 +78,13 @@ export async function POST(request: Request) {
         const timestamp = Date.now();
         const sanitizedName = path.parse(pdfFile.name).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 50);
         const fileName = `notice_${timestamp}_${sanitizedName || 'document'}.pdf`;
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'notifications');
-        await fs.mkdir(uploadDir, { recursive: true });
-        await fs.writeFile(path.join(uploadDir, fileName), buffer);
-        pdfPath = `/uploads/notifications/${fileName}`;
+        const savedPdf = await saveBufferToUploads({
+          buffer,
+          targetDir: 'public/uploads/notifications',
+          fileName,
+          contentType: 'application/pdf',
+        });
+        pdfPath = savedPdf.relativePath;
       } else if (pdfUrlInput) {
         pdfPath = sanitizeWebUrl(pdfUrlInput, true);
       }

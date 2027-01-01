@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { getRemoteUploadObject } from '@/lib/object-storage';
 
 const MIME_TYPES: Record<string, string> = {
   '.webp': 'image/webp',
@@ -34,38 +35,57 @@ export async function GET(
       return new NextResponse('Forbidden', { status: 403 });
     }
 
-    if (!fs.existsSync(filePath)) {
+    const ext = path.extname(filePath).toLowerCase();
+    const fallbackType = MIME_TYPES[ext] || 'application/octet-stream';
+
+    if (fs.existsSync(filePath)) {
+      const stat = fs.statSync(filePath);
+      if (!stat.isFile()) {
+        return new NextResponse('Not Found', { status: 404 });
+      }
+
+      const fileStream = fs.createReadStream(filePath);
+      const webStream = new ReadableStream({
+        start(controller) {
+          fileStream.on('data', (chunk) => controller.enqueue(chunk));
+          fileStream.on('end', () => controller.close());
+          fileStream.on('error', (err) => controller.error(err));
+        },
+        cancel() {
+          fileStream.destroy();
+        },
+      });
+
+      return new NextResponse(webStream, {
+        status: 200,
+        headers: {
+          'Content-Type': fallbackType,
+          'Content-Length': stat.size.toString(),
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+
+    const publicDir = path.resolve(process.cwd(), 'public');
+    const objectKey = path.relative(publicDir, filePath).replace(/\\/g, '/');
+    const remoteObject = await getRemoteUploadObject(objectKey);
+    if (!remoteObject) {
       return new NextResponse('File Not Found', { status: 404 });
     }
 
-    const stat = fs.statSync(filePath);
-    if (!stat.isFile()) {
-      return new NextResponse('Not Found', { status: 404 });
+    const headers: Record<string, string> = {
+      'Content-Type': remoteObject.contentType || fallbackType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    };
+    if (remoteObject.contentLength !== undefined) {
+      headers['Content-Length'] = remoteObject.contentLength.toString();
     }
 
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
-    const fileStream = fs.createReadStream(filePath);
-    const webStream = new ReadableStream({
-      start(controller) {
-        fileStream.on('data', (chunk) => controller.enqueue(chunk));
-        fileStream.on('end', () => controller.close());
-        fileStream.on('error', (err) => controller.error(err));
-      },
-      cancel() {
-        fileStream.destroy();
-      },
-    });
-
-    return new NextResponse(webStream, {
+    return new NextResponse(remoteObject.stream, {
       status: 200,
-      headers: {
-        'Content-Type': contentType,
-        'Content-Length': stat.size.toString(),
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'X-Content-Type-Options': 'nosniff',
-      },
+      headers,
     });
   } catch (error) {
     console.error('Error serving upload:', error);

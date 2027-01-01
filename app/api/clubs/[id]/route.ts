@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import fs from 'node:fs/promises';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
@@ -93,8 +92,6 @@ export async function PUT(
     if (!existing) {
       return NextResponse.json({ error: 'Club not found' }, { status: 404 });
     }
-
-    await fs.mkdir(CLUB_IMAGES_DIR, { recursive: true });
 
     const formData = await request.formData();
     const nameEntry = formData.get('name');

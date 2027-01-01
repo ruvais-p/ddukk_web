@@ -1,9 +1,8 @@
-import fs from 'fs/promises';
-import path from 'path';
 import crypto from 'crypto';
 import { prisma as publicPrisma } from '@/lib/public-prisma';
 import { deleteUploadedFile, hasPdfSignature } from '@/lib/file-security';
 import { isAllowedImageType, saveImageAsWebp } from '@/lib/image';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import {
   DEFAULT_PLACEMENT_ITEMS,
   DEFAULT_RECRUITERS,
@@ -59,16 +58,17 @@ export async function savePlacementPdf(file: File, prefix: string): Promise<stri
     throw new Error('Uploaded file must be a valid PDF document.');
   }
 
-  const targetDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), PLACEMENT_BROCHURE_DIR);
-  await fs.mkdir(targetDir, { recursive: true });
-
   const suffix = crypto.randomBytes(3).toString('hex');
   const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '_');
   const fileName = `${safePrefix}_${Date.now()}_${suffix}.pdf`;
-  const absPath = path.join(targetDir, fileName);
-  await fs.writeFile(absPath, buffer);
+  const saved = await saveBufferToUploads({
+    buffer,
+    targetDir: PLACEMENT_BROCHURE_DIR,
+    fileName,
+    contentType: 'application/pdf',
+  });
 
-  return `/uploads/placement/brochures/${fileName}`;
+  return saved.relativePath;
 }
 
 export async function getPublicRecruiters(): Promise<PlacementRecruiterItem[]> {

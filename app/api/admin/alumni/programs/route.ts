@@ -2,16 +2,13 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
 import { saveImageAsWebp, isAllowedImageType } from '@/lib/image';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { revalidatePublicPages } from '@/lib/public-cache';
-import fs from 'fs/promises';
 import path from 'path';
 
 // Helper to save proof documents (PDF or image)
 async function saveProofDocument(file: File): Promise<string> {
   const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'alumni', 'proofs');
-  await fs.mkdir(uploadDir, { recursive: true });
-
   const timestamp = Date.now();
   const sanitizedName = path.parse(file.name).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
 
@@ -19,8 +16,13 @@ async function saveProofDocument(file: File): Promise<string> {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
     const fileName = `proof_${timestamp}_${sanitizedName || 'doc'}.pdf`;
-    await fs.writeFile(path.join(uploadDir, fileName), buffer);
-    return `/uploads/alumni/proofs/${fileName}`;
+    const saved = await saveBufferToUploads({
+      buffer,
+      targetDir: 'public/uploads/alumni/proofs',
+      fileName,
+      contentType: 'application/pdf',
+    });
+    return saved.relativePath;
   } else if (isAllowedImageType(file.type || file.name)) {
     const saved = await saveImageAsWebp(file, 'public/uploads/alumni/proofs', 'proof_doc', {
       maxWidth: 1600,
@@ -34,8 +36,13 @@ async function saveProofDocument(file: File): Promise<string> {
     const buffer = Buffer.from(bytes);
     const ext = path.extname(file.name) || '.bin';
     const fileName = `proof_${timestamp}_${sanitizedName}${ext}`;
-    await fs.writeFile(path.join(uploadDir, fileName), buffer);
-    return `/uploads/alumni/proofs/${fileName}`;
+    const saved = await saveBufferToUploads({
+      buffer,
+      targetDir: 'public/uploads/alumni/proofs',
+      fileName,
+      contentType: file.type || 'application/octet-stream',
+    });
+    return saved.relativePath;
   }
 }
 

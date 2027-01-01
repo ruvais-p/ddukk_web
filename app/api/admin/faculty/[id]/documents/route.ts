@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import path from 'path';
-import fs from 'fs/promises';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { prisma } from '@/lib/prisma';
 import { revalidatePublicPages } from '@/lib/public-cache';
 import { authenticateAdmin } from '@/lib/api-auth';
@@ -13,12 +13,6 @@ const ALLOWED_CV_TYPES = ['application/pdf'];
 const MAX_CV_SIZE = 10 * 1024 * 1024; // 10 MB
 
 const IMAGES_DIR = path.join(process.cwd(), 'public', 'uploads', 'faculty', 'images');
-const CVS_DIR = path.join(process.cwd(), 'public', 'uploads', 'faculty', 'cvs');
-
-async function ensureDirectoriesExist() {
-  await fs.mkdir(IMAGES_DIR, { recursive: true });
-  await fs.mkdir(CVS_DIR, { recursive: true });
-}
 
 async function deletePhysicalFile(relativeWebPath: string | null) {
   try {
@@ -41,7 +35,6 @@ export async function POST(
   const { id: facultyId } = await params;
 
   try {
-    await ensureDirectoriesExist();
 
     const formData = await request.formData();
     const imageFile = formData.get('image') as File | null;
@@ -106,20 +99,24 @@ export async function POST(
       }
 
       const fileName = `cv_${facultyId}_${Date.now()}.pdf`;
-      const filePath = path.join(CVS_DIR, fileName);
 
       const bytes = await cvFile.arrayBuffer();
       const buffer = Buffer.from(bytes);
       if (!hasPdfSignature(buffer)) {
         return NextResponse.json({ error: 'The uploaded file is not a valid PDF.' }, { status: 400 });
       }
-      await fs.writeFile(filePath, buffer);
+      const savedCv = await saveBufferToUploads({
+        buffer,
+        targetDir: 'public/uploads/faculty/cvs',
+        fileName,
+        contentType: 'application/pdf',
+      });
 
       if (existingDoc?.cv) {
         await deletePhysicalFile(existingDoc.cv);
       }
 
-      newCvPath = `/uploads/faculty/cvs/${fileName}`;
+      newCvPath = savedCv.relativePath;
     }
 
     const updatedDoc = await prisma.facultyDocument.upsert({

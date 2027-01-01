@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import path from 'path';
-import fs from 'fs/promises';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
 import { revalidatePublicPages } from '@/lib/public-cache';
@@ -9,11 +9,6 @@ import { sanitizeWebUrl } from '@/lib/url-security';
 
 const ALLOWED_PDF_TYPES = ['application/pdf'];
 const MAX_PDF_SIZE = 15 * 1024 * 1024; // 15 MB
-const CURRICULUM_DIR = path.join(process.cwd(), 'public', 'uploads', 'curriculum');
-
-async function ensureDirExists() {
-  await fs.mkdir(CURRICULUM_DIR, { recursive: true });
-}
 
 async function verifyAnyUserToken() {
   return getAdminSession();
@@ -49,8 +44,6 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
-    await ensureDirExists();
 
     const formData = await request.formData();
     const courseId = formData.get('courseId') as string;
@@ -97,16 +90,20 @@ export async function POST(request: Request) {
       const timestamp = Date.now();
       const sanitizedName = path.parse(pdfFile.name).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
       const fileName = `scheme_${courseId}_${timestamp}_${sanitizedName || 'document'}.pdf`;
-      const filePath = path.join(CURRICULUM_DIR, fileName);
 
       const bytes = await pdfFile.arrayBuffer();
       const buffer = Buffer.from(bytes);
       if (!hasPdfSignature(buffer)) {
         return NextResponse.json({ error: 'The uploaded file is not a valid PDF.' }, { status: 400 });
       }
-      await fs.writeFile(filePath, buffer);
+      const savedPdf = await saveBufferToUploads({
+        buffer,
+        targetDir: 'public/uploads/curriculum',
+        fileName,
+        contentType: 'application/pdf',
+      });
 
-      finalPdfUrl = `/uploads/curriculum/${fileName}`;
+      finalPdfUrl = savedPdf.relativePath;
     }
 
     const sortOrder = sortOrderStr ? parseInt(sortOrderStr, 10) : 0;

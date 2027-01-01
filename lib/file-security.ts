@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
+import { deleteRemoteUploadObject } from '@/lib/object-storage';
 
 export function hasPdfSignature(buffer: Buffer) {
   return buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
@@ -31,6 +32,10 @@ export async function deleteUploadedFile(
   if (!relativeWebPath) return;
   const filePath = resolveUploadedFile(relativeWebPath, allowedSubdirectory);
   if (!filePath) return;
+
+  const publicDir = path.resolve(process.cwd(), 'public');
+  const objectKey = path.relative(publicDir, filePath).replace(/\\/g, '/');
+  await deleteRemoteUploadObject(objectKey);
 
   try {
     await fs.unlink(filePath);
