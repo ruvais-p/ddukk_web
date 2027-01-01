@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import path from 'path';
-import fs from 'fs/promises';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
 import { revalidatePublicPages } from '@/lib/public-cache';
@@ -9,11 +9,6 @@ import { sanitizeWebUrl } from '@/lib/url-security';
 
 const ALLOWED_PDF_TYPES = ['application/pdf'];
 const MAX_PDF_SIZE = 15 * 1024 * 1024; // 15 MB
-const CURRICULUM_DIR = path.join(process.cwd(), 'public', 'uploads', 'curriculum');
-
-async function ensureDirExists() {
-  await fs.mkdir(CURRICULUM_DIR, { recursive: true });
-}
 
 async function deletePhysicalFile(relativeWebPath: string | null) {
   if (!relativeWebPath || relativeWebPath.includes('placeholder.pdf')) return;
@@ -47,8 +42,6 @@ export async function PUT(
     if (!existingScheme) {
       return NextResponse.json({ error: 'Curriculum scheme not found' }, { status: 404 });
     }
-
-    await ensureDirExists();
 
     const formData = await request.formData();
     const year = formData.get('year') as string | null;
@@ -85,21 +78,25 @@ export async function PUT(
       const timestamp = Date.now();
       const sanitizedName = path.parse(pdfFile.name).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
       const fileName = `scheme_${existingScheme.courseId}_${timestamp}_${sanitizedName || 'document'}.pdf`;
-      const filePath = path.join(CURRICULUM_DIR, fileName);
 
       const bytes = await pdfFile.arrayBuffer();
       const buffer = Buffer.from(bytes);
       if (!hasPdfSignature(buffer)) {
         return NextResponse.json({ error: 'The uploaded file is not a valid PDF.' }, { status: 400 });
       }
-      await fs.writeFile(filePath, buffer);
+      const savedPdf = await saveBufferToUploads({
+        buffer,
+        targetDir: 'public/uploads/curriculum',
+        fileName,
+        contentType: 'application/pdf',
+      });
 
       // Remove old file if replacing custom upload
       if (existingScheme.pdfUrl && !existingScheme.pdfUrl.includes('placeholder.pdf')) {
         await deletePhysicalFile(existingScheme.pdfUrl);
       }
 
-      newPdfUrl = `/uploads/curriculum/${fileName}`;
+      newPdfUrl = savedPdf.relativePath;
     }
 
     const updatedScheme = await prisma.curriculumScheme.update({

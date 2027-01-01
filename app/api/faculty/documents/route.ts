@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import path from 'path';
-import fs from 'fs/promises';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { prisma } from '@/lib/prisma';
 import { revalidatePublicPages } from '@/lib/public-cache';
 import { verifyFacultyToken } from '@/lib/auth';
@@ -14,12 +14,6 @@ const ALLOWED_CV_TYPES = ['application/pdf'];
 const MAX_CV_SIZE = 10 * 1024 * 1024; // 10 MB
 
 const IMAGES_DIR = path.join(process.cwd(), 'public', 'uploads', 'faculty', 'images');
-const CVS_DIR = path.join(process.cwd(), 'public', 'uploads', 'faculty', 'cvs');
-
-async function ensureDirectoriesExist() {
-  await fs.mkdir(IMAGES_DIR, { recursive: true });
-  await fs.mkdir(CVS_DIR, { recursive: true });
-}
 
 async function deletePhysicalFile(relativeWebPath: string | null) {
   try {
@@ -75,8 +69,6 @@ export async function POST(request: Request) {
     if (!payload || !payload.id) {
       return NextResponse.json({ error: 'Invalid or expired session' }, { status: 401 });
     }
-
-    await ensureDirectoriesExist();
 
     const formData = await request.formData();
     const imageFile = formData.get('image') as File | null;
@@ -147,21 +139,25 @@ export async function POST(request: Request) {
       }
 
       const fileName = `cv_${payload.id}_${timestamp}.pdf`;
-      const filePath = path.join(CVS_DIR, fileName);
 
       const bytes = await cvFile.arrayBuffer();
       const buffer = Buffer.from(bytes);
       if (!hasPdfSignature(buffer)) {
         return NextResponse.json({ error: 'The uploaded file is not a valid PDF.' }, { status: 400 });
       }
-      await fs.writeFile(filePath, buffer);
+      const savedCv = await saveBufferToUploads({
+        buffer,
+        targetDir: 'public/uploads/faculty/cvs',
+        fileName,
+        contentType: 'application/pdf',
+      });
 
       // Remove previous physical CV file if replacing
       if (existingDoc?.cv) {
         await deletePhysicalFile(existingDoc.cv);
       }
 
-      newCvPath = `/uploads/faculty/cvs/${fileName}`;
+      newCvPath = savedCv.relativePath;
     }
 
     // Upsert database record

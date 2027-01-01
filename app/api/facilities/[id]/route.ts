@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import path from 'path';
-import fs from 'fs/promises';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
 import { saveImageAsWebp, isAllowedImageType } from '@/lib/image';
@@ -10,10 +9,6 @@ import { cleanupEntityGalleryFiles } from '@/lib/entity-gallery';
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
 const FACILITY_IMAGES_DIR = path.join(process.cwd(), 'public', 'uploads', 'facilities');
-
-async function ensureDirExists() {
-  await fs.mkdir(FACILITY_IMAGES_DIR, { recursive: true });
-}
 
 async function verifyAnyUserToken() {
   return getAdminSession();
@@ -90,8 +85,6 @@ export async function PUT(
     if (!existingFacility) {
       return NextResponse.json({ error: 'Facility not found' }, { status: 404 });
     }
-
-    await ensureDirExists();
 
     const formData = await request.formData();
     const name = formData.get('name') as string | null;

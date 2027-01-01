@@ -2,7 +2,7 @@ import type { Event, EventImage } from '@prisma/client';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import path from 'path';
-import fs from 'fs/promises';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { saveImageAsWebp } from '@/lib/image';
 import { getAdminSession } from '@/lib/api-auth';
 import { sanitizeWebUrl } from '@/lib/url-security';
@@ -159,10 +159,13 @@ export async function PUT(request: Request, { params }: Params) {
         const timestamp = Date.now();
         const sanitizedName = path.parse(brochureFile.name).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 50);
         const fileName = `brochure_${eventId}_${timestamp}_${sanitizedName || 'document'}.pdf`;
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'events');
-        await fs.mkdir(uploadDir, { recursive: true });
-        await fs.writeFile(path.join(uploadDir, fileName), buffer);
-        brochurePath = `/uploads/events/${fileName}`;
+        const savedPdf = await saveBufferToUploads({
+          buffer,
+          targetDir: 'public/uploads/events',
+          fileName,
+          contentType: 'application/pdf',
+        });
+        brochurePath = savedPdf.relativePath;
       } else if (formData.has('brochureUrl')) {
         if (brochureUrlInput) {
           brochurePath = sanitizeWebUrl(brochureUrlInput, true) || brochureUrlInput;

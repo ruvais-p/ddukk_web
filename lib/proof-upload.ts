@@ -1,8 +1,7 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { hasPdfSignature } from '@/lib/file-security';
 import { isAllowedImageType, saveImageAsWebp } from '@/lib/image';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { RequestValidationError } from '@/lib/request-security';
 
 export async function saveProofDocument(file: File): Promise<string> {
@@ -14,11 +13,14 @@ export async function saveProofDocument(file: File): Promise<string> {
     if (!hasPdfSignature(buffer)) {
       throw new RequestValidationError('The uploaded proof is not a valid PDF.');
     }
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'alumni', 'proofs');
-    await fs.mkdir(uploadDir, { recursive: true });
-    const fileName = `proof_${randomUUID()}.pdf`;
-    await fs.writeFile(path.join(uploadDir, fileName), buffer, { flag: 'wx' });
-    return `/uploads/alumni/proofs/${fileName}`;
+    const saved = await saveBufferToUploads({
+      buffer,
+      targetDir: 'public/uploads/alumni/proofs',
+      fileName: `proof_${randomUUID()}.pdf`,
+      contentType: 'application/pdf',
+      exclusive: true,
+    });
+    return saved.relativePath;
   }
   if (!isAllowedImageType(file.type || file.name)) {
     throw new RequestValidationError('Proof documents must be a PDF or a supported raster image.');

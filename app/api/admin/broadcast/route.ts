@@ -5,8 +5,8 @@ import { saveImageAsWebp } from '@/lib/image';
 import { sanitizeWebUrl } from '@/lib/url-security';
 import { revalidatePublicPages } from '@/lib/public-cache';
 import { hasPdfSignature } from '@/lib/file-security';
+import { saveBufferToUploads } from '@/lib/object-storage';
 import { randomUUID } from 'crypto';
-import fs from 'fs/promises';
 import path from 'path';
 
 export async function POST(request: Request) {
@@ -86,10 +86,13 @@ export async function POST(request: Request) {
             const timestamp = Date.now();
             const sanitizedName = path.parse(pdfFile.name).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 50);
             const fileName = `notice_${timestamp}_${sanitizedName || 'document'}.pdf`;
-            const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'notifications');
-            await fs.mkdir(uploadDir, { recursive: true });
-            await fs.writeFile(path.join(uploadDir, fileName), buffer);
-            pdfPath = `/uploads/notifications/${fileName}`;
+            const savedPdf = await saveBufferToUploads({
+              buffer,
+              targetDir: 'public/uploads/notifications',
+              fileName,
+              contentType: 'application/pdf',
+            });
+            pdfPath = savedPdf.relativePath;
           }
         }
       } else if (pdfUrlInput) {

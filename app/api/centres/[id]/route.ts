@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import path from 'path';
-import fs from 'fs/promises';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
 import { saveImageAsWebp, isAllowedImageType } from '@/lib/image';
@@ -11,10 +10,6 @@ import { cleanupEntityGalleryFiles } from '@/lib/entity-gallery';
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
 const CENTRES_IMAGES_DIR = path.join(process.cwd(), 'public', 'uploads', 'centres');
-
-async function ensureDirExists() {
-  await fs.mkdir(CENTRES_IMAGES_DIR, { recursive: true });
-}
 
 // GET /api/centres/[id] (Public)
 export async function GET(
@@ -74,8 +69,6 @@ export async function PUT(
     if (!existingCentre) {
       return NextResponse.json({ error: 'Associated centre not found' }, { status: 404 });
     }
-
-    await ensureDirExists();
 
     const formData = await request.formData();
     const name = formData.get('name') as string | null;

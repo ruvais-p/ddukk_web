@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import path from 'path';
-import fs from 'fs/promises';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession } from '@/lib/api-auth';
 import { saveImageAsWebp, isAllowedImageType } from '@/lib/image';
@@ -10,10 +9,6 @@ import { cleanupEntityGalleryFiles } from '@/lib/entity-gallery';
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10 MB
 const LAB_IMAGES_DIR = path.join(process.cwd(), 'public', 'uploads', 'research-labs');
-
-async function ensureDirExists() {
-  await fs.mkdir(LAB_IMAGES_DIR, { recursive: true });
-}
 
 async function verifyAnyUserToken() {
   return getAdminSession();
@@ -90,8 +85,6 @@ export async function PUT(
     if (!existingLab) {
       return NextResponse.json({ error: 'Research laboratory not found' }, { status: 404 });
     }
-
-    await ensureDirExists();
 
     const formData = await request.formData();
     const name = formData.get('name') as string | null;

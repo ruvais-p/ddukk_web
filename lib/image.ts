@@ -1,5 +1,4 @@
-import fs from 'fs/promises';
-import path from 'path';
+import { saveBufferToUploads } from '@/lib/object-storage';
 
 async function getSharpPipeline(inputBuffer: Buffer) {
   try {
@@ -132,18 +131,6 @@ export async function saveImageAsWebp(
   fileName: string;
   size: number;
 }> {
-  // Ensure target directory exists
-  const resolvedTargetDir = path.isAbsolute(targetDir)
-    ? path.resolve(targetDir)
-    : path.resolve(/*turbopackIgnore: true*/ process.cwd(), targetDir);
-  const uploadsRoot = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'public', 'uploads');
-
-  if (resolvedTargetDir !== uploadsRoot && !resolvedTargetDir.startsWith(`${uploadsRoot}${path.sep}`)) {
-    throw new Error('Image target must be inside public/uploads.');
-  }
-
-  await fs.mkdir(resolvedTargetDir, { recursive: true });
-
   // Convert to WebP buffer
   const webpBuffer = await convertToWebpBuffer(input, options);
 
@@ -151,20 +138,11 @@ export async function saveImageAsWebp(
   const timestamp = Date.now();
   const sanitizedPrefix = filenamePrefix.replace(/[^a-zA-Z0-9_-]/g, '_');
   const fileName = `${sanitizedPrefix}_${timestamp}.webp`;
-  const absolutePath = path.join(resolvedTargetDir, fileName);
 
-  // Write file to disk
-  await fs.writeFile(absolutePath, webpBuffer);
-
-  // Compute public web-accessible relative path (e.g. /uploads/...)
-  const publicDir = path.join(process.cwd(), 'public');
-  const rel = path.relative(publicDir, absolutePath).replace(/\\/g, '/');
-  const relativePath = rel.startsWith('/') ? rel : `/${rel}`;
-
-  return {
-    relativePath,
-    absolutePath,
+  return saveBufferToUploads({
+    buffer: webpBuffer,
+    targetDir,
     fileName,
-    size: webpBuffer.length,
-  };
+    contentType: 'image/webp',
+  });
 }
