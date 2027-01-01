@@ -1,3 +1,5 @@
+import { Collection, DepartmentPage } from '@/components/Department';
+import media from '@/lib/department-archive.json';
 import { getPageHero } from '@/lib/page-hero';
 import { prisma } from '@/lib/public-prisma';
 import { sanitizeWebUrl } from '@/lib/url-security';
@@ -7,7 +9,7 @@ export const revalidate = 300;
 
 export const metadata = {
   title: 'Department News & Awards',
-  description: 'Latest news, scientific breakthroughs, and prestigious awards & honors from the Department of Physics, CUSAT.',
+  description: 'Latest news, scientific breakthroughs, and prestigious awards & honors from the DDU Kaushal Kendra, CUSAT.',
 };
 
 async function getNewsData(): Promise<{ news: NewsItem[]; awards: AwardItem[] }> {
@@ -26,7 +28,7 @@ async function getNewsData(): Promise<{ news: NewsItem[]; awards: AwardItem[] }>
         day: String(d.getDate()),
         month: d.toLocaleDateString('en-US', { month: 'short' }),
         year: String(d.getFullYear()),
-        image: item.image || '/cusat-building.png',
+        image: item.image || '/ddu/hall.webp',
         desc: item.description,
         link: item.link ? sanitizeWebUrl(item.link, false) : null,
       };
@@ -58,5 +60,11 @@ export default async function NewsPage() {
     getNewsData(),
   ]);
 
+  if (!news.length && !awards.length) return (
+    <DepartmentPage title="News and awards" image="/ddu/archive/gallery0.webp">
+      <Collection title="News updates · 2023–24" items={media.news}/>
+      <Collection title="Achievements" items={media.awards}/>
+    </DepartmentPage>
+  );
   return <NewsPageClient news={news} awards={awards} heroData={heroData} />;
 }

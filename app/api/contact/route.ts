@@ -124,7 +124,7 @@ export async function POST(request: Request) {
     await Promise.all([
       transporter.sendMail({
         from: {
-          name: 'Department of Physics',
+          name: 'DDU Kaushal Kendra',
           address: settings.departmentEmail,
         },
         to: settings.hodEmail,
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
       }),
       transporter.sendMail({
         from: {
-          name: 'Department of Physics',
+          name: 'DDU Kaushal Kendra',
           address: settings.departmentEmail,
         },
         to: email,
@@ -161,16 +161,16 @@ export async function POST(request: Request) {
         text: [
           `Dear ${name},`,
           '',
-          `Thank you for contacting the Department of Physics. We received your inquiry regarding "${category}" and will respond as soon as possible.`,
+          `Thank you for contacting DDU Kaushal Kendra, CUSAT. We received your inquiry regarding "${category}" and will respond as soon as possible.`,
           '',
           'Regards,',
-          'Department of Physics',
+          'DDU Kaushal Kendra, CUSAT',
         ].join('\n'),
         html: `
           <p>Dear ${safeName},</p>
-          <p>Thank you for contacting the Department of Physics.</p>
+          <p>Thank you for contacting DDU Kaushal Kendra, CUSAT.</p>
           <p>We received your inquiry regarding <strong>${safeCategory}</strong> and will respond as soon as possible.</p>
-          <p>Regards,<br /><strong>Department of Physics</strong></p>
+          <p>Regards,<br /><strong>DDU Kaushal Kendra, CUSAT</strong></p>
         `,
         disableFileAccess: true,
         disableUrlAccess: true,

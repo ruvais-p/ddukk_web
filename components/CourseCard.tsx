@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Course } from '@/lib/data';
-import { FileText } from 'lucide-react';
+import { CheckCircle2, FileText } from 'lucide-react';
 
 export interface CourseSchemeItem {
   id?: string;
@@ -16,7 +17,6 @@ export interface CourseWithSchemes extends Omit<Course, 'syllabus' | 'intake' | 
   intake?: number;
   fees?: string;
   schemes?: CourseSchemeItem[];
-  syllabus?: { semester: string; subjects: string[] }[];
 }
 
 interface CourseCardProps {
@@ -24,58 +24,40 @@ interface CourseCardProps {
   heroImage?: string;
 }
 
-function getStageDescription(yearTitle: string, index: number, courseLevel?: string): string | null {
-  const normalized = `${yearTitle} ${courseLevel || ''}`.toLowerCase();
-  if (normalized.includes('phd') || normalized.includes('doctor')) {
-    if (index === 0 || normalized.includes('coursework') || normalized.includes('year 1')) {
-      return 'Foundational coursework in research methodology, advanced experimental techniques, and domain literature review.';
-    }
-    return 'Independent doctoral research, quarterly progress seminars before the Departmental Research Committee, and thesis submission.';
-  }
-  if (normalized.includes('msc') || normalized.includes('master')) {
-    if (index === 0 || normalized.includes('first')) {
-      return 'Core theoretical foundation covering classical mechanics, quantum theory, electrodynamics, and hands-on laboratory sessions.';
-    }
-    return 'Advanced domain electives, computational physics training, and mandatory master research dissertation project.';
-  }
-  if (normalized.includes('integrated')) {
-    if (index === 0 || normalized.includes('foundational')) {
-      return 'Foundational curricula across physics, calculus, chemistry, and scientific computing.';
-    }
-    if (index === 1 || normalized.includes('exit')) {
-      return 'Core undergraduate physics courses with an optional B.Sc. (Honours) degree exit path.';
-    }
-    return 'Master-level theoretical physics modules, specialized electives, and capstone research dissertation.';
-  }
-  return null;
-}
-
 export default function CourseCard({ course, heroImage }: CourseCardProps) {
   const schemes = course.schemes || [];
+  const highlights = (course.highlights || []).filter((h) => h && h.trim());
   const displayTitle = course.title || 'Academic Programme';
   const programLevelLabel = course.level || 'Academic Programme';
   const photoSrc = heroImage || '/campus.jpg';
+  const descriptionParagraphs = (course.description || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
-    <article id={course.id} className="programme-detail w-full space-y-12 sm:space-y-14 font-sans text-left">
+    <article id={course.id} className="programme-detail w-full space-y-10 sm:space-y-12 font-sans text-left">
       {/* 1. Header: Two-column layout */}
       <header className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left: Title, Description, Duration / Level */}
+        {/* Left: Title, Description, Duration / Level / Seats */}
         <div className="md:col-span-7 flex flex-col justify-center space-y-4">
-          {/* Title */}
           <h2 className="font-serif text-3xl sm:text-4xl text-oxford font-bold tracking-tight leading-tight">
             {displayTitle}
           </h2>
 
-          {/* Short Description */}
-          {course.description && (
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed pt-1">
-              {course.description}
-            </p>
+          {descriptionParagraphs.length > 0 && (
+            <div className="space-y-3 pt-1">
+              {descriptionParagraphs.map((para, idx) => (
+                <p key={idx} className="text-gray-600 text-sm sm:text-base leading-relaxed">
+                  {para}
+                </p>
+              ))}
+            </div>
           )}
 
-          {/* Duration & Program Level as plain small text separated by a thin divider (not pills) */}
-          <div className="flex items-center gap-3 text-xs sm:text-sm text-gray-600 pt-3 border-t border-gray-200">
+          <Link className="more" href="/admissions">Eligibility, admissions and outcomes ↗</Link>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-gray-600 pt-3 border-t border-gray-200">
             {course.duration && (
               <span>
                 Duration: <span className="text-gray-900 font-medium">{course.duration}</span>
@@ -89,16 +71,24 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
                 Program Level: <span className="text-gray-900 font-medium">{programLevelLabel}</span>
               </span>
             )}
+            {typeof course.intake === 'number' && course.intake > 0 && (
+              <>
+                <span className="text-gray-300 select-none" aria-hidden="true">|</span>
+                <span>
+                  Intake: <span className="text-gray-900 font-medium">{course.intake} seats</span>
+                </span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Right: Single Real Photo (rounded-lg corners, 4:3 crop, stacks below text on mobile) */}
+        {/* Right: Photo */}
         <div className="md:col-span-5 w-full">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
             <Image
               loading="eager"
               src={photoSrc}
-              alt="Department of Physics academic facilities and campus at CUSAT"
+              alt="DDU Kaushal Kendra academic facilities and campus at CUSAT"
               fill
               sizes="(max-width: 768px) 100vw, 420px"
               className="object-cover"
@@ -107,7 +97,39 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
         </div>
       </header>
 
-      {/* 2. Curriculum: Two side-by-side cards */}
+      {/* 2. Eligibility & Highlights */}
+      {(course.eligibility || highlights.length > 0) && (
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          {course.eligibility && (
+            <div className={`${highlights.length > 0 ? 'md:col-span-5' : 'md:col-span-12'} bg-white border border-gray-200 rounded-lg p-6 space-y-2.5`}>
+              <h3 className="font-serif text-lg sm:text-xl text-oxford font-bold">
+                Minimum Eligibility
+              </h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {course.eligibility}
+              </p>
+            </div>
+          )}
+
+          {highlights.length > 0 && (
+            <div className={`${course.eligibility ? 'md:col-span-7' : 'md:col-span-12'} bg-white border border-gray-200 rounded-lg p-6 space-y-3`}>
+              <h3 className="font-serif text-lg sm:text-xl text-oxford font-bold">
+                Programme Highlights &amp; Core Areas
+              </h3>
+              <ul className="space-y-2">
+                {highlights.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-gray-700 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-cyan-dark shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 3. Curriculum Schemes & Syllabus */}
       <section className="space-y-6 pt-2">
         <div>
           <h2 className="font-serif text-2xl sm:text-3xl text-oxford font-bold tracking-tight">
@@ -123,7 +145,6 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
           >
             {schemes.map((item, idx) => {
               const displayYear = item.year.replace('Years 2 - 5', 'Years 2-5');
-              const description = getStageDescription(item.year, idx, `${course.level || ''} ${course.title || ''} ${course.id || ''}`);
 
               return (
                 <div
@@ -131,26 +152,17 @@ export default function CourseCard({ course, heroImage }: CourseCardProps) {
                   className="bg-white border border-gray-200 rounded-lg p-6 sm:p-7 flex flex-col justify-between space-y-6 hover:shadow-xs transition-shadow duration-200"
                 >
                   <div className="space-y-2">
-                    {/* Title */}
                     <h3 className="font-serif text-lg sm:text-xl text-gray-900 font-normal">
                       {displayYear}
                     </h3>
-
-                    {/* One line of description if available */}
-                    {description && (
-                      <p className="text-sm text-gray-600 leading-relaxed pt-1">
-                        {description}
-                      </p>
-                    )}
                   </div>
 
-                  {/* Regulation Link as simple outlined button */}
                   <div className="pt-2">
                     <a
                       href={item.pdfUrl || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#002147] border border-[#002147] rounded-lg hover:bg-[#002147] hover:text-white transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#002147] focus-visible:ring-offset-2"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-oxford border border-oxford rounded-lg hover:bg-oxford hover:text-white transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-oxford focus-visible:ring-offset-2"
                     >
                       <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{item.scheme || 'View Syllabus'}</span>

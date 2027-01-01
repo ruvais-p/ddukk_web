@@ -1,5 +1,5 @@
 # ==============================================================================
-# Production Dockerfile for Physics Department Web Portal (Next.js + Prisma)
+# Production Dockerfile for DDU Kaushal Kendra (DDUKK) Web Portal (Next.js + Prisma)
 # ==============================================================================
 
 # Base image with Node.js and system dependencies

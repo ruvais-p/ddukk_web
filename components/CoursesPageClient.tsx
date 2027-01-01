@@ -7,7 +7,16 @@ import { getCourseNavInfo, getCourseOrderFallback } from '@/lib/nav-programmes';
 import { BookOpen } from 'lucide-react';
 
 const programmeLabels: Record<string, string> = {
-  PhD: 'Ph.D.', 'Integrated MSc': 'Integrated M.Sc.', MSc: 'M.Sc.', MTech: 'M.Tech.', Diploma: 'PG Diploma',
+  'B.Voc. (Honours)': 'B.Voc. (Honours)',
+  'B.Voc.': 'B.Voc.',
+  BVoc: 'B.Voc.',
+  'M.Voc.': 'M.Voc.',
+  MVoc: 'M.Voc.',
+  PhD: 'Ph.D.',
+  'Integrated MSc': 'Integrated M.Sc.',
+  MSc: 'M.Sc.',
+  MTech: 'M.Tech.',
+  Diploma: 'PG Diploma',
 };
 
 interface CoursesPageClientProps {

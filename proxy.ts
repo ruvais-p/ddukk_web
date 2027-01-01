@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const JWT_ISSUER = 'physics-department-web';
-const JWT_AUDIENCE = 'physics-department-dashboard';
+const JWT_ISSUER = 'ddukk-web';
+const JWT_AUDIENCE = 'ddukk-dashboard';
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;

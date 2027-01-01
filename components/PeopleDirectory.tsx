@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
+import { facultyEmails, facultyList } from '@/lib/ddu-content';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import type { FacultyMember, Scholar, StaffMember } from '@/lib/data';
@@ -22,7 +24,8 @@ export default function PeopleDirectory({ faculty = [], scholars = [], staffList
   const teachers = faculty.filter(match);
   const students = scholars.filter(match);
   const staff = staffList.filter(match);
-  const count = teachers.length + students.length + staff.length;
+  const directory = !faculty.length && (!section || section === 'faculty') ? facultyList.filter(([id,name])=>(name + (id==='director'?' Director':' Assistant Professor')).toLowerCase().includes(term)) : [];
+  const count = directory.length + teachers.length + students.length + staff.length;
   const preview = !section && !term ? 3 : undefined;
 
   return (
@@ -38,6 +41,7 @@ export default function PeopleDirectory({ faculty = [], scholars = [], staffList
         </label>
       </div>
       <div className="space-y-14">
+        {directory.length > 0 && <div className="wrap ddu-cards directory">{directory.map(([id,name])=><div key={id}><a href={id==='director'?'/department#director':'https://kaushalkendra.cusat.ac.in/'+(['vinu','smitha'].includes(id)?id:'faculties')+'.html'}><Image alt="" src={'/ddu/'+id+'.webp'} width={320} height={320}/><small>{id==='director'?'Director':'Assistant Professor'}</small><h3>{name} ↗</h3></a><a className="block mt-2 text-sm break-all" href={'mailto:'+facultyEmails[id]}>{facultyEmails[id]}</a></div>)}</div>}
         {count === 0 && <p className="wrap text-center py-12" role="status">{term ? 'No matches. Try a different name.' : 'No profiles available yet.'}</p>}
         {teachers.length > 0 && <FacultyDirectorySections faculty={teachers} previewLimit={preview} />}
         {students.length > 0 && <ScholarsDirectorySection scholars={students} previewLimit={preview} />}

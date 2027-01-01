@@ -155,7 +155,7 @@ export async function POST(request: Request) {
         data: {
           title,
           description,
-          image: imagePath || '/eventssss.jpg',
+          image: imagePath || '/ddu/hall.webp',
           startDate: eventStartDate,
           endDate: eventEndDate,
           venue,

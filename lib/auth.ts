@@ -12,8 +12,8 @@ export type AuthPayload = JWTPayload & {
   credentialVersion: string;
 };
 
-const JWT_ISSUER = 'physics-department-web';
-const JWT_AUDIENCE = 'physics-department-dashboard';
+const JWT_ISSUER = 'ddukk-web';
+const JWT_AUDIENCE = 'ddukk-dashboard';
 
 function credentialVersion(passwordHash: string) {
   return createHash('sha256').update(passwordHash).digest('base64url').slice(0, 22);

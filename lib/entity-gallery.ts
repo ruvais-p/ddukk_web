@@ -7,7 +7,7 @@ import { deleteUploadedFile } from '@/lib/file-security';
 import { sanitizeWebUrl } from '@/lib/url-security';
 import { revalidatePublicPages } from '@/lib/public-cache';
 
-export type GalleryEntityType = 'research' | 'facilities' | 'centres';
+export type GalleryEntityType = 'research' | 'facilities' | 'centres' | 'clubs';
 
 export interface EntityGalleryRecord {
   id: number;
@@ -18,7 +18,8 @@ export interface EntityGalleryRecord {
   createdAt: Date;
 }
 
-const MAX_PHOTOS = 5;
+const DEFAULT_MAX_PHOTOS = 5;
+const CLUB_MAX_PHOTOS = 20;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 interface RawImageRow {
@@ -30,6 +31,7 @@ interface RawImageRow {
   labId?: string;
   facilityId?: string;
   centreId?: string;
+  clubId?: string;
 }
 
 interface ImageItemInput {
@@ -42,6 +44,7 @@ interface EntityConfig {
   label: string;
   uploadSubdir: string;
   filenamePrefix: string;
+  maxPhotos: number;
   exists: (id: string) => Promise<boolean>;
   list: (id: string) => Promise<RawImageRow[]>;
   getLastSortOrder: (id: string) => Promise<number>;
@@ -57,7 +60,7 @@ interface EntityConfig {
 function toRecord(row: RawImageRow): EntityGalleryRecord {
   return {
     id: row.id,
-    entityId: row.labId ?? row.facilityId ?? row.centreId ?? '',
+    entityId: row.labId ?? row.facilityId ?? row.centreId ?? row.clubId ?? '',
     imagePath: row.imagePath,
     sortOrder: row.sortOrder,
     caption: row.caption,
@@ -100,6 +103,7 @@ function getConfig(type: GalleryEntityType): EntityConfig {
         label: 'Research laboratory',
         uploadSubdir: 'research-labs',
         filenamePrefix: 'lab_gallery',
+        maxPhotos: DEFAULT_MAX_PHOTOS,
         exists: async (id) =>
           Boolean(await prisma.researchLab.findUnique({ where: { id }, select: { id: true } })),
         list: (id) =>
@@ -129,6 +133,7 @@ function getConfig(type: GalleryEntityType): EntityConfig {
         label: 'Facility',
         uploadSubdir: 'facilities',
         filenamePrefix: 'facility_gallery',
+        maxPhotos: DEFAULT_MAX_PHOTOS,
         exists: async (id) =>
           Boolean(await prisma.facility.findUnique({ where: { id }, select: { id: true } })),
         list: (id) =>
@@ -161,6 +166,7 @@ function getConfig(type: GalleryEntityType): EntityConfig {
         label: 'Associated centre',
         uploadSubdir: 'centres',
         filenamePrefix: 'centre_gallery',
+        maxPhotos: DEFAULT_MAX_PHOTOS,
         exists: async (id) =>
           Boolean(await prisma.associatedCentre.findUnique({ where: { id }, select: { id: true } })),
         list: (id) =>
@@ -187,6 +193,39 @@ function getConfig(type: GalleryEntityType): EntityConfig {
           prisma.associatedCentreImage.update({ where: { id: imageId }, data }),
         deleteById: async (imageId) => {
           await prisma.associatedCentreImage.delete({ where: { id: imageId } });
+        },
+      };
+
+    case 'clubs':
+      return {
+        label: 'Club',
+        uploadSubdir: 'clubs',
+        filenamePrefix: 'club_gallery',
+        maxPhotos: CLUB_MAX_PHOTOS,
+        exists: async (id) =>
+          Boolean(await prisma.club.findUnique({ where: { id }, select: { id: true } })),
+        list: (id) =>
+          prisma.clubImage.findMany({
+            where: { clubId: id },
+            orderBy: { sortOrder: 'asc' },
+          }),
+        getLastSortOrder: async (id) =>
+          (
+            await prisma.clubImage.findFirst({
+              where: { clubId: id },
+              orderBy: { sortOrder: 'desc' },
+              select: { sortOrder: true },
+            })
+          )?.sortOrder ?? 0,
+        createMany: (id, items) =>
+          prisma.$transaction(
+            items.map((item) => prisma.clubImage.create({ data: { clubId: id, ...item } }))
+          ),
+        findById: (imageId) => prisma.clubImage.findUnique({ where: { id: imageId } }),
+        updateById: (imageId, data) =>
+          prisma.clubImage.update({ where: { id: imageId }, data }),
+        deleteById: async (imageId) => {
+          await prisma.clubImage.delete({ where: { id: imageId } });
         },
       };
   }
@@ -235,10 +274,10 @@ export async function handlePostEntityImages(
       ].filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
       const rawCaptions = [...formData.getAll('captions'), ...formData.getAll('captions[]')];
 
-      if (currentCount + files.length + urls.length > MAX_PHOTOS) {
+      if (currentCount + files.length + urls.length > config.maxPhotos) {
         return NextResponse.json(
           {
-            error: `Gallery limit exceeded! Maximum ${MAX_PHOTOS} photos allowed. Currently has ${currentCount} photo(s).`,
+            error: `Gallery limit exceeded! Maximum ${config.maxPhotos} photos allowed. Currently has ${currentCount} photo(s).`,
           },
           { status: 400 }
         );
@@ -282,10 +321,10 @@ export async function handlePostEntityImages(
         : [];
       const bodyCaptions: unknown[] = Array.isArray(body.captions) ? body.captions : [];
 
-      if (currentCount + urls.length > MAX_PHOTOS) {
+      if (currentCount + urls.length > config.maxPhotos) {
         return NextResponse.json(
           {
-            error: `Gallery limit exceeded! Maximum ${MAX_PHOTOS} photos allowed. Currently has ${currentCount} photo(s).`,
+            error: `Gallery limit exceeded! Maximum ${config.maxPhotos} photos allowed. Currently has ${currentCount} photo(s).`,
           },
           { status: 400 }
         );

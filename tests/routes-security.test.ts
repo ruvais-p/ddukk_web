@@ -31,7 +31,7 @@ test('protected API handlers reject anonymous callers independently of proxy mid
   const apiRoot = path.resolve('app/api');
   let checked = 0;
   for (const file of await routeFiles(apiRoot)) {
-    const route = path.relative(apiRoot, file).replace(/\/route\.ts$/, '');
+    const route = path.relative(apiRoot, file).replace(/\\/g, '/').replace(/\/route\.ts$/, '');
     if (['auth/login', 'auth/logout', 'contact'].includes(route)) continue;
     const handlers = await import(pathToFileURL(file).href) as Record<string, Handler>;
     for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
@@ -39,7 +39,7 @@ test('protected API handlers reject anonymous callers independently of proxy mid
       const privateGet = /^(admin\/|faculty\/|auth\/me$|cms\/(about|hero|page-heroes)(\/|$))/.test(route);
       if (method === 'GET' && !privateGet) continue;
       const response = await withCookies('', () => handlers[method](
-        new Request(`https://physics.example/api/${route}`, { method }),
+        new Request(`https://ddukk.example/api/${route}`, { method }),
         { params: Promise.resolve({ id: 'test', studentId: 'test', publicationId: 'test', projectId: 'test', pageKey: 'about', imageId: 'test' }) },
       ));
       assert.equal(response.status, 401, `${method} ${route}`);
@@ -57,13 +57,13 @@ test('faculty credentials cannot invoke any administrator mutation', async () =>
     const apiRoot = path.resolve('app/api');
     let checked = 0;
     for (const file of await routeFiles(apiRoot)) {
-      const route = path.relative(apiRoot, file).replace(/\/route\.ts$/, '');
+      const route = path.relative(apiRoot, file).replace(/\\/g, '/').replace(/\/route\.ts$/, '');
       if (/^(faculty|auth|public)\//.test(route) || route === 'contact') continue;
       const handlers = await import(pathToFileURL(file).href) as Record<string, Handler>;
       for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
         if (!handlers[method]) continue;
         const response = await withCookies(`auth_token=${token}; faculty_token=${token}`, () => handlers[method](
-          new Request(`https://physics.example/api/${route}`, { method }),
+          new Request(`https://ddukk.example/api/${route}`, { method }),
           { params: Promise.resolve({ id: 'test', studentId: 'test', publicationId: 'test', projectId: 'test', pageKey: 'about', imageId: 'test' }) },
         ));
         assert.equal(response.status, 401, `${method} ${route}`);
@@ -90,7 +90,7 @@ test('faculty administration responses omit password hashes at the query boundar
   try {
     const token = await signAdminToken({ id: 'admin', email: 'admin@example.edu', name: 'Admin' }, 'admin-hash');
     const { GET } = await import('../app/api/admin/faculty/[id]/route');
-    const response = await withCookies(`auth_token=${token}`, () => GET(new Request('https://physics.example/api/admin/faculty/test'), {
+    const response = await withCookies(`auth_token=${token}`, () => GET(new Request('https://ddukk.example/api/admin/faculty/test'), {
       params: Promise.resolve({ id: 'test' }),
     }));
     assert.equal(response.status, 200);

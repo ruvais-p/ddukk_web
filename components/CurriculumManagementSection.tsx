@@ -56,6 +56,7 @@ interface CourseItem {
   code?: string;
   level: string;
   duration: string;
+  intake?: number;
   eligibility?: string;
   description: string;
   highlights?: string[];
@@ -73,10 +74,12 @@ export default function CurriculumManagementSection() {
   const [courseFormData, setCourseFormData] = useState({
     id: '',
     title: '',
-    level: 'MSc',
+    level: 'M.Voc.',
     duration: '',
+    intake: 40,
     eligibility: '',
     description: '',
+    highlightsText: '',
     sortOrder: 1,
   });
   const [savingCourse, setSavingCourse] = useState(false);
@@ -144,10 +147,12 @@ export default function CurriculumManagementSection() {
     setCourseFormData({
       id: '',
       title: '',
-      level: 'MSc',
+      level: 'M.Voc.',
       duration: '2 Years (4 Semesters)',
+      intake: 40,
       eligibility: '',
       description: '',
+      highlightsText: '',
       sortOrder: courses.length + 1,
     });
     setIsCourseModalOpen(true);
@@ -159,10 +164,12 @@ export default function CurriculumManagementSection() {
     setCourseFormData({
       id: course.id,
       title: course.title,
-      level: course.level || 'MSc',
+      level: course.level || 'M.Voc.',
       duration: course.duration,
+      intake: course.intake ?? 0,
       eligibility: course.eligibility || '',
       description: course.description || '',
+      highlightsText: (course.highlights || []).join('\n'),
       sortOrder: course.sortOrder || (courses.findIndex((c) => c.id === course.id) + 1),
     });
     setIsCourseModalOpen(true);
@@ -173,7 +180,7 @@ export default function CurriculumManagementSection() {
     setCourseError(null);
 
     if (!courseFormData.title.trim()) {
-      setCourseError('Course Title is required (e.g. Master of Science in Physics)');
+      setCourseError('Course Title is required (e.g. M.Voc. Software Application Development)');
       return;
     }
     if (!courseFormData.duration.trim()) {
@@ -200,8 +207,13 @@ export default function CurriculumManagementSection() {
           title: courseFormData.title.trim(),
           level: courseFormData.level.trim(),
           duration: courseFormData.duration.trim(),
+          intake: Number(courseFormData.intake) || 0,
           eligibility: courseFormData.eligibility.trim(),
           description: courseFormData.description.trim(),
+          highlights: courseFormData.highlightsText
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean),
           sortOrder: courseFormData.sortOrder,
         }),
       });
@@ -218,7 +230,7 @@ export default function CurriculumManagementSection() {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('courses-updated'));
         try {
-          localStorage.setItem('physics_courses_updated', Date.now().toString());
+          localStorage.setItem('ddukk_courses_updated', Date.now().toString());
         } catch {}
       }
       await fetchCoursesAndSchemes();
@@ -302,7 +314,7 @@ export default function CurriculumManagementSection() {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('courses-updated'));
         try {
-          localStorage.setItem('physics_courses_updated', Date.now().toString());
+          localStorage.setItem('ddukk_courses_updated', Date.now().toString());
         } catch {}
       }
       await fetchCoursesAndSchemes();
@@ -328,7 +340,7 @@ export default function CurriculumManagementSection() {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('courses-updated'));
           try {
-            localStorage.setItem('physics_courses_updated', Date.now().toString());
+            localStorage.setItem('ddukk_courses_updated', Date.now().toString());
           } catch {}
         }
         await fetchCoursesAndSchemes();
@@ -458,28 +470,28 @@ export default function CurriculumManagementSection() {
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Top Header Card / Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-            <BookOpen className="w-7 h-7 text-oxford" />
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <BookOpen className="w-6 h-6 text-oxford" />
             <span>Academic Courses & Curriculum</span>
-            <Badge variant="outline" className="ml-2 font-mono text-xs border-oxford text-oxford">
+            <Badge variant="outline" className="ml-1 font-mono text-xs border-oxford text-oxford">
               {courses.length} Courses
             </Badge>
           </h2>
-          <p className="text-slate-600 text-base mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Add and edit course titles, descriptions, eligibility criteria, and upload official syllabus & regulation PDFs.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             variant="outline"
             size="icon"
             onClick={fetchCoursesAndSchemes}
-            className="h-11 w-11 text-slate-700 hover:text-slate-950"
+            className="h-10 w-10 text-slate-700 hover:text-slate-950"
             title="Refresh List"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -487,7 +499,7 @@ export default function CurriculumManagementSection() {
           <Button
             variant="outline"
             onClick={openReorderModal}
-            className="flex items-center gap-2 py-3 px-4 font-semibold rounded-xl border-slate-300 text-slate-800 hover:bg-slate-100 transition-all text-sm cursor-pointer shadow-2xs"
+            className="flex items-center gap-2 h-10 px-4 font-semibold rounded-xl border-slate-300 text-slate-800 hover:bg-slate-100 transition-all text-sm cursor-pointer shadow-2xs"
             title="Set programme sequence"
           >
             <ArrowUpDown className="w-4 h-4 text-cyan-600" />
@@ -496,7 +508,7 @@ export default function CurriculumManagementSection() {
           <Button
             variant="default"
             onClick={openAddCourseModal}
-            className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+            className="flex items-center gap-2 h-10 px-4 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Course</span>
@@ -547,11 +559,16 @@ export default function CurriculumManagementSection() {
                   {currentCourse.level}
                 </Badge>
               </div>
-              <div className="flex items-center gap-4 text-xs sm:text-sm font-medium text-slate-500 pt-1">
+              <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-slate-500 pt-1">
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-cyan-600" />
                   <span>Duration: {currentCourse.duration}</span>
                 </span>
+                {typeof currentCourse.intake === 'number' && currentCourse.intake > 0 && (
+                  <span className="text-slate-600 font-semibold">
+                    Intake: {currentCourse.intake} seats
+                  </span>
+                )}
                 <span className="flex items-center gap-1 font-mono text-xs text-slate-400">
                   ID: {currentCourse.id}
                 </span>
@@ -602,6 +619,20 @@ export default function CurriculumManagementSection() {
               <p className="text-slate-700 text-sm sm:text-base leading-relaxed bg-amber-50/40 p-4 rounded-xl border border-amber-200/50">
                 {currentCourse.eligibility}
               </p>
+            </div>
+          )}
+
+          {/* Programme Highlights */}
+          {currentCourse.highlights && currentCourse.highlights.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
+                Programme Highlights &amp; Core Areas
+              </h3>
+              <ul className="space-y-1.5 bg-slate-50/70 p-4 rounded-xl border border-slate-100 text-sm text-slate-700 list-disc pl-5">
+                {currentCourse.highlights.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
@@ -750,7 +781,7 @@ export default function CurriculumManagementSection() {
               <label className="text-sm font-bold text-slate-800">Course Title *</label>
               <Input
                 type="text"
-                placeholder="e.g. Master of Science (M.Sc.) in Physics"
+                placeholder="e.g. M.Voc. Software Application Development"
                 value={courseFormData.title}
                 onChange={(e) => setCourseFormData({ ...courseFormData, title: e.target.value })}
                 className="w-full text-base font-serif"
@@ -767,12 +798,19 @@ export default function CurriculumManagementSection() {
                   onChange={(e) => setCourseFormData({ ...courseFormData, level: e.target.value })}
                   className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm font-sans bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 >
-                  <option value="MSc">MSc (Postgraduate)</option>
+                  <option value="B.Voc. (Honours)">B.Voc. (Honours)</option>
+                  <option value="B.Voc.">B.Voc. (Undergraduate)</option>
+                  <option value="M.Voc.">M.Voc. (Postgraduate)</option>
                   <option value="PhD">PhD (Doctoral)</option>
+                  <option value="MSc">MSc (Postgraduate)</option>
                   <option value="Integrated">Integrated MSc</option>
                   <option value="BSc">BSc (Undergraduate)</option>
                   <option value="MTech">MTech</option>
                   <option value="Diploma">Diploma / Certificate</option>
+                  {courseFormData.level &&
+                    !['B.Voc. (Honours)', 'B.Voc.', 'M.Voc.', 'PhD', 'MSc', 'Integrated', 'BSc', 'MTech', 'Diploma'].includes(courseFormData.level) && (
+                      <option value={courseFormData.level}>{courseFormData.level}</option>
+                    )}
                 </select>
               </div>
 
@@ -787,6 +825,19 @@ export default function CurriculumManagementSection() {
                   required
                 />
               </div>
+            </div>
+
+            {/* Intake Seats */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-bold text-slate-800">Intake / Seats (Optional)</label>
+              <Input
+                type="number"
+                min={0}
+                placeholder="e.g. 40"
+                value={courseFormData.intake}
+                onChange={(e) => setCourseFormData({ ...courseFormData, intake: parseInt(e.target.value, 10) || 0 })}
+                className="w-full text-sm font-mono"
+              />
             </div>
 
             {/* Course Description */}
@@ -807,9 +858,21 @@ export default function CurriculumManagementSection() {
               <label className="text-sm font-bold text-slate-800">Minimum Eligibility Criteria (Optional)</label>
               <textarea
                 rows={3}
-                placeholder="e.g. B.Sc. Degree in Physics with Mathematics with minimum 55% marks..."
+                placeholder="e.g. Bachelor's degree in Computer Science, IT, Electronics or relevant B.Voc. with 50% marks..."
                 value={courseFormData.eligibility}
                 onChange={(e) => setCourseFormData({ ...courseFormData, eligibility: e.target.value })}
+                className="w-full text-sm p-3.5 rounded-xl border border-slate-200 font-sans focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+
+            {/* Programme Highlights */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-bold text-slate-800">Highlights &amp; Core Areas (One per line, Optional)</label>
+              <textarea
+                rows={4}
+                placeholder="Full Stack Web Development (MEAN & MERN)&#10;Mobile Application Development (Android & iOS)&#10;Industry Internship & Capstone Project"
+                value={courseFormData.highlightsText}
+                onChange={(e) => setCourseFormData({ ...courseFormData, highlightsText: e.target.value })}
                 className="w-full text-sm p-3.5 rounded-xl border border-slate-200 font-sans focus:outline-none focus:ring-2 focus:ring-cyan-500"
               />
             </div>

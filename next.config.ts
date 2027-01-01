@@ -29,6 +29,25 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      ...['research', 'projects', 'journals'].map(section => ({
+        source: '/' + section + '/:path*',
+        destination: '/',
+        permanent: false,
+      })),
+      {
+        source: '/entrepreneurship',
+        destination: '/clubs/kaushal-ideate',
+        permanent: true,
+      },
+      {
+        source: '/nss',
+        destination: '/clubs/nss-unit-11',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

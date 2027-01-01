@@ -3,6 +3,7 @@
 import Image from 'next/image';
 
 import { useCallback, useState, useEffect } from 'react';
+import { useImageCrop } from '@/components/ImageCropProvider';
 import {
   X,
   User,
@@ -202,6 +203,7 @@ export default function AdminFacultyFullManageModal({
   onFacultyUpdated,
   initialTab = 'account',
 }: AdminFacultyFullManageModalProps) {
+  const { cropImage } = useImageCrop();
   const [activeTab, setActiveTab] = useState<FacultyManageTab>(initialTab);
   const [loading, setLoading] = useState(true);
 
@@ -336,7 +338,7 @@ export default function AdminFacultyFullManageModal({
       setName(data.name || '');
       setEmail(data.email || '');
       setDesignation(data.designation || 'Faculty Member');
-      setDepartment(data.department || 'Department of Physics');
+      setDepartment(data.department || 'DDU Kaushal Kendra');
       setQualification(data.qualification || '');
       setRoom(data.room || '');
       setPhone(data.phone || data.profile?.phone || '');
@@ -827,10 +829,10 @@ export default function AdminFacultyFullManageModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn overflow-y-auto">
-      <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-[95vw] max-w-4xl h-[82vh] min-h-[540px] max-h-[760px] shadow-2xl overflow-hidden flex flex-col text-slate-900">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="shrink-0 px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
               <User className="w-5 h-5" />
@@ -852,7 +854,7 @@ export default function AdminFacultyFullManageModal({
         </div>
 
         {/* Tab Navigation */}
-        <div className="px-6 pt-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto text-xs font-semibold">
+        <div className="shrink-0 px-6 pt-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-semibold [&>button]:whitespace-nowrap [&>button]:shrink-0">
           <button
             onClick={() => setActiveTab('account')}
             className={`px-3.5 py-2 rounded-t-xl border-b-2 transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -933,7 +935,7 @@ export default function AdminFacultyFullManageModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+        <div className="p-6 overflow-y-auto no-scrollbar flex-1 space-y-6">
           {loading ? (
             <div className="py-20 text-center text-slate-400 flex flex-col items-center gap-3">
               <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
@@ -1034,7 +1036,7 @@ export default function AdminFacultyFullManageModal({
                         type="text"
                         value={qualification}
                         onChange={(e) => setQualification(e.target.value)}
-                        placeholder="e.g. Ph.D. in Physics"
+                        placeholder="e.g. "
                         className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
@@ -1293,11 +1295,14 @@ export default function AdminFacultyFullManageModal({
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
+                          e.target.value = '';
                           if (file) {
-                            setSelectedImageFile(file);
-                            setImagePreviewUrl(URL.createObjectURL(file));
+                            const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Faculty Photo' });
+                            if (!cropped) return;
+                            setSelectedImageFile(cropped);
+                            setImagePreviewUrl(URL.createObjectURL(cropped));
                           }
                         }}
                         className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100 cursor-pointer"
@@ -1706,8 +1711,8 @@ export default function AdminFacultyFullManageModal({
       {/* Nested Add/Edit Student Popup Modal */}
       {isStudentModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-[92vw] max-w-xl h-[78vh] min-h-[480px] max-h-[680px] p-6 shadow-2xl flex flex-col overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
               <h3 className="text-sm font-bold text-slate-900">
                 {editingStudent ? 'Edit Student Record' : 'Add Guided Student'}
               </h3>
@@ -1717,12 +1722,12 @@ export default function AdminFacultyFullManageModal({
             </div>
 
             {studentError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+              <div className="shrink-0 mb-3 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
                 {studentError}
               </div>
             )}
 
-            <form onSubmit={handleSaveStudent} className="space-y-3">
+            <form onSubmit={handleSaveStudent} className="flex-1 overflow-y-auto no-scrollbar pr-1 space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Student Name</label>
                 <input
@@ -1741,7 +1746,7 @@ export default function AdminFacultyFullManageModal({
                   rows={3}
                   value={studentDescription}
                   onChange={(e) => setStudentDescription(e.target.value)}
-                  placeholder="e.g. Ph.D. Scholar working on Quantum Photonics..."
+                  placeholder="e.g. Project Scholar in Applied Data Science..."
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -1764,11 +1769,14 @@ export default function AdminFacultyFullManageModal({
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = '';
                     if (file) {
-                      setSelectedStudentImageFile(file);
-                      setStudentImagePreviewUrl(URL.createObjectURL(file));
+                      const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Scholar Photo' });
+                      if (!cropped) return;
+                      setSelectedStudentImageFile(cropped);
+                      setStudentImagePreviewUrl(URL.createObjectURL(cropped));
                     }
                   }}
                   className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100 cursor-pointer"
@@ -1803,8 +1811,8 @@ export default function AdminFacultyFullManageModal({
       {/* Nested Add/Edit Research Project Popup Modal */}
       {isProjectModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-[92vw] max-w-xl h-[78vh] min-h-[480px] max-h-[680px] p-6 shadow-2xl flex flex-col overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
               <h3 className="text-sm font-bold text-slate-900">
                 {editingProject ? 'Edit Research Project' : 'Add Research Project'}
               </h3>
@@ -1814,12 +1822,12 @@ export default function AdminFacultyFullManageModal({
             </div>
 
             {projectError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+              <div className="shrink-0 mb-3 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
                 {projectError}
               </div>
             )}
 
-            <form onSubmit={handleSaveProject} className="space-y-3">
+            <form onSubmit={handleSaveProject} className="flex-1 overflow-y-auto no-scrollbar pr-1 space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Project Title *</label>
                 <input
@@ -1827,7 +1835,7 @@ export default function AdminFacultyFullManageModal({
                   required
                   value={projectTitle}
                   onChange={(e) => setProjectTitle(e.target.value)}
-                  placeholder="e.g. Investigation of High-Tc Superconductors"
+                  placeholder="e.g. Applied Machine Learning for Enterprise Analytics"
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -1850,7 +1858,7 @@ export default function AdminFacultyFullManageModal({
                     type="text"
                     value={projectAgency}
                     onChange={(e) => setProjectAgency(e.target.value)}
-                    placeholder="e.g. DST-SERB, ISRO, CSIR"
+                    placeholder="e.g. UGC, MeitY, KSCSTE"
                     className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
@@ -2015,8 +2023,8 @@ export default function AdminFacultyFullManageModal({
       {/* Nested Add/Edit Publication Popup Modal */}
       {isPublicationModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div className="bg-surface-canvas border border-slate-200 rounded-2xl w-[92vw] max-w-xl h-[78vh] min-h-[480px] max-h-[680px] p-6 shadow-2xl flex flex-col overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
               <h3 className="text-sm font-bold text-slate-900">
                 {editingPublication ? 'Edit Publication' : 'Add Publication'}
               </h3>
@@ -2026,12 +2034,12 @@ export default function AdminFacultyFullManageModal({
             </div>
 
             {publicationError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+              <div className="shrink-0 mb-3 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
                 {publicationError}
               </div>
             )}
 
-            <form onSubmit={handleSavePublication} className="space-y-3">
+            <form onSubmit={handleSavePublication} className="flex-1 overflow-y-auto no-scrollbar pr-1 space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Publication Title *</label>
                 <input
@@ -2039,7 +2047,7 @@ export default function AdminFacultyFullManageModal({
                   required
                   value={publicationTitle}
                   onChange={(e) => setPublicationTitle(e.target.value)}
-                  placeholder="e.g. Quantum Transport in Nanostructure Arrays"
+                  placeholder="e.g. Predictive Analytics Frameworks for Financial Systems"
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -2050,7 +2058,7 @@ export default function AdminFacultyFullManageModal({
                   type="text"
                   value={publicationJournal}
                   onChange={(e) => setPublicationJournal(e.target.value)}
-                  placeholder="e.g. Physical Review B, ACS Nano, Springer"
+                  placeholder="e.g. IEEE Access, Journal of Data Science, Springer"
                   className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -2112,7 +2120,7 @@ export default function AdminFacultyFullManageModal({
                     type="text"
                     value={publicationDoi}
                     onChange={(e) => setPublicationDoi(e.target.value)}
-                    placeholder="10.1016/j.physletb..."
+                    placeholder="10.1109/ACCESS..."
                     className="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>

@@ -136,8 +136,8 @@ model Faculty {
   password           String
   mustChangePassword Boolean              @default(true)
   designation        String?              @default("Faculty Member")
-  department         String?              @default("Department of Physics")
-  qualification      String?              @default("Ph.D. in Physics")
+  department         String?              @default("DDU Kaushal Kendra, CUSAT")
+  qualification      String?              @default("")
   room               String?              @default("Department Building")
   phone              String?
   bio                String?
@@ -153,10 +153,31 @@ model Faculty {
   researchLabs       ResearchLab[]        @relation("FacultyResearchLabs")
   facilities         Facility[]           @relation("FacultyFacilities")
   associatedCentres  AssociatedCentre[]   @relation("FacultyAssociatedCentres")
+  clubs              Club[]               @relation("FacultyClubs")
+  posts              FacultyPost[]
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
 
   @@index([isActive, isRetired, sortOrder, createdAt])
+}
+
+model FacultyPost {
+  id                 String   @id @default(uuid())
+  facultyId          String
+  faculty            Faculty  @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  postUrl            String
+  platform           String   @default("External Link")
+  siteName           String?
+  previewTitle       String?
+  previewDescription String?  @db.Text
+  previewImage       String?
+  caption            String?  @db.Text
+  isVisible          Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([facultyId, isVisible, sortOrder, createdAt(sort: Desc)])
 }
 
 model FacultyProject {
@@ -438,4 +459,102 @@ model AlumniSponsoredProgram {
 
   @@index([nature, isRecurring, sortOrder, createdAt(sort: Desc)])
   @@map("alumni_sponsored_programs")
+}
+
+model Club {
+  id               String      @id @default(uuid())
+  slug             String      @unique
+  name             String
+  tagline          String?
+  category         String?     @default("Student Club")
+  description      String      @db.Text
+  image            String?
+  coordinatorName  String?     @map("coordinator_name")
+  coordinatorEmail String?     @map("coordinator_email")
+  joinLink         String?     @map("join_link")
+  isActive         Boolean     @default(true) @map("is_active")
+  sortOrder        Int         @default(0) @map("sort_order")
+  faculties        Faculty[]   @relation("FacultyClubs")
+  images           ClubImage[]
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder, createdAt(sort: Desc)])
+  @@map("clubs")
+}
+
+model ClubImage {
+  id        Int      @id @default(autoincrement())
+  clubId    String   @map("club_id")
+  imagePath String   @map("image_path")
+  sortOrder Int      @default(0) @map("sort_order")
+  caption   String?  @map("caption")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@index([clubId, sortOrder])
+  @@map("club_images")
+}
+
+model GalleryAlbum {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  name        String
+  description String?        @db.Text
+  sortOrder   Int            @default(0) @map("sort_order")
+  isActive    Boolean        @default(true) @map("is_active")
+  images      GalleryImage[]
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder, createdAt])
+  @@map("gallery_albums")
+}
+
+model GalleryImage {
+  id        Int          @id @default(autoincrement())
+  albumId   String       @map("album_id")
+  imagePath String       @map("image_path")
+  caption   String?
+  sortOrder Int          @default(0) @map("sort_order")
+  isVisible Boolean      @default(true) @map("is_visible")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  album GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, isVisible, sortOrder])
+  @@map("gallery_images")
+}
+
+model PlacementRecruiter {
+  id         Int      @id @default(autoincrement())
+  name       String
+  logoPath   String   @map("logo_path")
+  websiteUrl String?  @map("website_url")
+  sortOrder  Int      @default(0) @map("sort_order")
+  isVisible  Boolean  @default(true) @map("is_visible")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([isVisible, sortOrder])
+  @@map("placement_recruiters")
+}
+
+model PlacementItem {
+  id           Int      @id @default(autoincrement())
+  type         String
+  title        String
+  subtitle     String?
+  batch        String?
+  filePath     String   @map("file_path")
+  contactEmail String?  @map("contact_email")
+  sortOrder    Int      @default(0) @map("sort_order")
+  isVisible    Boolean  @default(true) @map("is_visible")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([type, isVisible, sortOrder])
+  @@map("placement_items")
 }

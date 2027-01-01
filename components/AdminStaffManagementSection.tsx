@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { usePanelData } from '@/lib/use-panel-data';
+import { useImageCrop } from '@/components/ImageCropProvider';
 import Image from 'next/image';
 import {
   UserPlus,
@@ -47,6 +48,7 @@ export interface StaffItem {
 }
 
 export default function AdminStaffManagementSection() {
+  const { cropImage } = useImageCrop();
   const [staffList, setStaffList] = useState<StaffItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -125,16 +127,15 @@ export default function AdminStaffManagementSection() {
     setIsModalOpen(true);
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) {
-      setImageFile(file);
+      const cropped = await cropImage(file, { aspectRatio: 1, title: 'Crop Staff Photo' });
+      if (!cropped) return;
+      setImageFile(cropped);
       setRemoveCurrentImage(false);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      setImagePreview(URL.createObjectURL(cropped));
     }
   };
 
@@ -237,25 +238,25 @@ export default function AdminStaffManagementSection() {
   });
 
   return (
-    <div className="space-y-10 font-sans animate-fadeIn">
+    <div className="space-y-6 font-sans animate-fadeIn">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
-            <Briefcase className="w-7 h-7 text-oxford" />
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <Briefcase className="w-6 h-6 text-oxford" />
             <span>Office &amp; Administrative Staff</span>
           </h2>
-          <p className="text-slate-600 text-base mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Manage administrative personnel, office superintendents, section officers, and technical assistants.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Button
             variant="outline"
             size="icon"
             onClick={fetchStaff}
-            className="h-11 w-11 text-slate-700 hover:text-slate-950"
+            className="h-10 w-10 text-slate-700 hover:text-slate-950"
             title="Refresh Staff Records"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -264,7 +265,7 @@ export default function AdminStaffManagementSection() {
           <Button
             variant="default"
             onClick={openCreateModal}
-            className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl bg-oxford hover:bg-oxford-dark text-white shadow-xs transition-all text-base cursor-pointer"
+            className="h-10 px-4 flex items-center gap-2 font-semibold rounded-xl bg-oxford hover:bg-oxford-dark text-white shadow-xs transition-all text-sm cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>Add Staff Member</span>
@@ -273,14 +274,14 @@ export default function AdminStaffManagementSection() {
       </div>
 
       {/* Search Bar */}
-      <div className="relative w-full">
-        <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400" />
+      <div className="relative max-w-md w-full">
+        <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
         <Input
           type="text"
           placeholder="Search by staff name, designation, email, or room..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-11 text-base h-12 w-full"
+          className="pl-10 text-sm h-10 w-full"
         />
       </div>
 
@@ -543,7 +544,7 @@ export default function AdminStaffManagementSection() {
                 </label>
                 <Input
                   id="staff-phone"
-                  placeholder="e.g. +91 484 2577404"
+                  placeholder="e.g. +91 484 2862839"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="h-11 text-base"

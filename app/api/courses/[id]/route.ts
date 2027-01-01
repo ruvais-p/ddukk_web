@@ -52,7 +52,12 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { code, title, level, duration, eligibility, description, highlights, sortOrder } = body;
+    const { code, title, level, duration, intake, eligibility, description, highlights, sortOrder } = body;
+
+    const effectiveIntake =
+      intake !== undefined && !isNaN(Number(intake)) && Number(intake) >= 0
+        ? Math.trunc(Number(intake))
+        : existing.intake;
 
     const updatedCourse = await prisma.course.update({
       where: { id },
@@ -61,9 +66,10 @@ export async function PUT(
         title: title !== undefined ? title.trim() : existing.title,
         level: level !== undefined ? level.trim() : existing.level,
         duration: duration !== undefined ? duration.trim() : existing.duration,
+        intake: effectiveIntake,
         eligibility: eligibility !== undefined ? eligibility.trim() : existing.eligibility,
         description: description !== undefined ? description.trim() : existing.description,
-        highlights: Array.isArray(highlights) ? highlights.filter((h: string) => h && h.trim()) : existing.highlights,
+        highlights: Array.isArray(highlights) ? highlights.map((h: string) => String(h).trim()).filter(Boolean) : existing.highlights,
         sortOrder: sortOrder !== undefined && !isNaN(Number(sortOrder)) ? Number(sortOrder) : existing.sortOrder,
       },
       include: {

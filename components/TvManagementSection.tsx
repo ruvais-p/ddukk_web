@@ -224,20 +224,20 @@ export default function TvManagementSection({
   };
 
   return (
-    <div className="space-y-10 font-sans">
+    <div className="space-y-6 font-sans">
       {/* 1. Header / Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 border-b border-slate-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
-            <Tv className="w-8 h-8 text-oxford" />
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <Tv className="w-6 h-6 text-oxford" />
             <span>TV Display & Kiosk Signage</span>
           </h2>
-          <p className="text-slate-600 text-base mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Manage real-time digital signage displayed on lobby Smart TVs, kiosk displays, and seminar screens.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             variant="outline"
             size="icon"
@@ -245,7 +245,7 @@ export default function TvManagementSection({
               setLoading(true);
               fetchData();
             }}
-            className="h-11 w-11 text-slate-700 hover:text-slate-950"
+            className="h-10 w-10 text-slate-700 hover:text-slate-950"
             title="Refresh TV Feed"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -254,7 +254,7 @@ export default function TvManagementSection({
           <Button
             variant="outline"
             onClick={handleCopyLink}
-            className="h-11 px-4 text-slate-700 hover:text-slate-950 font-semibold cursor-pointer rounded-xl flex items-center gap-2"
+            className="h-10 px-4 text-slate-700 hover:text-slate-950 font-semibold cursor-pointer rounded-xl flex items-center gap-2 text-sm"
           >
             {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-slate-500" />}
             <span>{copiedLink ? 'Copied!' : 'Copy TV URL'}</span>
@@ -263,7 +263,7 @@ export default function TvManagementSection({
           <Button
             variant="default"
             asChild
-            className="h-11 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+            className="h-10 px-4 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
           >
             <a
               href="/display"

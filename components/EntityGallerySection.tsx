@@ -14,12 +14,14 @@ import {
   ArrowRight,
   FileImage,
   UploadCloud,
+  Crop,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { useImageCrop } from '@/components/ImageCropProvider';
 
-export type GalleryEntityKind = 'research' | 'facilities' | 'centres';
+export type GalleryEntityKind = 'research' | 'facilities' | 'centres' | 'clubs';
 
 export interface EntityGalleryImage {
   id: number;
@@ -74,23 +76,30 @@ interface EntityGallerySectionProps {
 
 const ENDPOINT_CONFIG: Record<
   GalleryEntityKind,
-  { collectionBase: string; itemBase: string }
+  { collectionBase: string; itemBase: string; maxPhotos: number }
 > = {
   research: {
     collectionBase: '/api/research',
     itemBase: '/api/research-images',
+    maxPhotos: 5,
   },
   facilities: {
     collectionBase: '/api/facilities',
     itemBase: '/api/facility-images',
+    maxPhotos: 5,
   },
   centres: {
     collectionBase: '/api/centres',
     itemBase: '/api/centre-images',
+    maxPhotos: 5,
+  },
+  clubs: {
+    collectionBase: '/api/clubs',
+    itemBase: '/api/club-images',
+    maxPhotos: 20,
   },
 };
 
-const MAX_PHOTOS = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export default function EntityGallerySection({
@@ -102,6 +111,7 @@ export default function EntityGallerySection({
   queuedFiles,
   setQueuedFiles,
 }: EntityGallerySectionProps) {
+  const { cropImage } = useImageCrop();
   const [images, setImages] = useState<EntityGalleryImage[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +130,7 @@ export default function EntityGallerySection({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const endpoints = ENDPOINT_CONFIG[entityType];
+  const maxPhotos = endpoints.maxPhotos;
 
   const fetchGalleryImages = useCallback(async () => {
     if (!entityId) return;
@@ -178,7 +189,7 @@ export default function EntityGallerySection({
     };
   }, [filePreviews]);
 
-  const addFilesToQueue = (newFiles: File[]) => {
+  const addFilesToQueue = async (newFiles: File[]) => {
     setError(null);
     setSuccess(null);
     if (newFiles.length === 0) return;
@@ -203,10 +214,20 @@ export default function EntityGallerySection({
     }
 
     const currentTotalCount = displayedImages.length + activeFiles.length;
-    if (currentTotalCount + validNewFiles.length > MAX_PHOTOS) {
+    if (currentTotalCount + validNewFiles.length > maxPhotos) {
       setError(
-        `Cannot add ${validNewFiles.length} photo(s). Maximum limit of ${MAX_PHOTOS} photos reached (currently ${displayedImages.length} uploaded + ${activeFiles.length} queued).`
+        `Cannot add ${validNewFiles.length} photo(s). Maximum limit of ${maxPhotos} photos reached (currently ${displayedImages.length} uploaded + ${activeFiles.length} queued).`
       );
+      return;
+    }
+
+    if (validNewFiles.length === 1) {
+      const cropped = await cropImage(validNewFiles[0], {
+        aspectRatio: 4 / 3,
+        title: 'Crop Gallery Photo',
+      });
+      if (!cropped) return;
+      updateFiles((prev) => [...prev, { file: cropped, caption: '' }]);
       return;
     }
 
@@ -214,6 +235,17 @@ export default function EntityGallerySection({
       ...prev,
       ...validNewFiles.map((file) => ({ file, caption: '' })),
     ]);
+  };
+
+  const handleCropQueuedFile = async (index: number) => {
+    const target = activeFiles[index];
+    if (!target) return;
+    const cropped = await cropImage(target.file, {
+      aspectRatio: 4 / 3,
+      title: `Crop ${target.file.name}`,
+    });
+    if (!cropped) return;
+    updateFiles((prev) => prev.map((item, idx) => (idx === index ? { ...item, file: cropped } : item)));
   };
 
   const handleQueuedCaptionChange = (index: number, caption: string) => {
@@ -319,7 +351,7 @@ export default function EntityGallerySection({
             <h3 className="font-serif font-bold text-sm sm:text-base text-slate-900">{title}</h3>
           </div>
           <p className="text-xs text-slate-600 font-sans">
-            Add photos and optional captions (up to {MAX_PHOTOS} max). Queued photos are uploaded automatically when saving.
+            Add photos and optional captions (up to {maxPhotos} max). Queued photos are uploaded automatically when saving.
           </p>
         </div>
 
@@ -327,16 +359,16 @@ export default function EntityGallerySection({
           <Badge
             variant="outline"
             className={`font-mono text-xs px-3 py-1 font-bold ${
-              totalPhotosCount >= MAX_PHOTOS
+              totalPhotosCount >= maxPhotos
                 ? 'bg-rose-50 text-rose-700 border-rose-200'
                 : 'bg-indigo-50 text-indigo-700 border-indigo-200'
             }`}
           >
             {entityId
               ? activeFiles.length > 0
-                ? `${totalPhotosCount}/${MAX_PHOTOS} (${displayedImages.length} saved, ${activeFiles.length} queued)`
-                : `${displayedImages.length}/${MAX_PHOTOS} Photos`
-              : `${activeFiles.length}/${MAX_PHOTOS} Queued`}
+                ? `${totalPhotosCount}/${maxPhotos} (${displayedImages.length} saved, ${activeFiles.length} queued)`
+                : `${displayedImages.length}/${maxPhotos} Photos`
+              : `${activeFiles.length}/${maxPhotos} Queued`}
           </Badge>
           {entityId && (
             <Button
@@ -367,7 +399,7 @@ export default function EntityGallerySection({
         </div>
       )}
 
-      {totalPhotosCount < MAX_PHOTOS && (
+      {totalPhotosCount < maxPhotos && (
         <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 space-y-3 font-sans">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -375,7 +407,7 @@ export default function EntityGallerySection({
               <span>Queue Photos for Gallery</span>
             </label>
             <span className="text-[11px] text-slate-500 font-mono">
-              Available slots: {MAX_PHOTOS - totalPhotosCount}
+              Available slots: {maxPhotos - totalPhotosCount}
             </span>
           </div>
 
@@ -442,14 +474,24 @@ export default function EntityGallerySection({
                         <span className="text-xs font-semibold text-slate-800 truncate" title={item.file.name}>
                           {item.file.name}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => removeSelectedFile(idx)}
-                          className="text-slate-400 hover:text-rose-600 transition-colors p-1 cursor-pointer"
-                          title="Remove from queue"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleCropQueuedFile(idx)}
+                            className="text-slate-500 hover:text-oxford transition-colors p-1 cursor-pointer"
+                            title="Crop photo"
+                          >
+                            <Crop className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeSelectedFile(idx)}
+                            className="text-slate-400 hover:text-rose-600 transition-colors p-1 cursor-pointer"
+                            title="Remove from queue"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <input

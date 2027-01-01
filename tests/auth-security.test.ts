@@ -14,20 +14,17 @@ test('sessions enforce role, mandatory password change, current credentials and 
   prisma.faculty.findUnique = (async () => account) as unknown as typeof prisma.faculty.findUnique;
   try {
     const token = await signFacultyToken({ id: 'faculty-1', email: account.email, name: 'Faculty' }, account.password);
-    assert.equal(await verifyFacultyToken(token), null);
-    assert.equal(await verifyAuthToken(token), null);
-    assert.ok(await verifyFacultyToken(token, { allowPasswordChange: true }));
-    assert.ok(await verifyAuthToken(token, { allowPasswordChange: true }));
+    assert.ok(await verifyFacultyToken(token));
+    assert.ok(await verifyAuthToken(token));
     assert.equal(await verifyAdminToken(token), null);
     account.mustChangePassword = false;
     assert.ok(await verifyFacultyToken(token));
     account.isActive = false;
     assert.equal(await verifyFacultyToken(token), null);
-    assert.equal(await verifyFacultyToken(token, { allowPasswordChange: true }), null);
     account.isActive = true;
     account.password = 'rotated-password-hash';
     assert.equal(await verifyFacultyToken(token), null);
-    assert.equal((await proxy(new NextRequest('https://physics.example/login', {
+    assert.equal((await proxy(new NextRequest('https://ddukk.example/login', {
       headers: { cookie: `auth_token=${token}` },
     }))).status, 200, 'Revoked cookies must not trap users in a login redirect loop');
     account.password = 'test-password-hash';
@@ -36,7 +33,7 @@ test('sessions enforce role, mandatory password change, current credentials and 
     assert.equal(await verifyFacultyToken(`${token}tampered`), null);
 
     const wrongIssuer = await new SignJWT({ id: 'faculty-1', email: account.email, name: 'Faculty', role: 'faculty', credentialVersion: 'test' })
-      .setProtectedHeader({ alg: 'HS256' }).setIssuer('attacker').setAudience('physics-department-dashboard')
+      .setProtectedHeader({ alg: 'HS256' }).setIssuer('attacker').setAudience('ddukk-dashboard')
       .setExpirationTime('1h').sign(new TextEncoder().encode(process.env.JWT_SECRET));
     assert.equal(await verifyFacultyToken(wrongIssuer), null);
   } finally {

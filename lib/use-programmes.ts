@@ -44,7 +44,7 @@ export function useProgrammes(initial?: ProgrammeNavItem[]): ProgrammeNavItem[] 
     if (!initial?.length) void fetchProgrammes();
     const handleUpdate = () => fetchProgrammes();
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'physics_courses_updated') fetchProgrammes();
+      if (e.key === 'ddukk_courses_updated') fetchProgrammes();
     };
 
     window.addEventListener('courses-updated', handleUpdate);

@@ -51,7 +51,7 @@ export default function ProjectsPageClient({
         title={heroData?.title || 'RESEARCH PROJECTS'}
         badge="HOME > PROJECTS"
         subtitle={heroData?.subtitle || ''}
-        bgImage={heroData?.image || '/physics.png'}
+        bgImage={heroData?.image || '/ddu/hall.webp'}
       />
 
       {/* Tab Selector Bar - Glassmorphic Pill Tab */}

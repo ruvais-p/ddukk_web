@@ -1,3 +1,4 @@
+import { programmes } from '@/lib/ddu-content';
 import CoursesPageClient from '@/components/CoursesPageClient';
 import type { CourseWithSchemes } from '@/components/CourseCard';
 import { prisma } from '@/lib/public-prisma';
@@ -7,9 +8,9 @@ import { getCourseOrderFallback } from '@/lib/nav-programmes';
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'Academic Programs & Curriculum | Department of Physics, CUSAT',
+  title: 'Academic Programs & Curriculum | DDU Kaushal Kendra, CUSAT',
   description:
-    'Explore doctoral (Ph.D.), postgraduate (M.Sc.), and integrated academic programs, curriculum regulations, and research pathways at the Department of Physics, Cochin University of Science and Technology (CUSAT).',
+    'Explore B.Voc. and M.Voc. programmes and syllabi at DDUKK, CUSAT.',
 };
 
 export default async function CoursesPage() {
@@ -58,6 +59,6 @@ export default async function CoursesPage() {
       return getCourseOrderFallback(a) - getCourseOrderFallback(b);
     });
 
-  return <CoursesPageClient courses={courses} heroData={heroData} />;
+  return <CoursesPageClient courses={courses.length ? courses : programmes} heroData={heroData} />;
 }
 

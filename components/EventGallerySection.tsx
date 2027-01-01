@@ -15,11 +15,13 @@ import {
   ArrowLeft, 
   ArrowRight,
   FileImage,
-  UploadCloud
+  UploadCloud,
+  Crop,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { useImageCrop } from '@/components/ImageCropProvider';
 
 export interface GalleryImage {
   id: number;
@@ -46,6 +48,7 @@ export default function EventGallerySection({
   queuedFiles,
   setQueuedFiles,
 }: EventGallerySectionProps) {
+  const { cropImage } = useImageCrop();
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(false);
   const [isReplacing, setIsReplacing] = useState(false);
@@ -114,7 +117,7 @@ export default function EventGallerySection({
     };
   }, [filePreviews]);
 
-  const addFilesToQueue = (newFiles: File[]) => {
+  const addFilesToQueue = async (newFiles: File[]) => {
     setError(null);
     setSuccess(null);
 
@@ -145,12 +148,33 @@ export default function EventGallerySection({
       return;
     }
 
+    if (validNewFiles.length === 1) {
+      const cropped = await cropImage(validNewFiles[0], {
+        aspectRatio: 4 / 3,
+        title: 'Crop Event Gallery Photo',
+      });
+      if (!cropped) return;
+      updateFiles((prev) => [...prev, { file: cropped, caption: '' }]);
+      return;
+    }
+
     const newQueuedItems: QueuedGalleryImage[] = validNewFiles.map((file) => ({
       file,
       caption: '',
     }));
 
     updateFiles((prev) => [...prev, ...newQueuedItems]);
+  };
+
+  const handleCropQueuedFile = async (index: number) => {
+    const target = activeFiles[index];
+    if (!target) return;
+    const cropped = await cropImage(target.file, {
+      aspectRatio: 4 / 3,
+      title: `Crop ${target.file.name}`,
+    });
+    if (!cropped) return;
+    updateFiles((prev) => prev.map((item, idx) => (idx === index ? { ...item, file: cropped } : item)));
   };
 
   const handleQueuedCaptionChange = (index: number, caption: string) => {
@@ -165,7 +189,8 @@ export default function EventGallerySection({
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    addFilesToQueue(files);
+    e.target.value = '';
+    void addFilesToQueue(files);
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -223,10 +248,20 @@ export default function EventGallerySection({
   const handleFileReplaceSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!replacingImageId) return;
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
       setError('Replacement image exceeds 5MB limit.');
+      return;
+    }
+
+    const cropped = await cropImage(file, {
+      aspectRatio: 4 / 3,
+      title: 'Crop Replacement Gallery Photo',
+    });
+    if (!cropped) {
+      setReplacingImageId(null);
       return;
     }
 
@@ -236,7 +271,7 @@ export default function EventGallerySection({
 
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', cropped);
 
       const res = await fetch(`/api/event-images/${replacingImageId}`, {
         method: 'PUT',
@@ -485,14 +520,24 @@ export default function EventGallerySection({
                         <span className="text-xs font-semibold text-slate-800 truncate" title={item.file.name}>
                           {item.file.name}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => removeSelectedFile(idx)}
-                          className="text-slate-400 hover:text-rose-600 transition-colors p-1 cursor-pointer"
-                          title="Remove from queue"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleCropQueuedFile(idx)}
+                            className="text-slate-500 hover:text-oxford transition-colors p-1 cursor-pointer"
+                            title="Crop photo"
+                          >
+                            <Crop className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeSelectedFile(idx)}
+                            className="text-slate-400 hover:text-rose-600 transition-colors p-1 cursor-pointer"
+                            title="Remove from queue"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <div className="relative">

@@ -44,6 +44,7 @@ import EntityGallerySection, {
   type QueuedGalleryImage,
   uploadQueuedGalleryImages,
 } from '@/components/EntityGallerySection';
+import { useImageCrop } from '@/components/ImageCropProvider';
 
 interface FacultyOption {
   id: string;
@@ -82,6 +83,7 @@ interface ApiLabItem extends Omit<ResearchLabData, 'students'> {
 }
 
 export default function ResearchLabManagementSection() {
+  const { cropImage } = useImageCrop();
   const [labs, setLabs] = useState<ResearchLabData[]>([]);
   const [facultyList, setFacultyList] = useState<FacultyOption[]>([]);
   const [scholarList, setScholarList] = useState<ScholarOption[]>([]);
@@ -425,28 +427,28 @@ export default function ResearchLabManagementSection() {
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Header Banner / Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-            <FlaskConical className="w-7 h-7 text-oxford" />
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <FlaskConical className="w-6 h-6 text-oxford" />
             <span>Research Laboratories</span>
-            <Badge variant="outline" className="ml-2 font-mono text-xs border-oxford text-oxford">
+            <Badge variant="outline" className="ml-1 font-mono text-xs border-oxford text-oxford">
               {labs.length} Labs
             </Badge>
           </h2>
-          <p className="text-slate-600 text-base mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Create, update, and manage research laboratories, Markdown descriptions, hero images, and associated faculty members.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Button
             variant="outline"
             size="icon"
             onClick={fetchData}
-            className="h-11 w-11 text-slate-700 hover:text-slate-950"
+            className="h-10 w-10 text-slate-700 hover:text-slate-950"
             title="Refresh Labs"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -454,7 +456,7 @@ export default function ResearchLabManagementSection() {
           <Button
             variant="default"
             onClick={openAddModal}
-            className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+            className="flex items-center gap-2 h-10 px-4 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Laboratory</span>
@@ -465,12 +467,12 @@ export default function ResearchLabManagementSection() {
       {/* Search & Drag Reorder Guidance */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
             placeholder="Search by laboratory name, category, or faculty..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-11 text-base h-12 w-full"
+            className="pl-10 text-sm h-10 w-full"
           />
         </div>
         {!searchTerm && labs.length > 1 && (
@@ -719,7 +721,7 @@ export default function ResearchLabManagementSection() {
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g. Quantum Optics & Photonics Lab"
+                  placeholder="e.g. Data Science & Analytics Lab"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="text-base font-serif"
@@ -733,7 +735,7 @@ export default function ResearchLabManagementSection() {
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g. Materials Science / Photonics / Theoretical"
+                  placeholder="e.g. Data Science / Software Engineering / FinTech"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="text-sm font-sans"
@@ -795,11 +797,14 @@ export default function ResearchLabManagementSection() {
                     ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0] || null;
+                      e.target.value = '';
                       if (file) {
-                        setFormData({ ...formData, imageFile: file, imageUrl: '' });
-                        setImagePreview(URL.createObjectURL(file));
+                        const cropped = await cropImage(file, { aspectRatio: 4 / 3, title: 'Crop Laboratory Hero Image' });
+                        if (!cropped) return;
+                        setFormData({ ...formData, imageFile: cropped, imageUrl: '' });
+                        setImagePreview(URL.createObjectURL(cropped));
                       }
                     }}
                     className="hidden"

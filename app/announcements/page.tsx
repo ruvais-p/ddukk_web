@@ -6,7 +6,7 @@ import AnnouncementsPageClient, { AnnouncementItem } from '@/components/Announce
 
 export const metadata: Metadata = {
   title: 'Announcements & Notices',
-  description: 'Official announcements, notices, exam timetables, and circulars from the Department of Physics, CUSAT.',
+  description: 'Official announcements, notices, exam timetables, and circulars from the DDU Kaushal Kendra, CUSAT.',
 };
 
 export const revalidate = 300;

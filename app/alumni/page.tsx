@@ -6,9 +6,9 @@ import { getPageHero } from '@/lib/page-hero';
 import { prisma } from '@/lib/public-prisma';
 
 export const metadata = {
-  title: 'Alumni Association | Department of Physics, CUSAT',
+  title: 'Alumni Association | DDU Kaushal Kendra, CUSAT',
   description:
-    'Executive committee members of the Physics Alumni Association (PhyCA), Department of Physics, Cochin University of Science and Technology (CUSAT).',
+    'Executive committee members of the DDUKK Alumni Association, DDU Kaushal Kendra, Cochin University of Science and Technology (CUSAT).',
 };
 
 export const revalidate = 60;

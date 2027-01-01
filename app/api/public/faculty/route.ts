@@ -7,6 +7,7 @@ export async function GET() {
   try {
     const facultyList = await prisma.faculty.findMany({
       where: { isActive: true },
+      omit: { password: true },
       include: {
         profile: true,
         documents: true,
@@ -24,11 +25,11 @@ export async function GET() {
         name: f.name,
         email: f.email,
         designation: f.designation || 'Faculty Member',
-        department: f.department || 'Department of Physics',
-        qualification: f.qualification || 'Ph.D. in Physics',
+        department: f.department || 'DDU Kaushal Kendra, CUSAT',
+        qualification: f.qualification || '',
         phone: f.profile?.phone || f.phone || '',
         room: f.room || 'Department Building',
-        bio: f.descriptionRecord?.description || f.bio || 'Faculty member in the Department of Physics.',
+        bio: f.descriptionRecord?.description || f.bio || 'Faculty member at DDU Kaushal Kendra, CUSAT.',
         image: f.documents?.image || '/faculty.png',
         cvUrl: f.documents?.cv || null,
         isRetired: Boolean(f.isRetired),

@@ -1,5 +1,5 @@
 {
-  "name": "physics-dept-web",
+  "name": "ddukk-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,9 +10,11 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "npx tsx prisma/seed.ts"
+    "db:seed": "npx tsx --env-file=.env prisma/seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource-variable/fraunces": "^6.0.3",
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/manrope": "^6.0.0",
     "@prisma/client": "^6.19.3",

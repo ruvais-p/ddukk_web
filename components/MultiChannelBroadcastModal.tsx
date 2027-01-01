@@ -5,6 +5,7 @@ import { campusInput, campusInstant } from '@/lib/event-time';
 import Image from 'next/image';
 
 import { useState, useRef } from 'react';
+import { useImageCrop } from '@/components/ImageCropProvider';
 import {
   Dialog,
   DialogContent,
@@ -43,6 +44,7 @@ export default function MultiChannelBroadcastModal({
   onOpenChange,
   onPublished,
 }: MultiChannelBroadcastModalProps) {
+  const { cropImage } = useImageCrop();
   // Target Channels State
   const [selectedTargets, setSelectedTargets] = useState<string[]>([
     'notifications',
@@ -346,7 +348,7 @@ export default function MultiChannelBroadcastModal({
               </div>
               <Input
                 type="text"
-                placeholder="e.g. International Conference on Quantum Materials & Nanophotonics"
+                placeholder="e.g. Annual Industry Conclave on Data Science & Software Systems"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full text-base font-serif"
@@ -412,7 +414,7 @@ export default function MultiChannelBroadcastModal({
                 </label>
                 <Input
                   type="text"
-                  placeholder="e.g. Main Auditorium, Department of Physics, CUSAT"
+                  placeholder="e.g. Main Auditorium, DDU Kaushal Kendra, CUSAT"
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   className="w-full text-sm font-sans"
@@ -665,12 +667,15 @@ export default function MultiChannelBroadcastModal({
                       ref={fileInputRef}
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0] || null;
+                        e.target.value = '';
                         if (file) {
-                          setImageFile(file);
+                          const cropped = await cropImage(file, { aspectRatio: 16 / 9, title: 'Crop Broadcast Image' });
+                          if (!cropped) return;
+                          setImageFile(cropped);
                           setImageUrl('');
-                          setImagePreview(URL.createObjectURL(file));
+                          setImagePreview(URL.createObjectURL(cropped));
                         }
                       }}
                       className="hidden"

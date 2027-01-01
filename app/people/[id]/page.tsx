@@ -58,6 +58,10 @@ export default async function ProfilePage({ params }: PageProps) {
         },
         projects: { orderBy: { createdAt: 'desc' } },
         publications: { orderBy: { publicationDate: 'desc' } },
+        posts: {
+          where: { isVisible: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+        },
       },
     });
 
@@ -110,11 +114,11 @@ export default async function ProfilePage({ params }: PageProps) {
         name: faculty.name,
         email: faculty.email,
         designation: faculty.designation || 'Faculty Member',
-        department: faculty.department || 'Department of Physics',
-        qualification: faculty.qualification || 'Ph.D. in Physics',
+        department: faculty.department || 'DDU Kaushal Kendra',
+        qualification: faculty.qualification || '',
         phone: faculty.profile?.phone || faculty.phone || '',
         room: faculty.room || 'Department Building',
-        bio: faculty.descriptionRecord?.description || faculty.bio || 'Faculty member in the Department of Physics.',
+        bio: faculty.descriptionRecord?.description || faculty.bio || 'Faculty member in the DDU Kaushal Kendra.',
         image: faculty.documents?.image || '/faculty.png',
         isRetired: faculty.isRetired,
         cvUrl: sanitizeWebUrl(faculty.documents?.cv) || null,
@@ -145,6 +149,20 @@ export default async function ProfilePage({ params }: PageProps) {
           doi: publication.doi,
           category: publication.category || 'Journal Article',
           description: publication.description,
+        })),
+        posts: faculty.posts.map((post) => ({
+          id: post.id,
+          postUrl: sanitizeWebUrl(post.postUrl, false) || post.postUrl,
+          platform: post.platform,
+          siteName: post.siteName,
+          previewTitle: post.previewTitle,
+          previewDescription: post.previewDescription,
+          previewImage: post.previewImage ? sanitizeWebUrl(post.previewImage, false) : null,
+          caption: post.caption,
+          isVisible: post.isVisible,
+          sortOrder: post.sortOrder,
+          createdAt: post.createdAt.toISOString(),
+          updatedAt: post.updatedAt.toISOString(),
         })),
       };
     }

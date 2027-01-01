@@ -4,9 +4,11 @@ import { useState, useMemo, type ReactNode } from 'react';
 import Link from 'next/link';
 import Portrait from './Portrait';
 import FacultyCard from '@/components/FacultyCard';
+import FacultyPostPreviewCard from '@/components/FacultyPostPreviewCard';
 import { ExternalLink, Download, ChevronDown, ChevronUp } from 'lucide-react';
 import { sanitizeWebUrl } from '@/lib/url-security';
 import type { Scholar } from '@/lib/data';
+import type { FacultyPostItem } from '@/lib/faculty-posts';
 import { groupPublicationsByCategory } from '@/components/PublicationsTable';
 import { parseInlineMarkdown as parseSharedInlineMarkdown } from '@/lib/markdown';
 
@@ -68,12 +70,13 @@ export interface ProfilePerson {
   students: ProfileScholar[];
   projects: ProfileProject[];
   publications: ProfilePublication[];
+  posts?: FacultyPostItem[];
 }
 
 // Markdown Parser Helper for Public Profile Biography
 function renderMarkdown(md: string) {
   if (!md || !md.trim()) {
-    return <p className="text-slate-600 leading-relaxed text-base">Faculty member in the Department of Physics.</p>;
+    return <p className="text-slate-600 leading-relaxed text-base">Faculty member in the DDU Kaushal Kendra.</p>;
   }
 
   const lines = md.split('\n');
@@ -183,7 +186,7 @@ function parseInlineMarkdown(text: string): ReactNode {
 
 export default function ProfilePageClient({ person }: { person: ProfilePerson | null }) {
   // Tab State
-  const [activeTab, setActiveTab] = useState<'bio' | 'scholars' | 'projects' | 'publications'>('bio');
+  const [activeTab, setActiveTab] = useState<'bio' | 'scholars' | 'projects' | 'publications' | 'posts'>('bio');
   // Category expansion state for "See more"
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
@@ -206,6 +209,9 @@ export default function ProfilePageClient({ person }: { person: ProfilePerson | 
 
   const supervisedScholars = isFaculty && person ? person.students || [] : [];
   const facultyProjects = isFaculty && person ? person.projects || [] : [];
+  const facultyPosts = useMemo(() => {
+    return isFaculty && person?.posts ? person.posts : [];
+  }, [person, isFaculty]);
 
   if (!person || !isFaculty) {
     return (
@@ -424,6 +430,23 @@ export default function ProfilePageClient({ person }: { person: ProfilePerson | 
                   }`}
               >
                 Patents &amp; Publications
+              </button>
+            )}
+
+            {isFaculty && (
+              <button
+                onClick={() => setActiveTab('posts')}
+                className={`px-4 sm:px-8 py-3.5 sm:py-5 font-bold text-sm sm:text-lg border-b-2 transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-2 ${activeTab === 'posts'
+                  ? 'border-oxford text-oxford'
+                  : 'border-transparent text-slate-500 hover:text-oxford'
+                  }`}
+              >
+                <span>Posts</span>
+                {facultyPosts.length > 0 && (
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-oxford/10 text-oxford">
+                    {facultyPosts.length}
+                  </span>
+                )}
               </button>
             )}
           </div>
@@ -675,6 +698,38 @@ export default function ProfilePageClient({ person }: { person: ProfilePerson | 
                 ) : (
                   <p className="text-base text-slate-400 italic">
                     No patents or publications listed for this faculty member yet.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Shared Posts Tab */}
+            {activeTab === 'posts' && isFaculty && (
+              <div className="space-y-6 text-left font-sans">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-xl sm:text-2xl font-bold text-oxford font-serif">
+                    Shared Posts &amp; Updates
+                  </h3>
+                  <span className="text-xs sm:text-sm font-semibold text-oxford bg-slate-100 border border-slate-200 px-3.5 py-1 rounded-full">
+                    {facultyPosts.length} {facultyPosts.length === 1 ? 'Post' : 'Posts'}
+                  </span>
+                </div>
+
+                {facultyPosts.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {facultyPosts.map((post) => (
+                      <FacultyPostPreviewCard
+                        key={post.id}
+                        post={post}
+                        authorName={person.name}
+                        authorImage={person.image}
+                        authorDesignation={person.designation}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-base text-slate-400 italic">
+                    No shared posts listed for this faculty member yet.
                   </p>
                 )}
               </div>

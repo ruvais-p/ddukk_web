@@ -4,6 +4,7 @@ import Image from 'next/image';
 
 import { useState, useCallback, useRef } from 'react';
 import { usePanelData } from '@/lib/use-panel-data';
+import { useImageCrop } from '@/components/ImageCropProvider';
 import {
   Newspaper,
   Award,
@@ -65,6 +66,7 @@ export interface AwardItem {
 }
 
 export default function NewsAwardsManagementSection() {
+  const { cropImage } = useImageCrop();
   const [activeSubTab, setActiveSubTab] = useState<'news' | 'awards'>('news');
   const [newsList, setNewsList] = useState<NewsItem[]>([]);
   const [awardsList, setAwardsList] = useState<AwardItem[]>([]);
@@ -144,12 +146,14 @@ export default function NewsAwardsManagementSection() {
     setIsModalOpen(true);
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) {
-      setImageFile(file);
-      const objectUrl = URL.createObjectURL(file);
-      setImagePreview(objectUrl);
+      const cropped = await cropImage(file, { aspectRatio: 4 / 3, title: 'Crop News / Honor Image' });
+      if (!cropped) return;
+      setImageFile(cropped);
+      setImagePreview(URL.createObjectURL(cropped));
     }
   };
 
@@ -255,28 +259,28 @@ export default function NewsAwardsManagementSection() {
   const totalCount = newsList.length + awardsList.length;
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Header Banner / Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent py-2 rounded-none shadow-none font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4 font-sans">
         <div>
-          <h2 className="text-3xl font-bold font-serif text-slate-900 flex items-center gap-2">
-            <Newspaper className="w-7 h-7 text-oxford" />
-            <span>News & Honors Management</span>
-            <Badge variant="outline" className="ml-2 font-mono text-xs border-oxford text-oxford">
+          <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900 flex items-center gap-2.5">
+            <Newspaper className="w-6 h-6 text-oxford" />
+            <span>News &amp; Honors Management</span>
+            <Badge variant="outline" className="ml-1 font-mono text-xs border-oxford text-oxford">
               {totalCount} Total Items
             </Badge>
           </h2>
-          <p className="text-slate-600 text-base mt-1">
-            Add, update, or remove department news, research breakthroughs, press releases, faculty & student honors.
+          <p className="text-slate-600 text-sm mt-1">
+            Add, update, or remove department news, research breakthroughs, press releases, faculty &amp; student honors.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Button
             variant="outline"
             size="icon"
             onClick={fetchData}
-            className="h-11 w-11 text-slate-700 hover:text-slate-950 cursor-pointer"
+            className="h-10 w-10 text-slate-700 hover:text-slate-950 cursor-pointer"
             title="Refresh List"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -285,7 +289,7 @@ export default function NewsAwardsManagementSection() {
           <Button
             variant="default"
             onClick={() => openAddModal(activeSubTab)}
-            className="flex items-center gap-2 py-3 px-5 font-semibold rounded-xl shadow-xs transition-all text-base cursor-pointer"
+            className="h-10 px-4 flex items-center gap-2 font-semibold rounded-xl shadow-xs transition-all text-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{activeSubTab === 'news' ? 'Add News Item' : 'Add Award / Honor'}</span>
@@ -329,14 +333,14 @@ export default function NewsAwardsManagementSection() {
       </div>
 
       {/* Search Bar */}
-      <div className="relative">
-        <Search className="w-5 h-5 absolute left-3.5 top-3.5 text-slate-400" />
+      <div className="relative max-w-md">
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         <Input
           type="text"
           placeholder={`Search ${activeSubTab === 'news' ? 'news articles' : 'honors & awards'} by title or description...`}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-11 text-base h-12 bg-white"
+          className="pl-10 text-sm h-10 bg-white"
         />
       </div>
 
@@ -622,7 +626,7 @@ export default function NewsAwardsManagementSection() {
                 {modalType === 'news' ? 'News Headline / Title' : 'Award / Honor Title'} <span className="text-rose-500">*</span>
               </label>
               <Input
-                placeholder={modalType === 'news' ? 'e.g., Quantum Computing Lab Secures ₹2.5 Cr SERB Grant' : 'e.g., Best Teacher Award 2026 - Dr. A. Sharma'}
+                placeholder={modalType === 'news' ? 'e.g., DDUKK Students Secure Top Placements in Analytics & FinTech' : 'e.g., Best Teacher Award 2026 - Dr. A. Sharma'}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full text-base font-serif"

@@ -14,6 +14,7 @@ export async function GET(
     // 1. Try finding Faculty by ID
     const faculty = await prisma.faculty.findFirst({
       where: { id, isActive: true },
+      omit: { password: true },
       include: {
         profile: true,
         documents: true,
@@ -24,6 +25,10 @@ export async function GET(
         },
         publications: {
           orderBy: { publicationDate: 'desc' },
+        },
+        posts: {
+          where: { isVisible: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
         },
       },
     });
@@ -114,11 +119,11 @@ export async function GET(
         name: faculty.name,
         email: faculty.email,
         designation: faculty.designation || 'Faculty Member',
-        department: faculty.department || 'Department of Physics',
-        qualification: faculty.qualification || 'Ph.D. in Physics',
+        department: faculty.department || 'DDU Kaushal Kendra, CUSAT',
+        qualification: faculty.qualification || '',
         phone: faculty.profile?.phone || faculty.phone || '',
         room: faculty.room || 'Department Building',
-        bio: faculty.descriptionRecord?.description || faculty.bio || 'Faculty member in the Department of Physics.',
+        bio: faculty.descriptionRecord?.description || faculty.bio || 'Faculty member at DDU Kaushal Kendra, CUSAT.',
         image: faculty.documents?.image || '/faculty.png',
         cvUrl: sanitizeWebUrl(faculty.documents?.cv) || null,
         socialLinks,
@@ -148,6 +153,20 @@ export async function GET(
           doi: pub.doi,
           category: pub.category || 'Journal Article',
           description: pub.description,
+        })),
+        posts: faculty.posts.map((post) => ({
+          id: post.id,
+          postUrl: sanitizeWebUrl(post.postUrl, false) || post.postUrl,
+          platform: post.platform,
+          siteName: post.siteName,
+          previewTitle: post.previewTitle,
+          previewDescription: post.previewDescription,
+          previewImage: post.previewImage ? sanitizeWebUrl(post.previewImage, false) : null,
+          caption: post.caption,
+          isVisible: post.isVisible,
+          sortOrder: post.sortOrder,
+          createdAt: post.createdAt.toISOString(),
+          updatedAt: post.updatedAt.toISOString(),
         })),
       });
     }

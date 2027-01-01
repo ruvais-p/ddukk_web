@@ -1,0 +1,128 @@
+.section {
+  position: relative;
+  z-index: 0;
+  contain: paint;
+  width: min(88%, 1300px);
+  margin: clamp(24px, 3vw, 48px) auto 0;
+  color: var(--ink);
+}
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(39%, 440px);
+  gap: 5%;
+  align-items: center;
+  padding: clamp(24px, 2.4vw, 36px) 5% clamp(24px, 2.4vw, 36px) 4%;
+  background: linear-gradient(105deg, #fbfffd 45%, #ebfaf3 75%, #e0f7c8);
+  border-radius: 24px;
+  border: 1px solid #92c8b8;
+  box-shadow: inset 0 0 0 5px #ffffffa8, 0 12px 34px -22px #053d3566;
+}
+.panel::before, .copy h2::after {
+  content: '';
+  pointer-events: none;
+  background: center / contain no-repeat;
+}
+.panel::before {
+  position: absolute;
+  aspect-ratio: 1;
+}
+.panel::before {
+  z-index: -1;
+  width: 165px;
+  right: -74px;
+  top: -60px;
+  background-image: url('/ddu/swirl.png');
+  opacity: .55;
+}
+.copy h2::after {
+  width: 48px;
+  height: 22px;
+  background-image: url('/ddu/wave.png');
+}
+.section .copy h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-transform: uppercase;
+  font: 760 clamp(11px, .95vw, 15px)/1.4 var(--display);
+  letter-spacing: .15em;
+  color: #006850;
+}
+.copy h2 svg {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  fill: var(--ink);
+  stroke: none;
+  transform: rotate(180deg);
+}
+.copy blockquote {
+  margin: 14px 0;
+  font: 680 clamp(30px, 2.65vw, 40px)/1.09 var(--display);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.copy em {
+  color: #00765e;
+  font: italic 445 1.03em/1.08 var(--editorial);
+  letter-spacing: -.05em;
+}
+.copy p {
+  color: #395651;
+  font-size: clamp(15px, 1.12vw, 18px);
+  line-height: 1.68;
+  margin-top: 12px;
+}
+.portrait {
+  position: relative;
+  margin: 12px 0 0;
+}
+.frame {
+  position: relative;
+  border-radius: 15px 15px 15px 48px;
+  overflow: hidden;
+  box-shadow: 0 22px 38px -26px #083c3566;
+}
+.frame img { display: block; width: 100%; height: auto; transition: transform 1s }
+.portrait:hover img { transform: scale(1.04) }
+.seal {
+  position: absolute;
+  top: -7%;
+  left: -8%;
+  width: clamp(56px, 5vw, 72px);
+  aspect-ratio: 1;
+  background: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 26px #042d241a;
+}
+.seal i { width: 54% }
+.seal svg { position: absolute; inset: 0; fill: #005d46; font: 800 9px var(--display); letter-spacing: 1.3px; animation: revolve 32s linear infinite }
+.portrait figcaption { margin: 12px 0 0; text-align: right; font-size: 14px; color: #35685d }
+.portrait strong { display: block; font: 780 clamp(16px, 1.3vw, 19px)/1.35 var(--display); color: var(--ink); letter-spacing: -.035em; margin-bottom: 4px }
+@keyframes revolve { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: no-preference) {
+   .panel::before { animation: revolve 40s linear infinite }
+
+}
+@media (max-width: 850px) {
+  .section { width: 93% }
+  .panel { grid-template-columns: 1fr; gap: 22px; padding: 22px 6%; background: linear-gradient(145deg, #fbfffd 42%, #e3f7e8) }
+  .panel::before { width: 100px; right: -50px; top: -48px }
+  .portrait { width: min(100%, 450px); margin: 8px auto 0 }
+  .portrait figcaption { text-align: center }
+  .seal { width: 52px; left: -12px; top: -16px }
+  .copy blockquote { font-size: clamp(25px, 5vw, 32px) }
+  .section .copy h2 { gap: 9px; letter-spacing: .1em }
+  .copy h2::after { width: 32px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal svg, .seal i::before, .seal i::after { animation: none }
+  .frame img { transition: none }
+}

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { id, code, title, level, duration, eligibility, description, highlights, sortOrder } = body;
+    const { id, code, title, level, duration, intake, eligibility, description, highlights, sortOrder } = body;
 
     if (!title || !title.trim()) {
       return NextResponse.json({ error: 'Course Title is required.' }, { status: 400 });
@@ -74,17 +74,21 @@ export async function POST(request: Request) {
     const effectiveSortOrder = sortOrder !== undefined && !isNaN(Number(sortOrder))
       ? Number(sortOrder)
       : totalCourses + 1;
+    const effectiveIntake = intake !== undefined && !isNaN(Number(intake)) && Number(intake) >= 0
+      ? Math.trunc(Number(intake))
+      : 0;
 
     const newCourse = await prisma.course.create({
       data: {
         id: courseId,
         code: code?.trim() || '',
         title: title.trim(),
-        level: level?.trim() || 'MSc',
+        level: level?.trim() || 'M.Voc.',
         duration: duration.trim(),
+        intake: effectiveIntake,
         eligibility: eligibility?.trim() || '',
         description: description.trim(),
-        highlights: Array.isArray(highlights) ? highlights.filter((h: string) => h && h.trim()) : [],
+        highlights: Array.isArray(highlights) ? highlights.map((h: string) => String(h).trim()).filter(Boolean) : [],
         sortOrder: effectiveSortOrder,
       },
       include: {

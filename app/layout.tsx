@@ -1,13 +1,15 @@
 import { connection } from 'next/server';
 import { previewWithoutDatabase } from '@/lib/public-prisma';
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/manrope/index.css';
+import '@fontsource-variable/dm-sans/standard.css';
+import '@fontsource-variable/fraunces/standard-italic.css';
 import '@/app/globals.css';
 import '@/app/site.css';
+import '@/app/ddu.css';
 import LayoutWrapper from '@/components/LayoutWrapper';
 import { getProgrammesNavItems } from '@/lib/nav-programmes-server';
 import { DEFAULT_PROGRAMME_ITEMS } from '@/lib/nav-programmes';
+import { DEFAULT_DEPARTMENT_EMAIL, getPublicDepartmentEmail } from '@/lib/site-settings';
 
 
 export const viewport: Viewport = {
@@ -18,26 +20,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Department of Physics | CUSAT',
-    template: '%s | Department of Physics - CUSAT',
+    default: 'DDU Kaushal Kendra | CUSAT',
+    template: '%s | DDU Kaushal Kendra - CUSAT',
   },
-  description:
-    'Official Portal of the Department of Physics, Cochin University of Science and Technology (CUSAT). Excellence in fundamental physics, photonics, materials science, and cosmology.',
-  keywords: [
-    'Department of Physics',
-    'CUSAT Physics',
-    'MSc Physics CUSAT',
-    'PhD Physics Kochi',
-    'Nanomaterials',
-    'Photonics',
-    'Theoretical Cosmology',
-    'Cochin University',
-  ],
-  authors: [{ name: 'Department of Physics, CUSAT' }],
+  description: 'Explore vocational degree programmes in data science, software development and finance at DDU Kaushal Kendra, CUSAT.',
+  authors: [{ name: 'DDU Kaushal Kendra, CUSAT' }],
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg',
+    icon: '/ddu/tree.png',
+    shortcut: '/ddu/tree.png',
+    apple: '/ddu/tree.png',
   },
 };
 
@@ -50,8 +41,12 @@ export default async function RootLayout({
   if (previewWithoutDatabase && process.env.NODE_ENV === 'production') await connection();
 
   let programmes = DEFAULT_PROGRAMME_ITEMS;
+  let departmentEmail = DEFAULT_DEPARTMENT_EMAIL;
   try {
-    programmes = await getProgrammesNavItems();
+    [programmes, departmentEmail] = await Promise.all([
+      getProgrammesNavItems(),
+      getPublicDepartmentEmail(),
+    ]);
   } catch (error) {
     console.error('Error fetching programmes in RootLayout:', error);
   }
@@ -62,7 +57,9 @@ export default async function RootLayout({
         className="min-h-screen flex flex-col bg-surface-canvas text-on-surface font-sans antialiased"
         suppressHydrationWarning
       >
-        <LayoutWrapper initialProgrammes={programmes}>{children}</LayoutWrapper>
+        <LayoutWrapper initialProgrammes={programmes} departmentEmail={departmentEmail}>
+          {children}
+        </LayoutWrapper>
       </body>
     </html>
   );
